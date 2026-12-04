@@ -156,6 +156,7 @@ items = [
   { id = 7068,   name = "Elemental Fire",                category = "Raid prep" },
   { id = 4402,   name = "Small Flame Sac",               category = "Raid prep" },
   { id = 7067,   name = "Elemental Earth",               category = "Raid prep" },
+  { id = 7080,   name = "Essence of Water",              category = "Raid prep" },
   { id = 274273, name = "Flask of Natural Accuracy",     category = "Raid prep" },
   { id = 274274, name = "Flask of Natural Aggression",   category = "Raid prep" },
   { id = 274275, name = "Flask of Natural Precision",    category = "Raid prep" },
