@@ -1,4 +1,4 @@
-# Forever AH tracker
+# The Night Market: Forever AH tracker
 
 Hourly auction house prices for materials on **WoW: Forever (EU, Normal ruleset, Horde)**, with price history charts and crafting profit. Runs free on GitHub Actions, so it keeps collecting while your PC is off. You view it as a web page on GitHub Pages.
 

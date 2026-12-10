@@ -608,7 +608,7 @@ def build(cfg, hist, latest_time, out_path):
     sections_html = "".join(f'<section id="tab-{sl}" class="tab" hidden>{body}</section>' for sl, _, body in tabs)
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Forever AH · {html.escape(ah['region'].upper())} Horde</title>
+<title>The Night Market · Forever AH {html.escape(ah['region'].upper())} Horde</title>
 <style>
 /* "night market" theme: one dark palette, gold accents */
 :root {{ --bg:#10141b; --panel:#171d27; --fg:#efe6d2; --muted:#9a9384; --line:#29313e; --accent:#e2b048; --up:#86d39a; --down:#f2917a; --hover:#1f2733;
@@ -712,8 +712,8 @@ code {{ font-size:12px; }}
 @media (max-width:640px) {{ .items th:nth-child(3), .items td:nth-child(3), .items th:nth-child(8), .items td:nth-child(8), .items th:nth-child(9), .items td:nth-child(9) {{ display:none; }} }}
 {intro.CSS}
 </style></head><body><main>
-<header class="hero">{BANNER}{intro.button_html()}<div class="hero-text"><h1>Forever Auction House</h1>
-<p class="sub">{html.escape(ah['region'].upper())} · ruleset {ah['ruleset']} · Horde (house {ah['house_id']}) · snapshot <time data-utc="{now.isoformat()}">{now.strftime('%d %b %Y %H:%M')} UTC</time></p></div></header>
+<header class="hero">{BANNER}{intro.button_html()}<div class="hero-text"><h1>The Night Market</h1>
+<p class="sub">Forever Auction House · {html.escape(ah['region'].upper())} · ruleset {ah['ruleset']} · Horde (house {ah['house_id']}) · snapshot <time data-utc="{now.isoformat()}">{now.strftime('%d %b %Y %H:%M')} UTC</time></p></div></header>
 {leet_toast}
 <nav class="tabs" role="tablist">{nav_html}</nav>
 <p class="small muted legend">Market value = average price of the cheapest 15% of units listed. ▲/▼ = trending. 24 h compares with the snapshot a day ago; 7 d to 6 m compare with that day's average price. "–" means not enough history yet. Click any item row for its chart.</p>
