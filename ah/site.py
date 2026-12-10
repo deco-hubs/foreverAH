@@ -3,7 +3,7 @@ import html
 import json
 from datetime import timedelta
 
-from . import invest, trends
+from . import intro, invest, trends
 from .stats import LEET, coins, gold
 from .theme import BANNER, ICONS, heading
 
@@ -710,8 +710,9 @@ code {{ font-size:12px; }}
 @media (max-width:900px) {{ .items th:nth-child(4), .items td:nth-child(4), .spark-cell, .items th:last-child, .trend th:last-child {{ display:none; }} }}
 @media (max-width:640px) {{ .craft th:nth-child(5), .craft td:nth-child(5) {{ display:none; }} }}
 @media (max-width:640px) {{ .items th:nth-child(3), .items td:nth-child(3), .items th:nth-child(8), .items td:nth-child(8), .items th:nth-child(9), .items td:nth-child(9) {{ display:none; }} }}
+{intro.CSS}
 </style></head><body><main>
-<header class="hero">{BANNER}<div class="hero-text"><h1>Forever Auction House</h1>
+<header class="hero">{BANNER}{intro.button_html()}<div class="hero-text"><h1>Forever Auction House</h1>
 <p class="sub">{html.escape(ah['region'].upper())} · ruleset {ah['ruleset']} · Horde (house {ah['house_id']}) · snapshot <time data-utc="{now.isoformat()}">{now.strftime('%d %b %Y %H:%M')} UTC</time></p></div></header>
 {leet_toast}
 <nav class="tabs" role="tablist">{nav_html}</nav>
@@ -722,6 +723,7 @@ code {{ font-size:12px; }}
 </section>
 <p class="small muted" style="margin-top:40px">Data: Blizzard Battle.net API (undocumented WoW: Forever endpoints), checked every 20 minutes by GitHub Actions. Item names link to Wowhead's WoW: Forever database.</p>
 </main>
+{intro.overlay_html()}
 <script>
 const HIST = {json.dumps(chart_data, separators=(",", ":"))};
 const gold = c => {{ c = Math.round(c); const g = Math.floor(c / 10000), s = Math.floor(c / 100) % 100, k = c % 100;
@@ -770,6 +772,7 @@ document.querySelectorAll('time[data-utc]').forEach(t => {{
   t.textContent = new Date(t.dataset.utc).toLocaleString([], {{ day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }});
 }});
 </script>
+<script>{intro.JS}</script>
 </body></html>"""
     out_path.write_text(page, encoding="utf-8")
     (out_path.parent / "latest.json").write_text(json.dumps(
