@@ -84,6 +84,14 @@ def _sparkline(points, w=120, h=28):
 
 # ---------- trends tab -------------------------------------------------------
 
+def _detail_row(iid, colspan, prefix="d"):
+    """Hidden row under a clickable item row; the page script draws the price chart into it on first open."""
+    return f"""<tr class="detail" id="{prefix}{iid}" hidden><td colspan="{colspan}"><div class="ranges" role="group" aria-label="Chart range">
+<button data-r="7">7 days</button><button data-r="30" class="on">1 month</button><button data-r="91">3 months</button><button data-r="182">6 months</button><button data-r="0">Max</button></div>
+<div class="chartbox" data-id="{iid}"></div>
+<p class="small muted"><span class="key solid"></span> market value &nbsp; <span class="key dashed"></span> cheapest listing &nbsp;<span class="res"></span></p></td></tr>"""
+
+
 def _steadiness(r2):
     if r2 is None:
         return "–"
@@ -129,7 +137,7 @@ def _trends_tab(cfg, hist, now, tr, items_by_id, featured):
     out = [f"""<p class="small muted">Recalculated every run from the price history. An item is <b>trending</b> when a line fitted
 through its daily average prices moves at least {s['min_change']:.0f}% over 7 or 30 days <i>and</i> the move is steady
 (R² ≥ {s['min_steadiness']}), not one spike. Items whose price jumps around from hour to hour are left out as erratic.
-Thresholds are under <code>[trends]</code> in config.toml.</p>"""]
+Thresholds are under <code>[trends]</code> in config.toml. Click any item row for its price history.</p>"""]
 
     # 1. time of day
     index, covered = trends.time_of_day(cfg, hist, now)
@@ -155,13 +163,14 @@ Thresholds are under <code>[trends]</code> in config.toml.</p>"""]
             it = items_by_id[iid]
             _, chg, span, r2 = v["label"]
             sup = v["supply_week"]
-            body.append(f"""<tr><td><a href="https://www.wowhead.com/forever/item={iid}" target="_blank" rel="noopener">{html.escape(it['name'])}</a>
+            body.append(f"""<tr class="item" data-id="{iid}" tabindex="0" title="Click for the price chart"><td><a href="https://www.wowhead.com/forever/item={iid}" target="_blank" rel="noopener">{html.escape(it['name'])}</a>
 <div class="small muted">{html.escape(it.get('category', ''))}</div></td>
 <td class="num"><b class="{'up' if chg > 0 else 'down'}">{chg:+.0f}%</b><div class="small muted">{span}</div></td>
 <td>{_steadiness(r2)}</td>
 <td class="num">{f"{sup:+.0f}%" if sup is not None else "–"}</td>
 <td class="num">{coins(hist[iid][-1][2])}</td>
-<td class="spark-cell">{_daily_spark(v['daily'])}</td></tr>""")
+<td class="spark-cell">{_daily_spark(v['daily'])}</td></tr>
+{_detail_row(iid, 6, "t")}""")
         return ("""<table class="trend"><thead><tr><th>Item</th><th class="num">Change</th><th>How steady</th>
 <th class="num">Supply, 7 d</th><th class="num">Price now</th><th>Last 30 days</th></tr></thead><tbody>"""
                 + "".join(body) + "</tbody></table>")
@@ -183,8 +192,9 @@ Thresholds are under <code>[trends]</code> in config.toml.</p>"""]
             else:
                 state = '<span class="muted">no clear trend</span>'
             wk = f'{v["week"]:+.0f}%' if v["week"] is not None else "–"
-            fr.append(f"""<tr><td>{html.escape(it['name'])}</td><td class="num">{wk}</td><td>{_steadiness(v['week_r2'])}</td>
-<td>{state}</td><td class="spark-cell">{_daily_spark(v['daily'])}</td></tr>""")
+            fr.append(f"""<tr class="item" data-id="{it['id']}" tabindex="0" title="Click for the price chart"><td>{html.escape(it['name'])}</td><td class="num">{wk}</td><td>{_steadiness(v['week_r2'])}</td>
+<td>{state}</td><td class="spark-cell">{_daily_spark(v['daily'])}</td></tr>
+{_detail_row(it['id'], 5, "f")}""")
         out.append(f"""{heading(html.escape(featured) + " at a glance", category=featured)}
 <table class="trend"><thead><tr><th>Item</th><th class="num">7-day trend</th><th>How steady</th><th>Status</th><th>Last 30 days</th></tr></thead>
 <tbody>{"".join(fr)}</tbody></table>""")
@@ -467,10 +477,7 @@ def build(cfg, hist, latest_time, out_path):
   {change_cells}
   <td class="spark-cell">{_sparkline(_bucket(week, 2))}</td>
 </tr>
-<tr class="detail" id="d{iid}" hidden><td colspan="11"><div class="ranges" role="group" aria-label="Chart range">
-<button data-r="7">7 days</button><button data-r="30" class="on">1 month</button><button data-r="91">3 months</button><button data-r="182">6 months</button><button data-r="0">Max</button></div>
-<div class="chartbox" data-id="{iid}"></div>
-<p class="small muted"><span class="key solid"></span> market value &nbsp; <span class="key dashed"></span> cheapest listing &nbsp;<span class="res"></span></p></td></tr>""")
+{_detail_row(iid, 11)}""")
 
     # crafting profit
     craft = []
@@ -577,6 +584,9 @@ def build(cfg, hist, latest_time, out_path):
         before = [t for t in wanted[:inv_pos]]
         at = max([i + 1 for i, t in enumerate(tabs) if t[1] in before or t[0] in [_slug(b) for b in before]], default=0)
         tabs.insert(at, ("investments", "Investments", _invest_tab(cfg, hist, tr, now, items_by_id)))
+    # final order follows [dashboard] tab_order exactly; tabs not listed keep their place after the listed ones
+    rank = {_slug(name): i for i, name in enumerate(wanted)}
+    tabs = [t for _, t in sorted(enumerate(tabs), key=lambda it: (rank.get(it[1][0], len(wanted)), it[0]))]
 
     flagged = ""
     if False and never_seen:
@@ -603,8 +613,12 @@ def build(cfg, hist, latest_time, out_path):
                         + "".join(f"<tr><td>{t:%d %b %Y %H:%M}</td><td>{html.escape(n)}</td><td>{w}</td></tr>" for t, n, w in leet_ever[:50])
                         + "</tbody></table>")
     n_trending = sum(1 for v in tr.values() if v["label"])
-    nav_html = "".join(f'<a href="#{sl}" role="tab" data-tab="{sl}">{html.escape(lb)}</a>' for sl, lb, _ in tabs)
-    nav_html += f'<a href="#trends" role="tab" data-tab="trends">Trends{f" <span class=count>{n_trending}</span>" if n_trending else ""}</a>'
+    nav = [f'<a href="#{sl}" role="tab" data-tab="{sl}">{html.escape(lb)}</a>' for sl, lb, _ in tabs]
+    trends_link = f'<a href="#trends" role="tab" data-tab="trends">Trends{f" <span class=count>{n_trending}</span>" if n_trending else ""}</a>'
+    # Trends sits right after Investments (or at the end if there is no Investments tab)
+    inv_at = next((i + 1 for i, (sl, _, _) in enumerate(tabs) if sl == "investments"), len(nav))
+    nav.insert(inv_at, trends_link)
+    nav_html = "".join(nav)
     sections_html = "".join(f'<section id="tab-{sl}" class="tab" hidden>{body}</section>' for sl, _, body in tabs)
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -658,8 +672,18 @@ tr.detail td {{ background:var(--hover); padding:12px 16px; }}
 a {{ color:inherit; text-decoration-color:var(--line); }} a:hover {{ text-decoration-color:var(--accent); }}
 .muted {{ color:var(--muted); }} .small {{ font-size:12px; }}
 .up {{ color:var(--up); }} .down {{ color:var(--down); }}
-.tabs {{ display:flex; gap:2px; margin:22px 0 6px; border-bottom:1px solid var(--line); font-family:var(--serif); font-size:17px;
-  overflow-x:auto; scrollbar-width:none; white-space:nowrap; }}
+.tabbar {{ position:relative; margin:22px 0 6px; }}
+.tabs {{ display:flex; gap:0; border-bottom:1px solid var(--line); font-family:var(--serif); font-size:16px;
+  overflow-x:auto; scrollbar-width:none; white-space:nowrap; scroll-behavior:smooth; overscroll-behavior-x:contain; }}
+.tabbar.fl .tabs {{ -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 44px); mask-image:linear-gradient(90deg, transparent 0, #000 44px); }}
+.tabbar.fr .tabs {{ -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image:linear-gradient(90deg, #000 calc(100% - 44px), transparent); }}
+.tabbar.fl.fr .tabs {{ -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent); mask-image:linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent); }}
+.tabscroll {{ position:absolute; top:50%; transform:translateY(-50%); z-index:1; display:none; width:28px; height:28px; border-radius:50%;
+  border:1px solid #6a5426; background:#1c1a14; color:#ffe08a; font:700 18px/1 var(--serif); cursor:pointer; padding:0; }}
+.tabscroll:hover {{ border-color:var(--accent); box-shadow:0 0 10px #e2b04855; }}
+.tabscroll.l {{ left:-6px; }} .tabscroll.r {{ right:-6px; }}
+.tabbar.fl .tabscroll.l, .tabbar.fr .tabscroll.r {{ display:block; }}
+@media (hover:none) {{ .tabscroll {{ display:none !important; }} }}
 .tabs::-webkit-scrollbar {{ display:none; }}
 .tiles {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin:4px 0 20px; }}
 .tile {{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }}
@@ -672,7 +696,7 @@ h3 {{ font-family:var(--serif); font-size:16px; margin:8px 0 0; color:#f1dfae; }
 .tod {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin:16px 0; }}
 .tod .icon {{ color:var(--accent); width:20px; height:20px; }}
 @media (max-width:640px) {{ .craft th:nth-child(n+6), .craft td:nth-child(n+6) {{ display:none; }} }}
-.tabs a {{ padding:8px 14px; text-decoration:none; color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px; }}
+.tabs a {{ padding:8px 11px; text-decoration:none; color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px; }}
 .tabs a.on {{ color:var(--fg); border-bottom-color:var(--accent); font-weight:600; }}
 .tabs .count {{ font-size:11px; background:var(--accent); color:var(--bg); border-radius:9px; padding:1px 6px; margin-left:4px; }}
 .badge {{ font-size:11px; font-weight:600; border-radius:4px; padding:0 5px; margin-left:6px; white-space:nowrap; }}
@@ -715,7 +739,9 @@ code {{ font-size:12px; }}
 <header class="hero">{BANNER}{intro.button_html()}<div class="hero-text"><h1>The Night Market</h1>
 <p class="sub">Forever Auction House · {html.escape(ah['region'].upper())} · ruleset {ah['ruleset']} · Horde (house {ah['house_id']}) · snapshot <time data-utc="{now.isoformat()}">{now.strftime('%d %b %Y %H:%M')} UTC</time></p></div></header>
 {leet_toast}
+<div class="tabbar"><button type="button" class="tabscroll l" aria-label="Scroll tabs left" tabindex="-1">‹</button>
 <nav class="tabs" role="tablist">{nav_html}</nav>
+<button type="button" class="tabscroll r" aria-label="Scroll tabs right" tabindex="-1">›</button></div>
 <p class="small muted legend">Market value = average price of the cheapest 15% of units listed. ▲/▼ = trending. 24 h compares with the snapshot a day ago; 7 d to 6 m compare with that day's average price. "–" means not enough history yet. Click any item row for its chart.</p>
 {sections_html}
 <section id="tab-trends" class="tab" hidden>
@@ -754,7 +780,7 @@ document.querySelectorAll('tr.detail').forEach(d => {{
   }}));
 }});
 document.querySelectorAll('tr.item').forEach(r => {{
-  const toggle = e => {{ if (e.target.closest('a')) return; const d = document.getElementById('d' + r.dataset.id); d.hidden = !d.hidden;
+  const toggle = e => {{ if (e.target.closest('a')) return; const d = r.nextElementSibling; if (!d || !d.classList.contains('detail')) return; d.hidden = !d.hidden;
     if (!d.hidden && !d.querySelector('svg')) draw(d.querySelector('.chartbox'), Number(d.querySelector('.ranges .on').dataset.r)); }};
   r.addEventListener('click', toggle);
   r.addEventListener('keydown', e => {{ if (e.key === 'Enter' || e.key === ' ') {{ e.preventDefault(); toggle(e); }} }});
@@ -765,9 +791,23 @@ function showTab() {{
   const name = tabs.some(t => t.id === 'tab-' + want) ? want : tabs[0].id.slice(4);
   tabs.forEach(t => t.hidden = t.id !== 'tab-' + name);
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === name));
+  const on = document.querySelector('.tabs a.on'), bar = document.querySelector('.tabs');
+  if (on && bar) {{ const l = on.offsetLeft - bar.offsetLeft, r = l + on.offsetWidth;
+    if (l < bar.scrollLeft + 30 || r > bar.scrollLeft + bar.clientWidth - 30) bar.scrollLeft = l - (bar.clientWidth - on.offsetWidth) / 2; }}
   document.querySelector('.legend').hidden = name === 'trends';
 }}
-window.addEventListener('hashchange', showTab); showTab();
+window.addEventListener('hashchange', showTab);
+(() => {{   // tab bar: fade + arrows when it overflows, mouse wheel scrolls it sideways
+  const wrap = document.querySelector('.tabbar'), bar = wrap.querySelector('.tabs');
+  const edges = () => {{ wrap.classList.toggle('fl', bar.scrollLeft > 2);
+    wrap.classList.toggle('fr', bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 2); }};
+  bar.addEventListener('scroll', edges, {{ passive: true }}); window.addEventListener('resize', edges);
+  bar.addEventListener('wheel', e => {{ if (bar.scrollWidth > bar.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {{
+    e.preventDefault(); bar.scrollLeft += e.deltaY; }} }}, {{ passive: false }});
+  wrap.querySelector('.l').addEventListener('click', () => bar.scrollBy({{ left: -bar.clientWidth * .7 }}));
+  wrap.querySelector('.r').addEventListener('click', () => bar.scrollBy({{ left: bar.clientWidth * .7 }}));
+  showTab(); edges();
+}})();
 document.querySelectorAll('time[data-utc]').forEach(t => {{
   t.textContent = new Date(t.dataset.utc).toLocaleString([], {{ day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }});
 }});

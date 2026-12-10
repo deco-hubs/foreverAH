@@ -10,7 +10,7 @@ locale   = "en_GB"
 
 [dashboard]
 featured = "Fishing"   # summarised "at a glance" on the Trends tab
-tab_order = ["Crafting", "Investments", "Ores and bars", "Fishing", "Herbs", "Raid prep"]   # tabs not listed follow after, then Trends
+tab_order = ["Investments", "Crafting", "Ores and bars", "Fishing", "Herbs", "Raid prep"]   # first tab opens by default; Trends always sits right after Investments; tabs not listed follow after
 timezone = "Europe/Oslo"   # for the "best time to buy" chart
 
 [trends]
