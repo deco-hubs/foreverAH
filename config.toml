@@ -173,6 +173,36 @@ items = [
   { id = 13931,  name = "Nightfin Soup",                 category = "Raid prep" },
   { id = 13934,  name = "Mightfish Steak",               category = "Raid prep" },
 
+  # Enchanting: raid gear gets enchanted, new Forever recipes use these (added 2026-12-10)
+  { id = 14343, name = "Small Brilliant Shard",   category = "Enchanting" },
+  { id = 14344, name = "Large Brilliant Shard",   category = "Enchanting" },
+  { id = 16202, name = "Lesser Eternal Essence",  category = "Enchanting" },
+  { id = 16203, name = "Greater Eternal Essence", category = "Enchanting" },
+  { id = 16204, name = "Illusion Dust",           category = "Enchanting" },
+  { id = 20725, name = "Nexus Crystal",           category = "Enchanting" },
+  { id = 12811, name = "Righteous Orb",           category = "Enchanting" },
+  { id = 12803, name = "Living Essence",          category = "Enchanting" },
+  { id = 12808, name = "Essence of Undeath",      category = "Enchanting" },
+  { id = 7076,  name = "Essence of Earth",        category = "Enchanting" },
+  { id = 7078,  name = "Essence of Fire",         category = "Enchanting" },
+  { id = 7082,  name = "Essence of Air",          category = "Enchanting" },
+  # NEW in Forever, ID not public yet: look it up in Wowhead's Forever section, then uncomment
+  # { id = ?????, name = "Malleable Essence of Nature", category = "Enchanting" },
+  # Raid consumables beyond flasks (added 2026-12-10; their herbs and oils are already tracked)
+  { id = 13446, name = "Major Healing Potion",           category = "Raid prep" },
+  { id = 5634,  name = "Free Action Potion",             category = "Raid prep" },
+  { id = 3387,  name = "Limited Invulnerability Potion", category = "Raid prep" },
+  { id = 13455, name = "Greater Stoneshield Potion",     category = "Raid prep" },
+  { id = 13445, name = "Elixir of Superior Defense",     category = "Raid prep" },
+  { id = 9206,  name = "Elixir of Giants",               category = "Raid prep" },
+  { id = 20007, name = "Mageblood Potion",               category = "Raid prep" },
+  # Weapon stones a blacksmith can make, plus the BS 237-300 shopping list (added 2026-12-10)
+  { id = 12365, name = "Dense Stone",                category = "Blacksmithing" },
+  { id = 12404, name = "Dense Sharpening Stone",     category = "Blacksmithing" },
+  { id = 12643, name = "Dense Weightstone",          category = "Blacksmithing" },
+  { id = 18262, name = "Elemental Sharpening Stone", category = "Blacksmithing" },
+  { id = 7910,  name = "Star Ruby",                  category = "Blacksmithing" },
+  { id = 7077,  name = "Heart of Fire",              category = "Blacksmithing" },
   # Your own items: add lines like this one (category can be anything you like)
   # { id = 12345, name = "Some item", category = "My list" },
 ]
@@ -274,6 +304,11 @@ note = "Blizzard says winter. Placeholder date: move it when it's announced. Sep
 date = 2027-04-01
 name = "Spring update (no date yet)"
 note = "2 new raids (10 and 20), 2 dungeons, new zone, a legendary questline. Placeholder date."
+
+[[catalyst]]
+date = 2026-12-16
+name = "First weekly raid reset"
+note = "Stonescale Eel and the Hyjal herbs spiked on the morning of 9 December. Check whether reset mornings repeat it."
 
 [[investment]]
 id = 13464   # Golden Sansam
@@ -397,6 +432,31 @@ thesis = "Made by a daily alchemy transmute from Arcane Crystal + Thorium Bar, s
 later_use = "In Classic, Arcanite demand grew with every phase as new recipes (rep rewards, raid patterns) called for it."
 risk = "About 47g a bar ties up a lot of gold, and the US price has been flat. Hold only what you can afford to sit on."
 
+[[investment]]
+id = 14344   # Large Brilliant Shard
+horizon = "long"
+catalyst = "Raids open"
+thesis = "Every raider enchants new gear, and new Forever recipes (Arcane Forge, the druid idols) call for Large Brilliant Shards, Greater Eternal Essence, Nexus Crystal and Illusion Dust. Not tracked before 10 December, so the range starts now."
+later_use = "Enchanting mats are used in every raid tier; the spring raids add more gear to enchant."
+risk = "Disenchanted raid items add supply every week. Watch a week of data before buying."
+
+[[investment]]
+id = 7067    # Elemental Earth
+horizon = "short"
+catalyst = "Raids open"
+thesis = "Up about 29% since raids opened and about 64% in the last 12 hours on 10 December, the strongest late mover on the board. Used in Elemental Sharpening Stones and other raid-tier crafts."
+later_use = "Elemental mats tend to keep a raid floor."
+risk = "Supply doubled too and the cause isn't confirmed. Don't chase it above about 65s."
+
+# Malleable Essence of Nature: uncomment once its ID is in [materials].
+# [[investment]]
+# id = ?????
+# horizon = "long"
+# catalyst = "Raids open"
+# thesis = "Only comes from disenchanting Hyjal Summit and Barrow Deeps items; 3 per crafted tier piece and 1 per new idol. A raid-gated bottleneck like Death Lotus."
+# later_use = "Crafted tier sets reportedly grow with each phase, so demand should rise at the spring update."
+# risk = "Early listings of new rare mats start high and fall as more enchanters raid."
+
 # Looked at and passed on, shown in a small table on the Investments tab.
 [[avoid]]
 id = 10620
@@ -407,8 +467,8 @@ id = 11371
 reason = "Dark Iron Bar is falling and listings more than doubled this week."
 
 [[avoid]]
-id = 2452
-reason = "Swiftthistle: huge supply and no known raid use (US guides say the same)."
+id = 13893
+reason = "Large Raw Mightfish: down 9% since raids opened while listings more than doubled; Mightfish Steak is flat."
 
 [[avoid]]
 id = 13926
