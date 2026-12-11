@@ -8,13 +8,16 @@ WoW: Forever's API is UNDOCUMENTED. What's known (community reports, Nov 2026):
 If Blizzard changes these, this file is the only place to fix.
 """
 import base64
+import http.client
 import json
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
 TOKEN_URL = "https://oauth.battle.net/token"
 UA = "forever-ah-tracker/0.1 (personal project)"
+ATTEMPTS = 3
 
 
 class Client:
@@ -39,8 +42,20 @@ class Client:
                                     "locale": self.locale})
         req = urllib.request.Request(f"{self.api}{path}?{q}", headers={
             "Authorization": f"Bearer {self.token}", "User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=120) as r:   # houses can be ~9 MB
-            return json.loads(r.read()), r.headers.get("Last-Modified")
+        # Blizzard sometimes drops the connection mid-download (IncompleteRead)
+        # or has a brief server hiccup, so try up to 3 times before giving up.
+        for attempt in range(1, ATTEMPTS + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=120) as r:   # houses can be ~9 MB
+                    return json.loads(r.read()), r.headers.get("Last-Modified")
+            except urllib.error.HTTPError as e:
+                if e.code < 500 and e.code != 429 or attempt == ATTEMPTS:
+                    raise   # 404 etc. are real answers, not glitches
+            except (http.client.IncompleteRead, urllib.error.URLError,
+                    TimeoutError, ConnectionError, json.JSONDecodeError):
+                if attempt == ATTEMPTS:
+                    raise
+            time.sleep(5 * attempt)
 
     def house_index(self, ruleset):
         data, _ = self.get(f"/data/wow/ruleset/{ruleset}/auctions/")
