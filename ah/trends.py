@@ -188,3 +188,45 @@ def recipe_profit_history(recipe, hist, now, days=30, ah_cut=0.05):
         if ok:
             out.append((k, product[k] * recipe.get("makes_qty", 1) * (1 - ah_cut) - cost))
     return out
+
+
+# ---------- selectable window (Trends tab: 1 / 7 / 14 / 30 days) ---------------
+
+WINDOWS = (1, 7, 14, 30)
+
+
+def _min_points(s, days):
+    """Points needed before a window's fit means anything."""
+    return {1: MIN_SNAPSHOTS_PER_DAY, 7: s["min_days_week"], 14: 7, 30: s["min_days_month"]}.get(days, max(4, days // 2))
+
+
+def window_series(rows, now, days):
+    """[(days_ago, market, qty)] oldest first. 1 day uses the raw snapshots (a daily average would be
+    a single point); longer windows use the rolling 24 h daily averages."""
+    if days <= 1:
+        since = now - timedelta(days=1)
+        return [((now - t).total_seconds() / 86400, mk, q) for t, _, mk, q in rows if since < t <= now]
+    return daily_means(rows, now, days)
+
+
+def window_trend(rows, now, s, days):
+    series = window_series(rows, now, days)
+    out = {"change": None, "r2": None, "supply": None, "label": None, "series": series,
+           "noise": noise(rows, now)}
+    out["erratic"] = out["noise"] is not None and out["noise"] > s["max_noise"]
+    if len(series) >= _min_points(s, days):
+        out["change"], out["r2"] = fit([(-k, m) for k, m, _ in series])
+        out["supply"], _ = fit([(-k, q) for k, _, q in series])
+    if (not out["erratic"] and out["change"] is not None and out["r2"] is not None
+            and out["r2"] >= s["min_steadiness"] and abs(out["change"]) >= s["min_change"]):
+        out["label"] = ("up" if out["change"] > 0 else "down", out["change"], window_name(days), out["r2"])
+    return out
+
+
+def window_compute(cfg, hist, now, days):
+    s = settings(cfg)
+    return {i["id"]: window_trend(hist[i["id"]], now, s, days) for i in cfg["items"] if hist.get(i["id"])}
+
+
+def window_name(days):
+    return "24 hours" if days <= 1 else f"{days} days"

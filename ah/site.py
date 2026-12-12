@@ -132,15 +132,40 @@ def _hour_chart(index, cheap, dear, w=720, h=190, L=44, B=26, T=12, R=8):
 
 
 def _trends_tab(cfg, hist, now, tr, items_by_id, featured):
+    """The Trends tab. `tr` (the standard 7/30-day labels) still drives the badges elsewhere; this tab
+    has its own 1 / 7 / 14 / 30-day switch, each window pre-rendered and toggled in the browser."""
     s = trends.settings(cfg)
     tzname = cfg.get("dashboard", {}).get("timezone", "Europe/Oslo")
-    out = [f"""<p class="small muted">Recalculated every run from the price history. An item is <b>trending</b> when a line fitted
-through its daily average prices moves at least {s['min_change']:.0f}% over 7 or 30 days <i>and</i> the move is steady
+    default = 30
+    buttons = "".join(f'<button type="button" data-win="{d}"{" class=on" if d == default else ""}>'
+                      f'{"1 day" if d == 1 else f"{d} days"}</button>' for d in trends.WINDOWS)
+    out = [f"""<div class="winbar" role="group" aria-label="Trend window"><span class="small muted">Window</span>{buttons}</div>
+<p class="small muted">Recalculated every run from the price history. An item is <b>trending</b> when a line fitted
+through its prices moves at least {s['min_change']:.0f}% over the chosen window <i>and</i> the move is steady
 (R² ≥ {s['min_steadiness']}), not one spike. Items whose price jumps around from hour to hour are left out as erratic.
-Thresholds are under <code>[trends]</code> in config.toml. Click any item row for its price history.</p>"""]
+Thresholds are under <code>[trends]</code> in config.toml. Click any item row for its price history.
+<span class="win-note" data-win="1" hidden>The 1-day window fits the raw hourly snapshots, so the normal day/night price cycle can show up as a move.</span></p>"""]
+    for days in trends.WINDOWS:
+        out.append(f'<div class="win" data-win="{days}"{"" if days == default else " hidden"}>'
+                   + _trends_window(cfg, hist, now, items_by_id, featured, s, tzname, days) + "</div>")
+
+    erratic = [items_by_id[k]["name"] for k, v in tr.items() if v["erratic"]]
+    if erratic:
+        out.append(f'<p class="small muted" style="margin-top:24px">Left out as erratic (price jumps too much between snapshots, usually '
+                   f'because only a few cheap listings exist): {html.escape(", ".join(sorted(erratic)))}.</p>')
+    return "\n".join(out)
+
+
+def _trends_window(cfg, hist, now, items_by_id, featured, s, tzname, days):
+    import statistics as st
+    wt = trends.window_compute(cfg, hist, now, days)
+    span = trends.window_name(days)
+    short = "24 h" if days == 1 else f"{days} d"
+    last = f"Last {span}"
+    out = []
 
     # 1. time of day
-    index, covered = trends.time_of_day(cfg, hist, now)
+    index, covered = trends.time_of_day(cfg, hist, now, days=max(days, 1))
     out.append(heading("Best time to buy and sell", "clock"))
     if index is None or covered < 1:
         out.append('<p class="muted">Needs at least a day of history.</p>')
@@ -150,29 +175,29 @@ Thresholds are under <code>[trends]</code> in config.toml. Click any item row fo
 ({cheap[1] - 100:+.0f}% vs. the daily average) and highest around <b class="down">{dear[0]:02d}:00–{(dear[0] + 3) % 24:02d}:00</b>
 ({dear[1] - 100:+.0f}%). Buy in the green hours; list your own goods before the red ones.</p>
 {_hour_chart(index, cheap, dear)}
-<p class="small muted">Median price level by hour ({tzname.split('/')[-1]} time), 100 = each item's average, last {min(covered, 14):.0f} days, erratic items excluded.</p>""")
+<p class="small muted">Median price level by hour ({tzname.split('/')[-1]} time), 100 = each item's average, last {min(covered, days):.0f} day{'s' if min(covered, days) >= 1.5 else ''}, erratic items excluded.</p>""")
 
     # 2. movers
     def mover_rows(direction):
-        rows = [(k, v) for k, v in tr.items() if v["label"] and v["label"][0] == direction]
+        rows = [(k, v) for k, v in wt.items() if v["label"] and v["label"][0] == direction]
         rows.sort(key=lambda kv: -abs(kv[1]["label"][1]))
         if not rows:
-            return f'<p class="muted">Nothing is trending {direction} right now.</p>'
+            return f'<p class="muted">Nothing is trending {direction} over the last {span}.</p>'
         body = []
         for iid, v in rows:
             it = items_by_id[iid]
-            _, chg, span, r2 = v["label"]
-            sup = v["supply_week"]
+            _, chg, _, r2 = v["label"]
+            sup = v["supply"]
             body.append(f"""<tr class="item" data-id="{iid}" tabindex="0" title="Click for the price chart"><td><a href="https://www.wowhead.com/forever/item={iid}" target="_blank" rel="noopener">{html.escape(it['name'])}</a>
 <div class="small muted">{html.escape(it.get('category', ''))}</div></td>
 <td class="num"><b class="{'up' if chg > 0 else 'down'}">{chg:+.0f}%</b><div class="small muted">{span}</div></td>
 <td>{_steadiness(r2)}</td>
 <td class="num">{f"{sup:+.0f}%" if sup is not None else "–"}</td>
 <td class="num">{coins(hist[iid][-1][2])}</td>
-<td class="spark-cell">{_daily_spark(v['daily'])}</td></tr>
-{_detail_row(iid, 6, "t")}""")
-        return ("""<table class="trend"><thead><tr><th>Item</th><th class="num">Change</th><th>How steady</th>
-<th class="num">Supply, 7 d</th><th class="num">Price now</th><th>Last 30 days</th></tr></thead><tbody>"""
+<td class="spark-cell">{_daily_spark(v['series'])}</td></tr>
+{_detail_row(iid, 6, f"t{days}-")}""")
+        return (f"""<table class="trend"><thead><tr><th>Item</th><th class="num">Change</th><th>How steady</th>
+<th class="num">Supply, {short}</th><th class="num">Price now</th><th>{last}</th></tr></thead><tbody>"""
                 + "".join(body) + "</tbody></table>")
 
     out.append(heading("Trending up", "up", extra=' <span class="muted small">getting more expensive</span>') + mover_rows("up"))
@@ -181,47 +206,43 @@ Thresholds are under <code>[trends]</code> in config.toml. Click any item row fo
     # 3. featured category at a glance
     if featured:
         fr = []
-        for it in (i for i in cfg["items"] if i.get("category") == featured and i["id"] in tr):
-            v = tr[it["id"]]
+        for it in (i for i in cfg["items"] if i.get("category") == featured and i["id"] in wt):
+            v = wt[it["id"]]
             if v["erratic"]:
                 state = '<span class="muted">erratic, too jumpy to call</span>'
             elif v["label"]:
                 state = f'<b class="{"up" if v["label"][0] == "up" else "down"}">trending {v["label"][0]}</b>'
-            elif v["week"] is None:
+            elif v["change"] is None:
                 state = '<span class="muted">collecting data</span>'
             else:
                 state = '<span class="muted">no clear trend</span>'
-            wk = f'{v["week"]:+.0f}%' if v["week"] is not None else "–"
-            fr.append(f"""<tr class="item" data-id="{it['id']}" tabindex="0" title="Click for the price chart"><td>{html.escape(it['name'])}</td><td class="num">{wk}</td><td>{_steadiness(v['week_r2'])}</td>
-<td>{state}</td><td class="spark-cell">{_daily_spark(v['daily'])}</td></tr>
-{_detail_row(it['id'], 5, "f")}""")
+            chg = f'{v["change"]:+.0f}%' if v["change"] is not None else "–"
+            fr.append(f"""<tr class="item" data-id="{it['id']}" tabindex="0" title="Click for the price chart"><td>{html.escape(it['name'])}</td><td class="num">{chg}</td><td>{_steadiness(v['r2'])}</td>
+<td>{state}</td><td class="spark-cell">{_daily_spark(v['series'])}</td></tr>
+{_detail_row(it['id'], 5, f"f{days}-")}""")
         out.append(f"""{heading(html.escape(featured) + " at a glance", category=featured)}
-<table class="trend"><thead><tr><th>Item</th><th class="num">7-day trend</th><th>How steady</th><th>Status</th><th>Last 30 days</th></tr></thead>
+<table class="trend"><thead><tr><th>Item</th><th class="num">Change, {short}</th><th>How steady</th><th>Status</th><th>{last}</th></tr></thead>
 <tbody>{"".join(fr)}</tbody></table>""")
 
     # 4. categories
     cats = {}
     for it in cfg["items"]:
-        v = tr.get(it["id"])
-        if v and v["week"] is not None and not v["erratic"]:
+        v = wt.get(it["id"])
+        if v and v["change"] is not None and not v["erratic"]:
             c = cats.setdefault(it.get("category", "Other"), {"chg": [], "up": 0, "down": 0})
-            c["chg"].append(v["week"])
+            c["chg"].append(v["change"])
             if v["label"]:
                 c[v["label"][0]] += 1
     if cats:
-        import statistics as st
         crow = "".join(
             f"""<tr><td>{html.escape(c)}</td><td class="num">{_pct_html(st.median(d['chg']))}</td>
 <td class="num">{d['up'] or '–'}</td><td class="num">{d['down'] or '–'}</td><td class="num">{len(d['chg'])}</td></tr>"""
             for c, d in sorted(cats.items(), key=lambda cd: -st.median(cd[1]["chg"])))
         out.append(f"""{heading("By category", "grid")}
-<table class="trend"><thead><tr><th>Category</th><th class="num">Typical 7-day change</th><th class="num">Trending up</th>
+<table class="trend"><thead><tr><th>Category</th><th class="num">Typical change, {short}</th><th class="num">Trending up</th>
 <th class="num">Trending down</th><th class="num">Items</th></tr></thead><tbody>{crow}</tbody></table>""")
-
-    erratic = [items_by_id[k]["name"] for k, v in tr.items() if v["erratic"]]
-    if erratic:
-        out.append(f'<p class="small muted" style="margin-top:24px">Left out as erratic (price jumps too much between snapshots, usually '
-                   f'because only a few cheap listings exist): {html.escape(", ".join(sorted(erratic)))}.</p>')
+    else:
+        out.append(f'{heading("By category", "grid")}<p class="muted">Not enough history for a {span} view yet.</p>')
     return "\n".join(out)
 
 
@@ -730,6 +751,10 @@ code {{ font-size:12px; }}
 .ranges {{ display:flex; gap:6px; margin-bottom:8px; }}
 .ranges button {{ font:inherit; font-size:12px; padding:3px 10px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--muted); cursor:pointer; }}
 .ranges button.on {{ color:var(--fg); border-color:var(--accent); background:#2a2416; }}
+.winbar {{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:20px 0 4px; }}
+.winbar .muted {{ margin-right:4px; }}
+.winbar button {{ font:inherit; font-size:13px; padding:4px 12px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--muted); cursor:pointer; }}
+.winbar button.on {{ color:var(--fg); border-color:var(--accent); background:#2a2416; font-weight:600; }}
 .items th:nth-child(n+5):nth-child(-n+9) {{ width:52px; }}
 @media (max-width:900px) {{ .items th:nth-child(4), .items td:nth-child(4), .spark-cell, .items th:last-child, .trend th:last-child {{ display:none; }} }}
 @media (max-width:640px) {{ .craft th:nth-child(5), .craft td:nth-child(5) {{ display:none; }} }}
@@ -785,6 +810,16 @@ document.querySelectorAll('tr.item').forEach(r => {{
   r.addEventListener('click', toggle);
   r.addEventListener('keydown', e => {{ if (e.key === 'Enter' || e.key === ' ') {{ e.preventDefault(); toggle(e); }} }});
 }});
+(() => {{   // Trends tab: 1 / 7 / 14 / 30-day window, remembered per browser
+  const btns = [...document.querySelectorAll('.winbar button')];
+  const pick = w => {{ if (!btns.some(b => b.dataset.win === w)) return;
+    btns.forEach(b => b.classList.toggle('on', b.dataset.win === w));
+    document.querySelectorAll('.win, .win-note').forEach(x => x.hidden = x.dataset.win !== w);
+    try {{ localStorage.setItem('foreverah-trend-window', w); }} catch (e) {{}} }};
+  btns.forEach(b => b.addEventListener('click', () => pick(b.dataset.win)));
+  let saved = null; try {{ saved = localStorage.getItem('foreverah-trend-window'); }} catch (e) {{}}
+  if (saved) pick(saved);
+}})();
 function showTab() {{
   const tabs = [...document.querySelectorAll('section.tab')];
   const want = location.hash.slice(1);
