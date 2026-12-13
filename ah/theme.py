@@ -90,3 +90,29 @@ def icon_for(category):
 def heading(text, icon_name=None, category=None, extra=""):
     ic = ICONS[icon_name] if icon_name else icon_for(category or text)
     return f'<h2>{ic}<span>{text}</span>{extra}</h2>'
+
+
+# Favicon: an original gold coin with a night-market crescent (readable at 16 px).
+FAVICON_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+    '<defs><radialGradient id="g" cx="38%" cy="32%" r="70%">'
+    '<stop offset="0" stop-color="#fff1b0"/><stop offset=".45" stop-color="#f2c14e"/>'
+    '<stop offset="1" stop-color="#a8701a"/></radialGradient></defs>'
+    '<circle cx="32" cy="32" r="30" fill="#6b4410"/>'
+    '<circle cx="32" cy="32" r="27" fill="url(#g)"/>'
+    '<circle cx="32" cy="32" r="21.5" fill="none" stroke="#8a5a14" stroke-width="2.2" opacity=".7"/>'
+    '<mask id="m"><rect width="64" height="64" fill="#fff"/><circle cx="38" cy="27" r="12.5" fill="#000"/></mask>'
+    '<circle cx="30" cy="33" r="15.5" fill="#3a2508" mask="url(#m)"/>'
+    '<path d="M43 20l1.5 3.5 3.5 1.5-3.5 1.5L43 30l-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#3a2508"/>'
+    '</svg>'
+)
+
+
+def favicon_links():
+    """<link> tags for the page head: inline SVG, plus PNG copies in docs/ for Safari and home screens."""
+    from urllib.parse import quote
+    uri = "data:image/svg+xml," + quote(FAVICON_SVG)
+    return (f'<link rel="icon" type="image/svg+xml" href="{uri}">\n'
+            '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">\n'
+            '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
+            '<meta name="theme-color" content="#14161b">')

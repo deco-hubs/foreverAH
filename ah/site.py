@@ -5,7 +5,7 @@ from datetime import timedelta
 
 from . import intro, invest, mascot, trends, whales
 from .stats import LEET, coins, gold
-from .theme import BANNER, ICONS, heading
+from .theme import BANNER, ICONS, favicon_links, heading
 
 ICON_CLOCK = ICONS["clock"]
 
@@ -647,6 +647,7 @@ def build(cfg, hist, latest_time, out_path):
     sections_html = "".join(f'<section id="tab-{sl}" class="tab" hidden>{body}</section>' for sl, _, body in tabs)
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{favicon_links()}
 <title>The Night Market · Forever AH {html.escape(ah['region'].upper())} Horde</title>
 <style>
 /* "night market" theme: one dark palette, gold accents */
