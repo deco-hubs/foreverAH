@@ -21,6 +21,7 @@ FEATURES = [
     ("◈", "Your settings", "Tune both under [mascot] and [whales] in config.toml. Click the × in Pip's speech bubble to send Pip home; the lantern brings Pip back."),
 ]
 CTA_TAB = "trends"   # tab the main button opens
+CTA_LABEL = "Open the Trends tab"
 
 
 def button_html():
@@ -60,12 +61,12 @@ def overlay_html():
     <p class="ix-sub">__SUB__</p>
     <ul class="ix-feats">__FEATS__</ul>
     <div class="ix-actions">
-      <a class="ix-go" href="#__TAB__" data-intro-close>Open the Investments tab</a>
+      <a class="ix-go" href="#__TAB__" data-intro-close>__CTA__</a>
       <button type="button" class="ix-skip" data-intro-close>Close</button>
     </div>
   </div>
 </div>""".replace("__V__", v).replace("__TITLE__", html.escape(TITLE)).replace(
-        "__SUB__", html.escape(SUBTITLE)).replace("__FEATS__", feats).replace("__TAB__", CTA_TAB)
+        "__SUB__", html.escape(SUBTITLE)).replace("__FEATS__", feats).replace("__TAB__", CTA_TAB).replace("__CTA__", html.escape(CTA_LABEL))
 
 
 CSS = """
