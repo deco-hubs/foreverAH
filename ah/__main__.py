@@ -21,7 +21,16 @@ def fetch(cfg):
     auctions, commodities, last_modified = client.house(ah["ruleset"], ah["house_id"])
     state = history.load_state()
     if last_modified and state.get("last_modified") == last_modified:
-        print(f"No new snapshot since {last_modified}; nothing to do.")
+        print(f"No new snapshot since {last_modified}; nothing new to record.")
+        # still use the run to look up names and icons for the search catalog
+        try:
+            listings = stats.unit_listings(auctions, commodities)
+            comm_ids = {c["item"]["id"] for c in commodities}
+            order = [i["id"] for i in cfg["items"]] + sorted(comm_ids, key=lambda i: -sum(q for _, q in listings.get(i, [])))
+            found, missed = catalog.lookup(client, order, region=ah["region"])
+            print(f"Catalog look-ups: {found} found, {missed} not known to the API")
+        except Exception as e:
+            print(f"Catalog look-ups skipped: {type(e).__name__}: {e}")
         return False
 
     snap_time = (parsedate_to_datetime(last_modified) if last_modified
