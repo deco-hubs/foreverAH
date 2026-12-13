@@ -15,33 +15,10 @@ from .blizzard import Client
 SAMPLE_ITEMS = {2589: "Linen Cloth", 2770: "Copper Ore", 2447: "Peacebloom"}
 
 
-def _gear_scan(auctions):
-    """One-off diagnostics for gear tracking: which fields the non-commodity auctions carry."""
-    try:
-        from collections import Counter
-        keys, sub, ids, with_mod = Counter(), Counter(), set(), Counter()
-        for a in auctions:
-            it = a.get("item", {})
-            ids.add(it.get("id"))
-            keys.update(it.keys())
-            for k, v in it.items():
-                if isinstance(v, (list, dict)) and v:
-                    with_mod[k] += 1
-                    if isinstance(v, list) and isinstance(v[0], dict):
-                        sub.update(f"{k}.{kk}" for kk in v[0].keys())
-        print(f"Gear scan: {len(auctions)} auctions, {len(ids)} distinct item ids; item fields {dict(keys)}; "
-              f"non-empty lists/dicts {dict(with_mod)}; sub-fields {dict(sub)}")
-        samples = [a["item"] for a in auctions if len(a.get("item", {})) > 1][:4]
-        print("Gear scan samples:", samples, "| top-level auction keys:", sorted(auctions[0].keys()) if auctions else [])
-    except Exception as e:
-        print(f"Gear scan failed: {e}")
-
-
 def fetch(cfg):
     ah = cfg["auction_house"]
     client = Client(*config.secrets(), region=ah["region"], locale=ah.get("locale", "en_GB"))
     auctions, commodities, last_modified = client.house(ah["ruleset"], ah["house_id"])
-    _gear_scan(auctions)
     state = history.load_state()
     if last_modified and state.get("last_modified") == last_modified:
         print(f"No new snapshot since {last_modified}; nothing new to record.")
@@ -49,7 +26,8 @@ def fetch(cfg):
         try:
             listings = stats.unit_listings(auctions, commodities)
             comm_ids = {c["item"]["id"] for c in commodities}
-            order = [i["id"] for i in cfg["items"]] + sorted(comm_ids, key=lambda i: -sum(q for _, q in listings.get(i, [])))
+            order = ([i["id"] for i in cfg["items"]] + sorted(comm_ids, key=lambda i: -sum(q for _, q in listings.get(i, [])))
+                     + [i for i in catalog.gear_ids(auctions) if i not in comm_ids])
             found, missed = catalog.lookup(client, order, region=ah["region"])
             print(f"Catalog look-ups: {found} found, {missed} not known to the API")
         except Exception as e:
@@ -69,11 +47,16 @@ def fetch(cfg):
     # catalog: every commodity, one row a day, plus names/icons from the game-data API (time-boxed)
     try:
         comm_ids = {c["item"]["id"] for c in commodities}
-        n_cat = catalog.update_daily(listings, comm_ids, snap_time)
-        n_h = catalog.append_hourly(listings, comm_ids, snap_time, tracked)
+        g_all = catalog.gear_ids(auctions)
+        gear = catalog.tracked_gear(g_all) - comm_ids
+        recorded = comm_ids | gear
+        n_cat = catalog.update_daily(listings, recorded, snap_time)
+        n_h = catalog.append_hourly(listings, recorded, snap_time, tracked)
+        catalog.write_variants(catalog.gear_variants(auctions, gear))
         rolled = catalog.rollup(snap_time)
-        print(f"Hourly history: {n_h} untracked items" + (f"; {rolled}" if rolled else ""))
-        order = [i["id"] for i in cfg["items"]] + sorted(comm_ids - tracked, key=lambda i: -sum(q for _, q in listings.get(i, [])))
+        print(f"Hourly history: {n_h} untracked items ({len(gear)} rare/epic gear)" + (f"; {rolled}" if rolled else ""))
+        order = ([i["id"] for i in cfg["items"]] + sorted(comm_ids - tracked, key=lambda i: -sum(q for _, q in listings.get(i, [])))
+                 + [i for i in g_all if i not in comm_ids])
         found, missed = catalog.lookup(client, order, region=ah["region"])
         print(f"Catalog: {n_cat} commodities today; item look-ups this run: {found} found, {missed} not known to the API")
     except Exception as e:   # never let the catalog break the price tracking

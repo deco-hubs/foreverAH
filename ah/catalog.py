@@ -84,38 +84,26 @@ def _icon_name(url):
     return url.rsplit("/", 1)[-1].rsplit(".", 1)[0] if url else None
 
 
-def lookup(client, ids, region="eu"):
-    """Look up names, quality, icon and vendor price for ids not in the cache yet (time-boxed).
+GEAR_CLASSES = {"Armor", "Weapon"}
+GEAR_QUALITIES = {"rare", "epic", "legendary"}
+WORKERS = 8          # parallel look-ups (Blizzard allows 100 requests a second)
 
-    `ids` in priority order (tracked items first). Returns (found, missed) for the log.
-    """
-    cache = load_items()
-    today = datetime.now(timezone.utc).date()
-    start = time.monotonic()
-    found = missed = 0
-    for iid in ids:
-        key = str(iid)
-        have = cache.get(key)
-        if have and "n" in have and have.get("u"):
+
+def _lookup_one(client, iid, region):
+    """Name, quality, vendor price, class and icon for one item, or None if no namespace knows it."""
+    for ns in NAMESPACES:
+        ns = ns.format(r=region)
+        try:
+            data, _ = client.get_ns(f"/data/wow/item/{iid}", ns)
+        except Exception:
             continue
-        if have and "miss" in have and (today - datetime.fromisoformat(have["miss"]).date()).days < RETRY_DAYS:
-            continue
-        if time.monotonic() - start > LOOKUP_SECONDS:
-            break
-        entry = None
-        for ns in NAMESPACES:
-            ns = ns.format(r=region)
-            try:
-                data, _ = client.get_ns(f"/data/wow/item/{iid}", ns)
-            except urllib.error.HTTPError:
-                continue
-            except Exception:
-                continue
-            entry = {"n": data.get("name"), "ns": ns,
-                     "q": (data.get("quality") or {}).get("type", "").lower() or None,
-                     "s": data.get("sell_price"),
-                     "c": (data.get("item_class") or {}).get("name"),
-                     "sc": (data.get("item_subclass") or {}).get("name")}
+        entry = {"n": data.get("name"), "ns": ns,
+                 "q": (data.get("quality") or {}).get("type", "").lower() or None,
+                 "s": data.get("sell_price"),
+                 "c": (data.get("item_class") or {}).get("name"),
+                 "sc": (data.get("item_subclass") or {}).get("name")}
+        # gear below rare is never shown, so skip its icon request
+        if not (entry["c"] in GEAR_CLASSES and entry["q"] not in GEAR_QUALITIES):
             try:
                 media, _ = client.get_ns(f"/data/wow/media/item/{iid}", ns)
                 icon = next((a.get("value") for a in media.get("assets", []) if a.get("key") == "icon"), None)
@@ -123,13 +111,44 @@ def lookup(client, ids, region="eu"):
                 entry["u"] = icon          # Forever icons are numbered files: keep Blizzard's full URL
             except Exception:
                 pass
-            break
-        if entry and entry.get("n"):
-            cache[key] = {k: v for k, v in entry.items() if v not in (None, "")}
-            found += 1
-        else:
-            cache[key] = {"miss": today.isoformat()}
-            missed += 1
+        return {k: v for k, v in entry.items() if v not in (None, "")} if entry.get("n") else None
+    return None
+
+
+def lookup(client, ids, region="eu"):
+    """Look up names, quality, icon and vendor price for ids not in the cache yet (parallel, time-boxed).
+
+    `ids` in priority order (tracked items first). Returns (found, missed) for the log.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+    cache = load_items()
+    today = datetime.now(timezone.utc).date()
+    start = time.monotonic()
+
+    def needed(iid):
+        have = cache.get(str(iid))
+        if not have:
+            return True
+        if "miss" in have:
+            return (today - datetime.fromisoformat(have["miss"]).date()).days >= RETRY_DAYS
+        if have.get("c") in GEAR_CLASSES and have.get("q") not in GEAR_QUALITIES:
+            return False                     # known green/white gear: no icon needed
+        return not have.get("u")
+
+    todo = [i for i in dict.fromkeys(ids) if needed(i)]
+    found = missed = 0
+    with ThreadPoolExecutor(WORKERS) as pool:
+        for k in range(0, len(todo), WORKERS * 8):
+            if time.monotonic() - start > LOOKUP_SECONDS:
+                break
+            chunk = todo[k:k + WORKERS * 8]
+            for iid, entry in zip(chunk, pool.map(lambda i: _lookup_one(client, i, region), chunk)):
+                if entry:
+                    cache[str(iid)] = entry
+                    found += 1
+                else:
+                    cache[str(iid)] = {"miss": today.isoformat()}
+                    missed += 1
     ITEMS.write_text(json.dumps(cache, ensure_ascii=False, sort_keys=True, separators=(",", ":")), encoding="utf-8")
     return found, missed
 
@@ -285,6 +304,46 @@ def extra_items(cfg, ids):
     out = []
     for iid in ids:
         meta = items.get(str(iid), {})
-        if iid not in tracked and meta.get("n"):
+        if iid not in tracked and meta.get("n") and meta.get("c") not in GEAR_CLASSES:
             out.append({"id": iid, "name": meta["n"], "category": meta.get("sc") or meta.get("c") or "Other", "untracked": True})
     return out
+
+
+
+# ---------- BoE gear (rare and better) -------------------------------------------------------
+def gear_ids(auctions):
+    """Item ids among the one-off (non-commodity) auctions, most listed first."""
+    from collections import Counter
+    return [i for i, _ in Counter(a["item"]["id"] for a in auctions if a.get("buyout")).most_common()]
+
+
+def tracked_gear(auction_ids):
+    """The ids among `auction_ids` the catalog knows as rare/epic/legendary armour or weapons."""
+    items = load_items()
+    out = set()
+    for iid in auction_ids:
+        m = items.get(str(iid)) or {}
+        if m.get("c") in GEAR_CLASSES and m.get("q") in GEAR_QUALITIES:
+            out.add(iid)
+    return out
+
+
+def gear_variants(auctions, ids):
+    """{id: [[variant, cheapest buyout, listings], ...]} (variant = its bonus-list codes, e.g. a random suffix)."""
+    out = {}
+    for a in auctions:
+        it = a.get("item", {})
+        iid, buy = it.get("id"), a.get("buyout")
+        if iid not in ids or not buy:
+            continue
+        key = "-".join(str(b) for b in sorted(it.get("bonus_lists") or [])) or "plain"
+        unit = buy / max(1, a.get("quantity", 1))
+        v = out.setdefault(iid, {}).setdefault(key, [unit, 0])
+        v[0] = min(v[0], unit); v[1] += 1
+    return {iid: sorted(([k, round(p), n] for k, (p, n) in vs.items()), key=lambda x: x[1]) for iid, vs in out.items()}
+
+
+def write_variants(variants):
+    """docs/gv.json: latest variants per gear item (small; rewritten each new snapshot)."""
+    (DOCS / "gv.json").write_text(json.dumps({str(k): v[:12] for k, v in variants.items()}, separators=(",", ":")),
+                                  encoding="utf-8")
