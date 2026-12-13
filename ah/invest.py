@@ -11,6 +11,8 @@ What this module works out on every run, from the price history:
   - the 7-day trend and the supply trend (from ah/trends.py)
   - days until the catalyst
   - a signal: Buy zone / Accumulate / Pricey, wait / Sell window / Hold / Not listed yet
+  - optional `rebase = "2026-12-12T01:07:00Z"` + `hotfix = "what changed"`: after a hotfix changes a recipe,
+    the range and the sell comparison only use prices since that date (the median since then is the new normal)
   - your profit or loss, if you filled in bought_qty and bought_at
 
 It only reads prices. It never buys or sells anything.
@@ -47,13 +49,20 @@ def parse_money(v):
     return int(round(total))
 
 
+def _when(d):
+    """TOML date / datetime / ISO string -> aware UTC datetime."""
+    if isinstance(d, str):
+        d = datetime.fromisoformat(d.replace("Z", "+00:00"))
+    if not isinstance(d, datetime):
+        return datetime(d.year, d.month, d.day, tzinfo=timezone.utc)
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
 def catalysts(cfg, now):
     """[{name, date (datetime UTC), note, days}] sorted by date. days < 0 = already happened."""
     out = []
     for c in cfg.get("catalyst", []):
-        d = c["date"]
-        when = datetime(d.year, d.month, d.day, tzinfo=timezone.utc) if not isinstance(d, str) \
-            else datetime.fromisoformat(d).replace(tzinfo=timezone.utc)
+        when = _when(c["date"])
         out.append({"name": c["name"], "date": when, "note": c.get("note", ""),
                     "days": (when - now).total_seconds() / 86400})
     return sorted(out, key=lambda c: c["date"])
@@ -91,15 +100,22 @@ def evaluate(cfg, hist, tr, now):
              "catalyst": cats.get(inv.get("catalyst")), "now": None, "position": None, "low": None, "high": None,
              "vs_week": None, "vs_before": None, "trend": None, "supply": None, "daily": [], "qty_now": None,
              "bought_qty": inv.get("bought_qty"), "bought_at": parse_money(inv.get("bought_at")),
-             "value": None, "pnl": None, "pnl_pct": None}
+             "value": None, "pnl": None, "pnl_pct": None,
+             "rebase": _when(inv["rebase"]) if inv.get("rebase") else None, "hotfix": inv.get("hotfix", ""), "vs_since": None}
         rows = hist.get(iid, [])
         if rows:
             last = rows[-1]
             if last[0] == now:
                 e["now"], e["qty_now"] = last[2], last[3]
             daily = trends.daily_means(rows, now, 400)
-            # range: daily averages once there are a few days, otherwise individual snapshots
-            pool = [m for _, m, _ in daily] if len(daily) >= 3 else [r[2] for r in rows]
+            # range: daily averages once there are a few days, otherwise individual snapshots.
+            # `rebase` (e.g. a hotfix that changed the recipe) restarts the range at that date: older prices no longer apply.
+            since = [r for r in rows if e["rebase"] and r[0] >= e["rebase"]]
+            if e["rebase"] and len(since) >= 6:
+                pool = [r[2] for r in since]
+                e["vs_since"] = (last[2] / st.median(pool) - 1) * 100 if e["now"] is not None else None
+            else:
+                pool = [m for _, m, _ in daily] if len(daily) >= 3 else [r[2] for r in rows]
             e["low"], e["high"] = min(pool), max(pool)
             if e["now"] is not None and e["high"] > e["low"]:
                 e["position"] = max(0, min(100, (e["now"] - e["low"]) / (e["high"] - e["low"]) * 100))
@@ -108,9 +124,12 @@ def evaluate(cfg, hist, tr, now):
                 e["vs_week"] = (e["now"] / st.mean(week) - 1) * 100
             cat = e["catalyst"]
             if cat and cat["days"] < 0 and e["now"] is not None:
-                before = [r[2] for r in rows if cat["date"] - timedelta(days=7) <= r[0] < cat["date"]]
-                if before:
-                    e["vs_before"] = (e["now"] / st.mean(before) - 1) * 100
+                if e["vs_since"] is not None:    # rebased: measure the spike against the new, post-change level
+                    e["vs_before"] = e["vs_since"]
+                else:
+                    before = [r[2] for r in rows if cat["date"] - timedelta(days=7) <= r[0] < cat["date"]]
+                    if before:
+                        e["vs_before"] = (e["now"] / st.mean(before) - 1) * 100
             t = tr.get(iid)
             if t:
                 e["trend"], e["supply"], e["daily"] = t["week"], t["supply_week"], t["daily"]

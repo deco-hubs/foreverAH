@@ -287,8 +287,11 @@ def _move_reason(e):
     sig = e["signal"]
     if sig == "sell":
         left = invest.SELL_DAYS_AFTER + cat["days"]
-        return (f'{e["vs_before"]:+.0f}% vs. the week before {html.escape(cat["name"])}; '
-                f'window closes in about {max(0, left):.0f} days')
+        base = (f'its usual price since {e["rebase"]:%d %b} (post-hotfix)' if e["vs_since"] is not None
+                else f'the week before {html.escape(cat["name"])}')
+        return f'{e["vs_before"]:+.0f}% vs. {base}; window closes in about {max(0, left):.0f} days'
+    if sig == "hold" and e["vs_since"] is not None:
+        return f'Hold: {e["vs_since"]:+.0f}% vs. its usual price since the {e["rebase"]:%d %b} hotfix, no spike yet' 
     if sig == "buy":
         if pos is not None and pos <= invest.BUY_POSITION:
             return f"in the cheapest third of its range so far ({pos:.0f}%)"
@@ -308,6 +311,8 @@ def _moves_table(evals):
     rows = []
     for e in sorted(evals, key=lambda e: _SIGNAL_ORDER[e["signal"]]):
         mine = f' <span class="tag">you hold {e["bought_qty"]:,}</span>'.replace(",", " ") if e["bought_qty"] else ""
+        if e["rebase"]:
+            mine += f' <span class="tag hotfix" title="{html.escape(e["hotfix"])}">hotfix</span>'
         rows.append(f"""<tr class="mv {e['signal']}"><td><span class="pill {e['signal']}">{_ACTION[e['signal']]}</span></td>
 <td><a href="#inv-{e['id']}" data-jump="inv-{e['id']}">{html.escape(e['name'])}</a>{mine}</td>
 <td class="num">{coins(e['now']) if e['now'] is not None else '–'}</td><td class="num">{_pct_html(e['vs_week'], 'a day')}</td>
@@ -369,6 +374,8 @@ after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The ra
                        ([f"waits for: {cat['name']} ({_days_text(cat['days'])})"] if cat else []))
         if e["missing"]:
             tags += ' <span class="tag">add this id to [materials] to get prices</span>'
+        if e["rebase"]:
+            tags += f' <span class="tag hotfix" title="Range and signal use prices since {e["rebase"]:%d %b %H:%M} UTC">priced since {e["rebase"]:%d %b} hotfix</span>'
         pos_html = ""
         if e["bought_qty"] and e["bought_at"]:
             pnl = (f' · now worth {coins(e["value"])} after the cut, <b class="{"up" if e["pnl"] >= 0 else "down"}">'
@@ -386,11 +393,13 @@ after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The ra
             f'<p><b>Later in the lifecycle:</b> {html.escape(inv["later_use"])}</p>' if inv.get("later_use") else "",
             f'<p class="small muted"><b>Risk:</b> {html.escape(inv["risk"])}</p>' if inv.get("risk") else ""])
         more = f'<details class="imore"><summary>Why, later use and risk</summary>{more}</details>' if more else ""
+        if e["hotfix"]:
+            pos_html = f'<p class="small hotfix-note"><b>Hotfix:</b> {html.escape(e["hotfix"])}</p>' + pos_html
         cards.append(f"""<article class="inv {e['signal']}" id="inv-{e['id']}">
 <header><div><a href="https://www.wowhead.com/forever/item={e['id']}" target="_blank" rel="noopener"><b>{html.escape(e['name'])}</b></a>
 <div class="tags">{tags}</div></div><span class="pill {e['signal']}">{e['signal_text']}</span></header>
 <div class="istats">{"".join(f'<div><div class="small muted">{k}</div><div>{v}</div></div>' for k, v in stats)}
-<div class="irange"><div class="small muted">Range since tracking began</div>{_range_bar(e)}</div>
+<div class="irange"><div class="small muted">{"Range since the hotfix" if e["vs_since"] is not None else "Range since tracking began"}</div>{_range_bar(e)}</div>
 <div class="ispark">{_daily_spark(e['daily']) if len(e['daily']) >= 2 else '<span class="muted small">chart after 2 days</span>'}</div></div>
 {pos_html}{more}</article>""")
     out.append("".join(cards))
@@ -818,6 +827,7 @@ button.showall {{ margin:8px 0 0; font:inherit; font-size:13px; padding:4px 14px
 button.showall:hover {{ border-color:var(--accent); }}
 .moves td {{ vertical-align:middle; }} .moves .pill {{ white-space:nowrap; }} .moves a {{ color:var(--fg); text-decoration:none; font-weight:600; }}
 .moves a:hover {{ color:var(--accent); }} .moves tr.mv.hold td, .moves tr.mv.unlisted td {{ opacity:.75; }}
+.tag.hotfix {{ color:#ffb38a; border-color:#7a4a2e; }} .hotfix-note {{ color:#ffcfb0; }}
 details.imore {{ margin-top:8px; }} details.imore > summary {{ cursor:pointer; font-size:13px; color:var(--accent); }}
 details.explain > summary {{ cursor:pointer; color:var(--muted); font-size:13px; margin:2px 0 8px; }} details.explain > summary:hover {{ color:var(--fg); }}
 .inv.flash {{ animation:invflash 1.6s ease-out; }} @keyframes invflash {{ 0%,40% {{ box-shadow:0 0 0 2px var(--accent); }} 100% {{ box-shadow:none; }} }}
@@ -856,7 +866,7 @@ details.explain > summary {{ cursor:pointer; color:var(--muted); font-size:13px;
 <p class="small muted" style="margin-top:40px">Data: Blizzard Battle.net API (undocumented WoW: Forever endpoints), checked every 20 minutes by GitHub Actions. Item names link to Wowhead's WoW: Forever database.</p>
 </main>
 {intro.overlay_html()}
-{mascot.html_block(cfg, mascot.deals(cfg, hist, now, tr, whale_events))}
+{mascot.html_block(cfg, mascot.deals(cfg, hist, now, tr, whale_events), mascot.prices(cfg, hist, now))}
 <script>
 const HIST = {json.dumps(chart_data, separators=(",", ":"))};
 const gold = c => {{ c = Math.round(c); const g = Math.floor(c / 10000), s = Math.floor(c / 100) % 100, k = c % 100;

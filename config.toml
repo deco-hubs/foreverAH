@@ -347,6 +347,11 @@ name = "Raids open"
 note = "Barrow Deeps (10), Hyjal Summit (20), Onyxia's Lair (40). Fixed date on Blizzard's roadmap."
 
 [[catalyst]]
+date = 2026-12-12
+name = "Dec 11 hotfix: cheaper flasks"
+note = "Posted 01:07 UTC on 12 Dec. Classic flasks need 20 of the main herb (was 30) and 6 of the second (was 10); many elixirs and potions need one fewer herb; stat elixirs last 1 hour (was 30 min); Undermine crates drop far more raid herbs and now Death Lotus. Flask prices fell 22–31% in the next day."
+
+[[catalyst]]
 date = 2027-01-15
 name = "Hardcore servers (no date yet)"
 note = "Blizzard says winter. Placeholder date: move it when it's announced. Separate economy, so mostly a population shift."
@@ -363,6 +368,8 @@ note = "Stonescale Eel and the Hyjal herbs spiked on the morning of 9 December. 
 
 [[investment]]
 id = 13464   # Golden Sansam
+rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
+hotfix = "Dec 11: Elixir of Nature Power 4 → 3 Golden Sansam; stat elixirs last 1 h. Natural Accuracy unchanged. Undermine crates drop more raid herbs."
 horizon = "short"
 catalyst = "Raids open"
 thesis = "9 per Flask of Natural Accuracy (the new +hit flask for Hyjal Summit and Barrow Deeps), and every raider who flasks needs one a week. Price has drifted down since launch while supply grows, the opposite of what raid demand should do from 9 December."
@@ -371,35 +378,43 @@ risk = "Many level 60s are herbing now; supply could keep outpacing demand. Sell
 
 [[investment]]
 id = 13465   # Mountain Silversage
+rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
+hotfix = "Dec 11: Supreme Power and Chromatic Resistance 10 → 6 Mountain Silversage. Natural Aggression unchanged. Undermine crates drop more raid herbs."
 horizon = "short"
 catalyst = "Raids open"
-thesis = "6 per Flask of Natural Aggression (+crit in Hyjal), and a reagent in the Classic flasks Supreme Power and Chromatic Resistance and in Greater Arcane Elixir. Cheap and flat today."
+thesis = "6 per Flask of Natural Aggression (+crit in Hyjal), and a reagent in the Classic flasks Supreme Power and Chromatic Resistance (6 each since Dec 11, was 10) and in Greater Arcane Elixir. Cheap and flat today."
 later_use = "Classic-style flasks and caster elixirs stay in use for every raid tier, so it keeps a floor after the first rush."
 risk = "Supply is rising (about +16% units listed over the week)."
 
 [[investment]]
 id = 13463   # Dreamfoil
+rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
+hotfix = "Dec 11: Supreme Power and Distilled Wisdom 30 → 20 Dreamfoil; Major Mana, Greater Arcane, Whale, Sages, Owl, Mender's and Wicked Regeneration need 1 fewer; stat elixirs last 1 h. Undermine crates drop more raid herbs."
 horizon = "short"
 catalyst = "Raids open"
 thesis = "The busiest raid herb: 9 per Flask of Natural Precision, plus Greater Fire Protection Potions (Elemental Fire + Dreamfoil) for Onyxia, Major Mana Potions and Greater Arcane Elixirs. US guides already call it a buy before 9 December."
-later_use = "Used in Flask of Supreme Power and Distilled Wisdom, so demand continues after the Hyjal raids are on farm."
+later_use = "Used in Flask of Supreme Power and Distilled Wisdom (20 each since the Dec 11 hotfix, was 30), so demand continues after the Hyjal raids are on farm."
 risk = "The most-farmed high-level herb, so the spike may be short."
 
 [[investment]]
 id = 13467   # Icecap
+rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
+hotfix = "Dec 11: Distilled Wisdom 10 → 6 Icecap, Chromatic Resistance 30 → 20, Major Mana Potion 2 → 1. Undermine crates drop more raid herbs."
 horizon = "short"
 catalyst = "Raids open"
-thesis = "6 per Flask of Natural Swiftness (+haste in Hyjal), plus Major Mana Potions and the Classic flasks Distilled Wisdom and Chromatic Resistance."
+thesis = "6 per Flask of Natural Swiftness (+haste in Hyjal), plus Major Mana Potions and the Classic flasks Distilled Wisdom (6, was 10) and Chromatic Resistance (20, was 30)."
 later_use = "Classic pattern: frost-resistance gear and potions matter for later raids, if Forever brings a frost-themed raid back."
 risk = "Only grows in Winterspring, so supply is thinner and swings harder both ways."
 
 [[investment]]
 id = 248822  # Death Lotus
+rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
+hotfix = "Dec 11: Damaged Undermine Supply Crates can now contain Death Lotus, a new source of supply. Natural flasks unchanged."
 horizon = "long"
 catalyst = "Raids open"
 thesis = "The bottleneck of all four Natural flasks (1 each), the Lotus Claw and Natural Power glove enchants, and the Legionite Glaive. The only known source is a small chance from Hyjal herbs with the Lotus Claw enchant, so it should behave like Black Lotus."
 later_use = "Every raider using a Natural flask needs one per raid night, so demand is weekly and recurring."
-risk = "Not seen on our auction house yet. Watch the first listings: early prices on rare new mats tend to start high and fall as more herbalists get the enchant."
+risk = "Listed since November; it fell from about 8g to about 3g after a large dump on 11 December and the Dec 11 hotfix, which lets Undermine crates drop it. Early prices on rare new mats tend to start high and fall as more herbalists get the enchant."
 
 [[investment]]
 id = 248821  # Demonsage
@@ -435,27 +450,33 @@ risk = "Onyxia alone is a smaller fire market than Molten Core was. Not tracked 
 
 [[investment]]
 id = 13422   # Stonescale Eel (your position)
+rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
+hotfix = "Dec 11: Flask of the Titans needs 6 Stonescale Oil (was 10), so −40% eel demand per flask. On the plus side, Undermine crates no longer give Stonescale Eel."
 horizon = "short"
 catalyst = "Raids open"
 bought_qty = 1000
 bought_at = "1s"
-thesis = "Your own buy. The eel becomes Stonescale Oil, which goes into Flask of the Titans (the tank flask), so demand should pick up when raids open on 9 December. Already up from about 1s 40c to 1s 70c–2s since tracking began."
+thesis = "Your own buy. The eel becomes Stonescale Oil, which goes into Flask of the Titans (the tank flask; 6 oil per flask since the Dec 11 hotfix, was 10), so demand should pick up when raids open on 9 December. Already up from about 1s 40c to 1s 70c–2s since tracking began."
 later_use = "Tanks flask for every raid tier. Right now the eel sells for slightly more than the oil, so sell eels as they are rather than turning them into oil."
 risk = "Everyone fishes it: thousands are listed most of the day. Selling 1 000 at once would push the price down, so sell in small stacks in the expensive hours (around 11:00–14:00)."
 
 [[investment]]
 id = 13423   # Stonescale Oil
+rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
+hotfix = "Dec 11: Flask of the Titans 10 → 6 Stonescale Oil (−40% per flask)."
 horizon = "long"
 catalyst = "Raids open"
-thesis = "Fishing pick: the oil goes into Flask of the Titans, the tank flask. Right now Stonescale Oil sells for less than a raw Stonescale Eel, so buy the oil, not the eel."
+thesis = "Fishing pick: the oil goes into Flask of the Titans, the tank flask (6 per flask since the Dec 11 hotfix, was 10). Right now Stonescale Oil sells for less than a raw Stonescale Eel, so buy the oil, not the eel."
 later_use = "Tanks flask for every raid, and the Elixir of Superior Defense uses it if that recipe comes to Forever."
 risk = "Thousands listed at any time, from everyone fishing; it needs real flask demand to move."
 
 [[investment]]
 id = 8846    # Gromsblood
+rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
+hotfix = "Dec 11: Flask of the Titans 30 → 20 Gromsblood; Ferocity, Grizzly, Mighty Rage, Distilled Firewater and Cunning need 1 fewer; stat elixirs last 1 h (was 30 min). Undermine crates drop more raid herbs."
 horizon = "short"
 catalyst = "Raids open"
-thesis = "The main herb in Flask of the Titans, and used in Elixir of the Mongoose (melee agility). Already up about 17% this week, so raid buyers may be early."
+thesis = "The main herb in Flask of the Titans (20 per flask since the Dec 11 hotfix, was 30), and used in Elixir of the Mongoose (melee agility). Already up about 17% this week, so raid buyers may be early."
 later_use = "Mongoose is used by every melee class in every tier."
 risk = "Has already moved; may be pricey by the time you buy."
 
