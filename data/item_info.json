@@ -1,0 +1,842 @@
+{
+"10620": {
+"sell": 250,
+"source": "https://warcraft.wiki.gg/wiki/Thorium_Ore",
+"uses": "Smelted into Thorium Bars (Mining 200); Greater Stoneshield Potion (Alchemy); prospected for gems (Jewelcrafting)."
+},
+"11370": {
+"sell": 500,
+"source": "https://warcraft.wiki.gg/wiki/Dark_Iron_Ore",
+"uses": "Smelted at the Black Forge in Blackrock Depths into Dark Iron Bars (Mining 230), 8 ore per bar; also a 30-day quest item."
+},
+"11371": {
+"sell": 600,
+"source": "https://warcraft.wiki.gg/wiki/Dark_Iron_Bar",
+"uses": "Blacksmithing (Dark Iron Plate/Mail, Sulfuron Hammer; at the Black Anvil), Engineering (Dark Iron Rifle/Bomb) and Jewelcrafting."
+},
+"12359": {
+"sell": 600,
+"source": "https://warcraft.wiki.gg/wiki/Thorium_Bar",
+"uses": "Blacksmithing (Thorium Armor, Imperial Plate), Engineering (Thorium Grenade/Rifle), Jewelcrafting and Transmute: Arcanite (Alchemy)."
+},
+"12360": {
+"quality": "uncommon",
+"sell": 5000,
+"source": "https://warcraft.wiki.gg/wiki/Arcanite_Bar",
+"uses": "Blacksmithing level 60 gear (Arcanite Champion, Runic Plate Helm), Engineering (Flawless Arcanite Rifle), Jewelcrafting and Tailoring; made by Transmute: Arcanite (Alchemy)."
+},
+"12363": {
+"quality": "uncommon",
+"sell": 2000,
+"source": "https://warcraft.wiki.gg/wiki/Arcane_Crystal",
+"uses": "Used in Transmute: Arcanite (Alchemy), Obsidian Scope (Engineering) and Ring of Bitter Shadows (Jewelcrafting)."
+},
+"12365": {
+"quality": "common",
+"sell": 250,
+"source": "https://nether.wowhead.com/classic/tooltip/item/12365"
+},
+"12404": {
+"quality": "common",
+"sell": 75,
+"source": "https://nether.wowhead.com/classic/tooltip/item/12404",
+"uses": "Blacksmithing consumable: +8 damage on a sharp weapon for 30 min."
+},
+"12643": {
+"quality": "common",
+"sell": 75,
+"source": "https://nether.wowhead.com/classic/tooltip/item/12643",
+"uses": "Blacksmithing consumable: +8 damage on a blunt weapon for 30 min."
+},
+"12803": {
+"quality": "uncommon",
+"sell": 500,
+"source": "https://nether.wowhead.com/classic/tooltip/item/12803"
+},
+"12808": {
+"quality": "uncommon",
+"sell": 1000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/12808"
+},
+"12811": {
+"quality": "uncommon",
+"sell": 20000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/12811"
+},
+"13422": {
+"quality": "common",
+"sell": 10,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13422",
+"uses": "Made into Stonescale Oil (Alchemy), which goes into Flask of the Titans."
+},
+"13423": {
+"quality": "common",
+"sell": 125,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13423",
+"uses": "Made from Stonescale Eel; 6 per Flask of the Titans since the Dec 11 hotfix (Alchemy)."
+},
+"13444": {
+"quality": "common",
+"sell": 1500,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13444",
+"uses": "Alchemy potion: restores 1350 to 2250 mana."
+},
+"13445": {
+"quality": "common",
+"sell": 500,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13445",
+"uses": "Alchemy elixir: +450 armor for 1 hour."
+},
+"13446": {
+"quality": "common",
+"sell": 1000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13446",
+"uses": "Alchemy potion: restores 1050 to 1750 health."
+},
+"13452": {
+"quality": "common",
+"sell": 1250,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13452",
+"uses": "Alchemy elixir: +25 Agility and +2% crit for 1 hour."
+},
+"13454": {
+"quality": "common",
+"sell": 750,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13454",
+"uses": "Alchemy elixir: +35 spell damage for 1 hour."
+},
+"13455": {
+"quality": "common",
+"sell": 750,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13455",
+"uses": "Alchemy potion: +2000 armor for 2 min."
+},
+"13457": {
+"quality": "common",
+"sell": 750,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13457",
+"uses": "Alchemy potion: absorbs 1950 to 3250 fire damage for 1 hour; fire-resist prep for Molten Core."
+},
+"13463": {
+"quality": "common",
+"sell": 100,
+"source": "https://warcraft.wiki.gg/wiki/Dreamfoil",
+"uses": "Alchemy reagent for Major Mana Potion, Mageblood Elixir, Greater Arcane Elixir, Flask of Supreme Power and Flask of Distilled Wisdom."
+},
+"13464": {
+"quality": "common",
+"sell": 100,
+"source": "https://warcraft.wiki.gg/wiki/Golden_Sansam",
+"uses": "Alchemy reagent for Major Healing Potion, Major Rejuvenation Potion, Greater Dreamless Sleep Potion and Elixir of Healing Power."
+},
+"13465": {
+"sell": 150,
+"source": "https://warcraft.wiki.gg/wiki/Mountain_Silversage",
+"uses": "Alchemy reagent for Elixir of the Mongoose, Major Strength, Living Action Potion, Flask of Supreme Power and Greater Arcane Elixir."
+},
+"13466": {
+"sell": 250,
+"source": "https://warcraft.wiki.gg/wiki/Plaguebloom_(herb)",
+"uses": "Alchemy reagent for Elixir of Brute Force, Elixir of the Mongoose, Elixir of the Sages, Mageblood Elixir and Purification Potion."
+},
+"13467": {
+"quality": "common",
+"sell": 250,
+"source": "https://warcraft.wiki.gg/wiki/Icecap",
+"uses": "Alchemy reagent for Flask of Distilled Wisdom, Living Action Potion and Major Mana Potion; also Gyrofreeze Ice Reflector (Engineering)."
+},
+"13468": {
+"quality": "uncommon",
+"sell": 1000,
+"source": "https://warcraft.wiki.gg/wiki/Black_Lotus",
+"uses": "Alchemy reagent for Flask of the Titans, Flask of Supreme Power and Flask of Distilled Wisdom (also Gurubashi Mojo Madness); Satchel of Cenarius (Tailoring)."
+},
+"13510": {
+"quality": "common",
+"sell": 5000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13510",
+"uses": "Alchemy flask: +1200 max health for 2 hrs; persists through death."
+},
+"13511": {
+"quality": "common",
+"sell": 5000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13511",
+"uses": "Alchemy flask: +2000 max mana for 2 hrs; persists through death."
+},
+"13512": {
+"quality": "common",
+"sell": 5000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13512",
+"uses": "Alchemy flask: +150 spell damage for 2 hrs; persists through death."
+},
+"13513": {
+"quality": "common",
+"sell": 5000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13513",
+"uses": "Alchemy flask: +25 resistance to all schools of magic for 2 hrs; persists through death."
+},
+"13754": {
+"quality": "common",
+"sell": 6,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13754"
+},
+"13755": {
+"quality": "common",
+"sell": 7,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13755"
+},
+"13756": {
+"quality": "common",
+"sell": 9,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13756"
+},
+"13758": {
+"quality": "common",
+"sell": 4,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13758"
+},
+"13759": {
+"quality": "common",
+"sell": 10,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13759"
+},
+"13760": {
+"quality": "common",
+"sell": 10,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13760"
+},
+"13888": {
+"quality": "common",
+"sell": 12,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13888"
+},
+"13889": {
+"quality": "common",
+"sell": 5,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13889"
+},
+"13893": {
+"quality": "common",
+"sell": 15,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13893"
+},
+"13926": {
+"quality": "uncommon",
+"sell": 10000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13926",
+"uses": "Fishing catch; used in Tailoring (Truefaith Vestments, Mooncloth Robes) and a weapon spell-power enchant (per commenters on Wowhead)."
+},
+"13928": {
+"quality": "common",
+"sell": 8,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13928",
+"uses": "Cooking food: restores health over 27 sec; +10 Agility for 10 min when well fed."
+},
+"13931": {
+"quality": "common",
+"sell": 12,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13931",
+"uses": "Cooking food: restores health over 27 sec; +8 mana per 5 sec for 10 min."
+},
+"13934": {
+"quality": "common",
+"sell": 18,
+"source": "https://nether.wowhead.com/classic/tooltip/item/13934",
+"uses": "Cooking food: restores health over 27 sec; +10 Stamina for 10 min."
+},
+"14047": {
+"quality": "common",
+"sell": 400,
+"source": "https://nether.wowhead.com/classic/tooltip/item/14047",
+"uses": "Cloth for Runecloth Bandages (First Aid), Bolt of Runecloth and high-level Tailoring recipes."
+},
+"14048": {
+"quality": "common",
+"sell": 2000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/14048",
+"uses": "Tailoring intermediate made from Runecloth; used in high-level Tailoring armor and bags."
+},
+"14256": {
+"quality": "common",
+"sell": 2000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/14256",
+"uses": "Rare Tailoring reagent for Felcloth armor and bags (e.g. Felcloth Bag, Bolt of Felcloth)."
+},
+"14343": {
+"quality": "rare",
+"source": "https://nether.wowhead.com/classic/tooltip/item/14343",
+"uses": "Enchanting material from disenchanting; used in many mid-to-high level enchants (no vendor sell price)."
+},
+"14344": {
+"quality": "rare",
+"source": "https://nether.wowhead.com/classic/tooltip/item/14344",
+"uses": "Enchanting material from disenchanting; used in high-level enchants (no vendor sell price)."
+},
+"15407": {
+"quality": "common",
+"sell": 500,
+"source": "https://nether.wowhead.com/classic/tooltip/item/15407"
+},
+"16202": {
+"quality": "uncommon",
+"source": "https://nether.wowhead.com/classic/tooltip/item/16202",
+"uses": "Enchanting: three combine into one Greater Eternal Essence; also used in enchants."
+},
+"16203": {
+"quality": "uncommon",
+"source": "https://nether.wowhead.com/classic/tooltip/item/16203",
+"uses": "Enchanting: one converts into three Lesser Eternal Essences; also used in enchants."
+},
+"16204": {
+"quality": "common",
+"source": "https://nether.wowhead.com/classic/tooltip/item/16204",
+"uses": "Enchanting dust from disenchanting; used in many mid-level enchants (no vendor sell price)."
+},
+"18262": {
+"quality": "uncommon",
+"sell": 1250,
+"source": "https://nether.wowhead.com/classic/tooltip/item/18262",
+"uses": "Blacksmithing consumable: +2% melee crit on a weapon for 30 min."
+},
+"20007": {
+"quality": "common",
+"sell": 1000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/20007",
+"uses": "Alchemy potion: regenerate 12 mana per 5 sec for 1 hour."
+},
+"20725": {
+"quality": "epic",
+"source": "https://nether.wowhead.com/classic/tooltip/item/20725",
+"uses": "Top-end Enchanting material from disenchanting; used in the highest-level enchants (no vendor sell price)."
+},
+"2318": {
+"quality": "common",
+"sell": 15,
+"source": "https://nether.wowhead.com/classic/tooltip/item/2318"
+},
+"2319": {
+"quality": "common",
+"sell": 50,
+"source": "https://nether.wowhead.com/classic/tooltip/item/2319"
+},
+"2447": {
+"quality": "common",
+"sell": 10,
+"source": "https://warcraft.wiki.gg/wiki/Peacebloom",
+"uses": "Alchemy reagent for Minor Healing Potion, Weak Troll's Blood Elixir, Minor Rejuvenation Potion and Elixir of Minor Fortitude."
+},
+"2449": {
+"quality": "common",
+"sell": 20,
+"source": "https://warcraft.wiki.gg/wiki/Earthroot",
+"uses": "Alchemy reagent for Elixir of Lion's Strength, Weak Troll's Blood, Minor Fortitude, Giant Growth and Ogre's Strength."
+},
+"2450": {
+"quality": "common",
+"sell": 25,
+"source": "https://warcraft.wiki.gg/wiki/Briarthorn",
+"uses": "Alchemy reagent for Lesser Healing Potion, Swiftness Potion, Elixir of Wisdom, Healing Potion and Strong Troll's Blood Elixir."
+},
+"2452": {
+"quality": "common",
+"sell": 15,
+"source": "https://warcraft.wiki.gg/wiki/Swiftthistle",
+"uses": "Alchemy reagent for Elixir of Minor/Lesser Agility, Swiftness Potion, Swim Speed and Holy Protection Potion; also Thistle Tea (Cooking)."
+},
+"2453": {
+"quality": "common",
+"sell": 25,
+"source": "https://warcraft.wiki.gg/wiki/Bruiseweed",
+"uses": "Alchemy reagent for Healing Potion, Strong Troll's Blood Elixir, Major Troll's Blood Elixir, Holy Protection Potion and Potion of Curing."
+},
+"248821": {
+"quality": "common",
+"sell": 225,
+"source": "https://nether.wowhead.com/forever/tooltip/item/248821",
+"uses": "Forever herb: 12 per Flask of Natural Accuracy and 18 per Flask of Natural Aggression (Alchemy)."
+},
+"248822": {
+"quality": "uncommon",
+"sell": 1500,
+"source": "https://nether.wowhead.com/forever/tooltip/item/248822",
+"uses": "One in each of the four Natural flasks (Alchemy); also the Lotus Claw and Natural Power glove enchants and the Legionite Glaive."
+},
+"248823": {
+"quality": "common",
+"sell": 150,
+"source": "https://nether.wowhead.com/forever/tooltip/item/248823",
+"uses": "Forever herb: 12 per Flask of Natural Precision and 18 per Flask of Natural Swiftness (Alchemy); also the Stealthman 52 (Engineering)."
+},
+"2589": {
+"quality": "common",
+"sell": 13,
+"source": "https://nether.wowhead.com/classic/tooltip/item/2589",
+"uses": "Basic cloth for Linen Bandages (First Aid) and early Tailoring recipes such as Bolt of Linen Cloth."
+},
+"2592": {
+"quality": "common",
+"sell": 33,
+"source": "https://nether.wowhead.com/classic/tooltip/item/2592",
+"uses": "Cloth for Wool Bandages (First Aid), Bolt of Woolen Cloth and early Tailoring recipes."
+},
+"274273": {
+"quality": "uncommon",
+"sell": 5000,
+"source": "https://nether.wowhead.com/forever/tooltip/item/274273",
+"uses": "Alchemy flask: +30 Stamina for 2 hrs, plus 2% hit only in Mount Hyjal, Hyjal Summit and Barrow Deeps."
+},
+"274274": {
+"quality": "uncommon",
+"sell": 5000,
+"source": "https://nether.wowhead.com/forever/tooltip/item/274274",
+"uses": "Alchemy flask: +30 Stamina for 2 hrs, plus 2% crit only in Mount Hyjal, Hyjal Summit and Barrow Deeps."
+},
+"274275": {
+"quality": "uncommon",
+"sell": 5000,
+"source": "https://nether.wowhead.com/forever/tooltip/item/274275",
+"uses": "Alchemy flask: +30 Stamina for 2 hrs, plus 2% reduced chance to be dodged or parried only in Mount Hyjal, Hyjal Summit and Barrow Deeps."
+},
+"274276": {
+"quality": "uncommon",
+"sell": 5000,
+"source": "https://nether.wowhead.com/forever/tooltip/item/274276",
+"uses": "Alchemy flask: +30 Stamina for 2 hrs, plus 2% haste only in Mount Hyjal, Hyjal Summit and Barrow Deeps."
+},
+"2770": {
+"sell": 5,
+"source": "https://warcraft.wiki.gg/wiki/Copper_Ore",
+"uses": "Smelted into Copper Bars (Mining); also prospected for Tigerseye, Malachite and Shadowgem (Jewelcrafting)."
+},
+"2771": {
+"sell": 25,
+"source": "https://warcraft.wiki.gg/wiki/Tin_Ore",
+"uses": "Smelted into Tin Bars (Mining 65), which are combined with Copper Bars into Bronze; also prospected (Jewelcrafting)."
+},
+"2772": {
+"sell": 150,
+"source": "https://warcraft.wiki.gg/wiki/Iron_Ore",
+"uses": "Smelted into Iron Bars (Mining 100); also prospected for Citrine, Jade and Star Ruby (Jewelcrafting)."
+},
+"2775": {
+"quality": "uncommon",
+"sell": 75,
+"source": "https://warcraft.wiki.gg/wiki/Silver_Ore",
+"uses": "Smelted into Silver Bars (Mining 75); cannot be prospected."
+},
+"2776": {
+"quality": "uncommon",
+"sell": 500,
+"source": "https://warcraft.wiki.gg/wiki/Gold_Ore",
+"uses": "Smelted into Gold Bars (Mining 155), used in Blacksmithing, Engineering and Jewelcrafting."
+},
+"2840": {
+"sell": 10,
+"source": "https://warcraft.wiki.gg/wiki/Copper_Bar",
+"uses": "Blacksmithing (Copper Axe, Chain Vest), Engineering (Copper Tube), Jewelcrafting (Heavy Copper Ring); smelted with Tin into Bronze Bars."
+},
+"2841": {
+"quality": "common",
+"sell": 50,
+"source": "https://warcraft.wiki.gg/wiki/Bronze_Bar",
+"uses": "Blacksmithing (Bronze Axe, Rough Bronze Cuirass), Engineering (Bronze Tube, Big Bronze Bomb) and Jewelcrafting (Bronze Setting) recipes."
+},
+"2842": {
+"quality": "uncommon",
+"sell": 100,
+"source": "https://warcraft.wiki.gg/wiki/Silver_Bar",
+"uses": "Blacksmithing (Shining Silver Breastplate, Silvered Bronze), Engineering (Silver Contact) and Jewelcrafting (Elegant Silver Ring)."
+},
+"2934": {
+"quality": "common",
+"sell": 7,
+"source": "https://nether.wowhead.com/classic/tooltip/item/2934"
+},
+"3355": {
+"quality": "common",
+"sell": 50,
+"source": "https://warcraft.wiki.gg/wiki/Wild_Steelbloom",
+"uses": "Alchemy reagent for Elixir of Defense, Elixir of Fortitude, Greater Defense, Lesser Invisibility Potion and Minor Magic Resistance Potion."
+},
+"3356": {
+"quality": "common",
+"sell": 30,
+"source": "https://warcraft.wiki.gg/wiki/Kingsblood",
+"uses": "Alchemy reagent for Greater Healing Potion, Mana Potion, Great Rage Potion, Elixir of Firepower and Ogre's Strength, Shadow Protection Potion."
+},
+"3357": {
+"quality": "common",
+"sell": 75,
+"source": "https://warcraft.wiki.gg/wiki/Liferoot",
+"uses": "Alchemy reagent for Greater Healing Potion, Major Troll's Blood Elixir and Nature Protection Potion."
+},
+"3358": {
+"sell": 175,
+"source": "https://warcraft.wiki.gg/wiki/Khadgar%27s_Whisker",
+"uses": "Alchemy reagent for Superior Healing Potion, Greater Mana Potion, Magic Resistance Potion, Frost Power elixir and Greater Intellect elixir."
+},
+"3369": {
+"sell": 25,
+"source": "https://warcraft.wiki.gg/wiki/Grave_Moss",
+"uses": "Alchemy reagent for Shadow Oil and Shadow Protection Potion."
+},
+"3387": {
+"quality": "common",
+"sell": 30,
+"source": "https://nether.wowhead.com/classic/tooltip/item/3387",
+"uses": "Alchemy potion: immune to physical attacks for 6 sec."
+},
+"3575": {
+"quality": "common",
+"sell": 200,
+"source": "https://warcraft.wiki.gg/wiki/Iron_Bar",
+"uses": "Blacksmithing (Green Iron gear), Engineering (Iron Grenade, Big Iron Bomb), Alchemy (Philosopher's Stone) and Steel Bar smelting with Coal."
+},
+"3576": {
+"sell": 35,
+"source": "https://warcraft.wiki.gg/wiki/Tin_Bar",
+"uses": "Combined with Copper Bars to smelt Bronze Bars (Mining/Blacksmithing)."
+},
+"3577": {
+"quality": "uncommon",
+"sell": 600,
+"source": "https://warcraft.wiki.gg/wiki/Gold_Bar",
+"uses": "Blacksmithing (Golden Scale armor), Engineering (Gold Power Core), Jewelcrafting rings and Tailoring (Brightcloth); also Charitable Cheddar (Cooking)."
+},
+"3818": {
+"quality": "common",
+"sell": 125,
+"source": "https://warcraft.wiki.gg/wiki/Fadeleaf",
+"uses": "Alchemy reagent for Catseye Elixir, Elixir of Detect Lesser Invisibility and Lesser Invisibility Potion."
+},
+"3819": {
+"sell": 100,
+"source": "https://warcraft.wiki.gg/wiki/Wintersbite",
+"uses": "Alchemy reagent for Elixir of Frost Power, Frost Protection Potion and Frost Oil; also Winter's Might (Enchanting)."
+},
+"3820": {
+"quality": "common",
+"sell": 100,
+"source": "https://warcraft.wiki.gg/wiki/Stranglekelp",
+"uses": "Alchemy reagent for Elixir of Agility, Elixir of Defense, Free Action Potion, Lesser Mana Potion, Mana Potion and Water Breathing elixir."
+},
+"3821": {
+"sell": 150,
+"source": "https://warcraft.wiki.gg/wiki/Goldthorn",
+"uses": "Alchemy reagent for Arcane Elixir, Elixir of Greater Agility, Greater Mana Potion, Restorative Potion and others; also Goldthorn Tea (Cooking)."
+},
+"3858": {
+"sell": 250,
+"source": "https://warcraft.wiki.gg/wiki/Mithril_Ore",
+"uses": "Smelted into Mithril Bars (Mining 150); Lesser Stoneshield Potion (Alchemy); prospected for gems (Jewelcrafting)."
+},
+"3859": {
+"sell": 60,
+"source": "https://warcraft.wiki.gg/wiki/Steel_Bar",
+"uses": "Blacksmithing (Steel Breastplate, Steel Plate Helm, Golden Scale pieces) and Engineering (Gyromatic Micro-Adjustor)."
+},
+"3860": {
+"sell": 400,
+"source": "https://warcraft.wiki.gg/wiki/Mithril_Bar",
+"uses": "Blacksmithing (Heavy Mithril, Mithril Scale), Engineering (Mithril Casing), Jewelcrafting (Mithril Filigree) and Transmute: Mithril to Truesilver (Alchemy)."
+},
+"4231": {
+"quality": "common",
+"sell": 110,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4231"
+},
+"4232": {
+"quality": "common",
+"sell": 125,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4232"
+},
+"4233": {
+"quality": "common",
+"sell": 200,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4233"
+},
+"4234": {
+"quality": "common",
+"sell": 150,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4234"
+},
+"4235": {
+"quality": "common",
+"sell": 200,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4235"
+},
+"4236": {
+"quality": "common",
+"sell": 225,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4236"
+},
+"4304": {
+"quality": "common",
+"sell": 300,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4304"
+},
+"4305": {
+"quality": "common",
+"sell": 600,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4305",
+"uses": "Tailoring intermediate made from Silk Cloth; used in mid-level Tailoring armor and bags."
+},
+"4306": {
+"quality": "common",
+"sell": 150,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4306",
+"uses": "Cloth for Silk Bandages (First Aid), Bolt of Silk Cloth and mid-level Tailoring recipes."
+},
+"4338": {
+"quality": "common",
+"sell": 250,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4338",
+"uses": "Cloth for Mageweave Bandages (First Aid), Bolt of Mageweave and mid-level Tailoring recipes."
+},
+"4339": {
+"quality": "common",
+"sell": 1250,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4339",
+"uses": "Tailoring intermediate made from Mageweave Cloth; used in mid-level Tailoring armor and bags."
+},
+"4402": {
+"quality": "common",
+"sell": 250,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4402"
+},
+"4603": {
+"quality": "common",
+"sell": 4,
+"source": "https://nether.wowhead.com/classic/tooltip/item/4603"
+},
+"4625": {
+"quality": "common",
+"sell": 250,
+"source": "https://warcraft.wiki.gg/wiki/Firebloom",
+"uses": "Alchemy reagent for Oil of Immolation, Philosopher's Stone, Elixir of Greater Firepower; also Wizard Oil and Brilliant Wizard Oil (Enchanting)."
+},
+"5634": {
+"quality": "common",
+"sell": 75,
+"source": "https://nether.wowhead.com/classic/tooltip/item/5634",
+"uses": "Alchemy potion: immune to stun and movement-impairing effects for 30 sec."
+},
+"6037": {
+"quality": "uncommon",
+"sell": 1250,
+"source": "https://warcraft.wiki.gg/wiki/Truesilver_Bar",
+"uses": "Blacksmithing (Truesilver Champion, Ornate Mithril), Engineering (Truesilver Transformer), Jewelcrafting rings, Tailoring (Dreamweave Circlet), Advanced Mining (Enchanting)."
+},
+"6289": {
+"quality": "common",
+"sell": 1,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6289"
+},
+"6291": {
+"quality": "common",
+"sell": 1,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6291"
+},
+"6303": {
+"quality": "common",
+"sell": 1,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6303"
+},
+"6308": {
+"quality": "common",
+"sell": 2,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6308"
+},
+"6317": {
+"quality": "common",
+"sell": 2,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6317"
+},
+"6358": {
+"quality": "common",
+"sell": 4,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6358"
+},
+"6359": {
+"quality": "common",
+"sell": 5,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6359"
+},
+"6361": {
+"quality": "common",
+"sell": 2,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6361"
+},
+"6362": {
+"quality": "common",
+"sell": 4,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6362"
+},
+"6370": {
+"quality": "common",
+"sell": 10,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6370"
+},
+"6371": {
+"quality": "common",
+"sell": 12,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6371"
+},
+"6522": {
+"quality": "common",
+"sell": 4,
+"source": "https://nether.wowhead.com/classic/tooltip/item/6522",
+"uses": "Cooked into Savory Deviate Delight (Cooking)."
+},
+"7067": {
+"quality": "common",
+"sell": 400,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7067",
+"uses": "Used in Elemental Sharpening Stones (Blacksmithing) and other raid-tier crafts."
+},
+"7068": {
+"quality": "common",
+"sell": 400,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7068",
+"uses": "With Dreamfoil makes Greater Fire Protection Potion (Alchemy) for Onyxia; also used for the cloak fire-resistance enchant."
+},
+"7076": {
+"quality": "uncommon",
+"sell": 400,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7076"
+},
+"7077": {
+"quality": "common",
+"sell": 400,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7077",
+"uses": "Used in Radiant Boots and Radiant Leggings and other fire-themed crafts (Blacksmithing)."
+},
+"7078": {
+"quality": "uncommon",
+"sell": 400,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7078"
+},
+"7080": {
+"quality": "uncommon",
+"sell": 400,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7080"
+},
+"7082": {
+"quality": "uncommon",
+"sell": 400,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7082"
+},
+"765": {
+"quality": "common",
+"sell": 10,
+"source": "https://warcraft.wiki.gg/wiki/Silverleaf",
+"uses": "Alchemy reagent for Minor Healing Potion, Minor Mana Potion, Elixir of Lion's Strength, Minor Defense and Minor Agility."
+},
+"783": {
+"quality": "common",
+"sell": 50,
+"source": "https://nether.wowhead.com/classic/tooltip/item/783"
+},
+"785": {
+"quality": "common",
+"sell": 20,
+"source": "https://warcraft.wiki.gg/wiki/Mageroyal",
+"uses": "Alchemy reagent for Minor Mana Potion, Minor Rejuvenation, Elixir of Wisdom and Lesser Mana Potion; also Delicious Chocolate Cake (Cooking)."
+},
+"7910": {
+"quality": "uncommon",
+"sell": 5000,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7910",
+"uses": "Used in Imperial Plate Bracers and other Imperial Plate pieces (Blacksmithing)."
+},
+"7911": {
+"quality": "uncommon",
+"sell": 500,
+"source": "https://warcraft.wiki.gg/wiki/Truesilver_Ore",
+"uses": "Smelted into Truesilver Bars (Mining 165)."
+},
+"7912": {
+"quality": "common",
+"sell": 100,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7912"
+},
+"7966": {
+"quality": "common",
+"sell": 200,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7966",
+"uses": "Used in Mithril Spurs and Mithril Shield Spike (Blacksmithing); made from Solid Stone."
+},
+"7967": {
+"quality": "uncommon",
+"sell": 250,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7967",
+"uses": "Blacksmithing item enhancement (skill 215) that attaches to a shield and deals damage each time you block."
+},
+"7969": {
+"quality": "uncommon",
+"sell": 250,
+"source": "https://nether.wowhead.com/classic/tooltip/item/7969",
+"uses": "Blacksmithing item that attaches spurs to boots for a slight mounted movement speed increase."
+},
+"8169": {
+"quality": "common",
+"sell": 500,
+"source": "https://nether.wowhead.com/classic/tooltip/item/8169"
+},
+"8170": {
+"quality": "common",
+"sell": 500,
+"source": "https://nether.wowhead.com/classic/tooltip/item/8170"
+},
+"8171": {
+"quality": "common",
+"sell": 500,
+"source": "https://nether.wowhead.com/classic/tooltip/item/8171"
+},
+"8172": {
+"quality": "common",
+"sell": 500,
+"source": "https://nether.wowhead.com/classic/tooltip/item/8172"
+},
+"8365": {
+"quality": "common",
+"sell": 4,
+"source": "https://nether.wowhead.com/classic/tooltip/item/8365"
+},
+"8831": {
+"sell": 300,
+"source": "https://warcraft.wiki.gg/wiki/Purple_Lotus",
+"uses": "Alchemy reagent for Magic Resistance Potion, Philosopher's Stone, Dreamless Sleep Potion and Wildvine Potion; also Lesser/Brilliant Mana Oil (Enchanting)."
+},
+"8836": {
+"sell": 95,
+"source": "https://warcraft.wiki.gg/wiki/Arthas%27_Tears",
+"uses": "Alchemy reagent for Elixir of Detect Undead and Gift of Arthas."
+},
+"8838": {
+"sell": 60,
+"source": "https://warcraft.wiki.gg/wiki/Sungrass",
+"uses": "Alchemy reagent for Superior Healing/Mana Potion, Invisibility Potion, Elixir of Greater Agility and Giants; Advanced Herbalism enchant (Enchanting)."
+},
+"8839": {
+"sell": 375,
+"source": "https://warcraft.wiki.gg/wiki/Blindweed",
+"uses": "Alchemy reagent for Arcane Elixir, Elixir of Greater Intellect, Gift of Arthas, Limited Invulnerability Potion and Superior Mana Potion."
+},
+"8845": {
+"sell": 375,
+"source": "https://warcraft.wiki.gg/wiki/Ghost_Mushroom",
+"uses": "Alchemy reagent for Invisibility Potion, Limited Invulnerability Potion, Elixir of Shadow Power and Elixir of Demonslaying."
+},
+"8846": {
+"sell": 250,
+"source": "https://www.wowhead.com/classic/item=8846 ; https://warcraft.wiki.gg/wiki/Gromsblood",
+"uses": "Alchemy reagent for Elixir of Brute Force, Elixir of the Mongoose, Elixir of the Sages, Mageblood Elixir and Major Troll's Blood Elixir."
+},
+"9206": {
+"quality": "common",
+"sell": 700,
+"source": "https://nether.wowhead.com/classic/tooltip/item/9206",
+"uses": "Alchemy elixir: +25 Strength for 1 hour."
+}
+}

@@ -3,7 +3,7 @@ import html
 import json
 from datetime import timedelta
 
-from . import intro, invest, mascot, shopping, trends, whales
+from . import intro, invest, itempage, mascot, shopping, trends, whales
 from .stats import LEET, coins, gold
 from .theme import BANNER, ICONS, favicon_links, heading
 
@@ -520,6 +520,7 @@ def build(cfg, hist, latest_time, out_path):
     items_by_id = {i["id"]: i for i in cfg["items"]}
     whale_events = whales.detect(cfg, hist, now)
     whale_badges = whales.badges(cfg, whale_events, now)
+    deal_list = mascot.deals(cfg, hist, now, tr, whale_events)
 
     # change columns: 24 h and 7 d always; 1 / 3 / 6 months only once the history is that long
     first_seen = min((rows[0][0] for rows in hist.values() if rows), default=now)
@@ -850,11 +851,13 @@ details.explain > summary {{ cursor:pointer; color:var(--muted); font-size:13px;
 {whales.CSS}
 {mascot.CSS}
 {shopping.CSS}
+{itempage.CSS}
 </style></head><body><main>
 <header class="hero">{BANNER}{intro.button_html()}<div class="hero-text"><h1>The Night Market</h1>
 <p class="sub">Forever Auction House · {html.escape(ah['region'].upper())} · ruleset {ah['ruleset']} · Horde (house {ah['house_id']}) · snapshot <time data-utc="{now.isoformat()}">{now.strftime('%d %b %Y %H:%M')} UTC</time></p></div></header>
 {leet_toast}
 {whales.alert_html(cfg, whale_events, now)}
+{itempage.search_html()}
 <div class="tabbar"><button type="button" class="tabscroll l" aria-label="Scroll tabs left" tabindex="-1">‹</button>
 <nav class="tabs" role="tablist">{nav_html}</nav>
 <button type="button" class="tabscroll r" aria-label="Scroll tabs right" tabindex="-1">›</button></div>
@@ -866,7 +869,8 @@ details.explain > summary {{ cursor:pointer; color:var(--muted); font-size:13px;
 <p class="small muted" style="margin-top:40px">Data: Blizzard Battle.net API (undocumented WoW: Forever endpoints), checked every 20 minutes by GitHub Actions. Item names link to Wowhead's WoW: Forever database.</p>
 </main>
 {intro.overlay_html()}
-{mascot.html_block(cfg, mascot.deals(cfg, hist, now, tr, whale_events), mascot.prices(cfg, hist, now))}
+{mascot.html_block(cfg, deal_list, mascot.prices(cfg, hist, now))}
+{itempage.panel_html(json.dumps(itempage.data(cfg, hist, now, tr, whale_events, invest.evaluate(cfg, hist, tr, now), deal_list), separators=(",", ":")).replace("</", "<\\/"))}
 <script>
 const HIST = {json.dumps(chart_data, separators=(",", ":"))};
 const gold = c => {{ c = Math.round(c); const g = Math.floor(c / 10000), s = Math.floor(c / 100) % 100, k = c % 100;
@@ -914,8 +918,11 @@ document.querySelectorAll('tr.item').forEach(r => {{
 }})();
 function showTab() {{
   const tabs = [...document.querySelectorAll('section.tab')];
-  const want = location.hash.slice(1);
+  const raw = location.hash.slice(1);
+  if (raw.startsWith('item-') && window.__tab) return;          // an item page opens on top of the current tab
+  const want = raw.startsWith('item-') ? '' : raw;
   const name = tabs.some(t => t.id === 'tab-' + want) ? want : tabs[0].id.slice(4);
+  window.__tab = name;
   tabs.forEach(t => t.hidden = t.id !== 'tab-' + name);
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === name));
   const on = document.querySelector('.tabs a.on'), bar = document.querySelector('.tabs');
@@ -955,6 +962,7 @@ document.querySelectorAll('time[data-utc]').forEach(t => {{
 <script>{intro.JS}</script>
 <script>{whales.JS}</script>
 <script>{mascot.JS}</script>
+<script>{itempage.JS}</script>
 </body></html>"""
     out_path.write_text(page, encoding="utf-8")
     (out_path.parent / "latest.json").write_text(json.dumps(
