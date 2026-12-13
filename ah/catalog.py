@@ -96,7 +96,7 @@ def lookup(client, ids, region="eu"):
     for iid in ids:
         key = str(iid)
         have = cache.get(key)
-        if have and "n" in have and have.get("i"):
+        if have and "n" in have and have.get("u"):
             continue
         if have and "miss" in have and (today - datetime.fromisoformat(have["miss"]).date()).days < RETRY_DAYS:
             continue
@@ -120,6 +120,7 @@ def lookup(client, ids, region="eu"):
                 media, _ = client.get_ns(f"/data/wow/media/item/{iid}", ns)
                 icon = next((a.get("value") for a in media.get("assets", []) if a.get("key") == "icon"), None)
                 entry["i"] = _icon_name(icon)
+                entry["u"] = icon          # Forever icons are numbered files: keep Blizzard's full URL
             except Exception:
                 pass
             break
@@ -165,14 +166,14 @@ def build_public(cfg, now, extra_info=None):
         last = rows[-1]
         week = [r for r in rows if r[0] >= (now - timedelta(days=8)).strftime("%Y-%m-%d")]
         c7 = round((last[1] / week[0][1] - 1) * 100, 1) if len(week) >= 4 and week[0][1] else None
-        index[iid] = [name, meta.get("q"), meta.get("i"), last[1], last[2], last[3], c7, 1 if iid in tracked else 0,
+        index[iid] = [name, meta.get("q"), meta.get("u") or meta.get("i"), last[1], last[2], last[3], c7, 1 if iid in tracked else 0,
                       meta.get("s"), meta.get("sc") or meta.get("c"), last[0]]
         shards.setdefault(iid % SHARDS, {})[iid] = [[r[0], r[1], r[2], r[3]] for r in rows]
     # icons and names for tracked items even if they aren't commodities
     for iid in tracked:
         meta = items.get(str(iid), {})
         if iid not in index and meta.get("n"):
-            index[iid] = [meta["n"], meta.get("q"), meta.get("i"), None, None, None, None, 1, meta.get("s"), meta.get("sc") or meta.get("c"), None]
+            index[iid] = [meta["n"], meta.get("q"), meta.get("u") or meta.get("i"), None, None, None, None, 1, meta.get("s"), meta.get("sc") or meta.get("c"), None]
     (DOCS / "cat").mkdir(exist_ok=True)
     for k in range(SHARDS):
         (DOCS / "cat" / f"{k:02d}.json").write_text(json.dumps(shards.get(k, {}), separators=(",", ":")), encoding="utf-8")
@@ -182,13 +183,14 @@ def build_public(cfg, now, extra_info=None):
 
 
 def icons(cfg, extra_info=None):
-    """{id: icon name} for tracked items: the API cache first, then data/item_info.json."""
+    """{id: [Blizzard icon URL or None, Wowhead icon name or None]} for tracked items."""
     items = load_items()
     extra_info = extra_info or {}
     out = {}
     for it in cfg["items"]:
         k = str(it["id"])
-        ic = (items.get(k) or {}).get("i") or (extra_info.get(k) or {}).get("icon")
-        if ic:
-            out[it["id"]] = ic
+        url = (items.get(k) or {}).get("u")
+        name = (extra_info.get(k) or {}).get("icon")
+        if url or name:
+            out[it["id"]] = [url, name]
     return out

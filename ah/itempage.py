@@ -56,7 +56,7 @@ def data(cfg, hist, now, tr, whale_events=(), evals=(), deal_list=(), icons=None
         cat = item.get("category", "Other")
         d = {"n": item["name"], "c": cat, "tab": _slug(cat)}
         if icons.get(iid):
-            d["i"] = icons[iid]
+            d["iu"], d["i"] = icons[iid]
         extra = info.get(str(iid)) or {}
         for k_src, k in (("sell", "sell"), ("quality", "q"), ("uses", "uses"), ("source", "src")):
             if extra.get(k_src) not in (None, ""):
@@ -233,11 +233,17 @@ JS = r"""
   let lastFocus = null, pushed = false, CAT = null, catLoading = null;
   const ICON_URL = n => `https://render.worldofwarcraft.com/eu/icons/56/${n}.jpg`;
   const ICON_ALT = n => `https://wow.zamimg.com/images/wow/icons/medium/${n}.jpg`;
-  const iconOf = id => (IT[id] && IT[id].i) || (CAT && CAT.items[id] && CAT.items[id][2]) || null;
-  const imgTag = (n, cls) => n ? `<img class="${cls || 'wicon'}" src="${ICON_URL(n)}" data-alt="${ICON_ALT(n)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+  // an icon is [Blizzard URL or null, Wowhead icon name or null]
+  const iconOf = id => {
+    const t = IT[id], c = CAT && CAT.items[id] && CAT.items[id][2];
+    const u = (t && t.iu) || (c && /^https?:/.test(c) ? c : null), n = (t && t.i) || (c && !/^https?:/.test(c) && !/^\d+$/.test(c) ? c : null);
+    return u || n ? [u, n] : null; };
+  const imgTag = (ic, cls) => { if (!ic) return ''; const [u, n] = ic, src = u || ICON_URL(n), alt = n ? ICON_ALT(n) : '';
+    return `<img class="${cls || 'wicon'}" src="${src}"${alt ? ` data-alt="${alt}"` : ''} data-last="${alt ? '' : '1'}" alt="" loading="lazy" referrerpolicy="no-referrer">`; };
   // Blizzard's render server first, Wowhead's icon server if that fails, nothing if both fail
   document.addEventListener('error', e => { const im = e.target; if (!(im instanceof HTMLImageElement) || !im.dataset.alt) return;
     if (im.dataset.tried) { im.remove(); return; } im.dataset.tried = '1'; im.src = im.dataset.alt; }, true);
+  document.addEventListener('error', e => { const im = e.target; if (im instanceof HTMLImageElement && im.dataset.last === '1') im.remove(); }, true);
   function decorate(root) {
     (root || document).querySelectorAll('a[href*="wowhead.com/forever/item="]:not(.ip-ext):not([data-iconized])').forEach(a => {
       const id = (a.href.match(/item=(\d+)/) || [])[1], n = id && iconOf(id); if (!n) return;
@@ -301,7 +307,7 @@ JS = r"""
     panel.style.setProperty('--qc', qc || 'var(--accent)'); panel.style.setProperty('--qg', qc ? qc + '33' : 'transparent');
     const snippet = `{ id = ${id}, name = "${n.replace(/"/g, '')}", category = "${cls ? cls.replace(/"/g, '') : 'Other'}" },`;
     let h = `<div class="ip-crumb">The Night Market › all auction house items</div>
-<div class="ip-head"><div class="ip-icon${ic ? ' has-img' : ''}">${ic ? imgTag(ic, 'big') : ''}</div><div><h2 id="ip-title">${esc(n)}</h2>
+<div class="ip-head"><div class="ip-icon${iconOf(id) ? ' has-img' : ''}">${imgTag(iconOf(id), 'big')}</div><div><h2 id="ip-title">${esc(n)}</h2>
 <div class="ip-chips">${q ? `<span class="ip-chip q">${q[1]}</span>` : ''}${cls ? `<span class="ip-chip">${esc(cls)}</span>` : ''}<span class="ip-chip nt">not tracked: daily prices only</span></div></div></div>
 <div class="ip-actions"><button type="button" data-copy="${esc(n)}">Copy name</button><button type="button" data-copy="${id}">Copy ID</button>
 <button type="button" data-copy="${esc(location.href.split('#')[0] + '#item-' + id)}">Copy link</button>
