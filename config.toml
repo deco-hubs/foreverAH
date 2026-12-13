@@ -18,6 +18,17 @@ min_change = 10        # % move over 7 or 30 days to count as trending
 min_steadiness = 0.6   # 0-1 (R²): how consistently it moved; lower = more items flagged, more false alarms
 max_noise = 0.10       # items jumping more than this between snapshots are "erratic" and never flagged
 
+[whales]
+# Whale watch (Trends tab, alert banner, whale badges): big buyouts and dumps found in the price history.
+days = 30            # how far back the Whale watch table looks
+alert_hours = 24     # sightings this recent light up the banner and the item badges
+min_gold = 100       # ignore moves worth less than this many gold (filters out cheap-fish noise)
+min_listed = 20      # ignore items that normally have fewer units listed
+buyout_supply = 0.5  # buyout: listings at or below this share of normal ...
+buyout_floor = 1.4   # ... while the cheapest price is at least this many times normal, and stays up
+dump_supply = 2.0    # dump: listings at least this many times normal ...
+dump_floor = 0.7     # ... while the cheapest price is at most this share of normal, and stays down
+
 [materials]
 # ---------------------------------------------------------------------------
 # Items to track. IDs are the original (vanilla) item IDs. WoW: Forever reuses

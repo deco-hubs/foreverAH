@@ -3,7 +3,7 @@ import html
 import json
 from datetime import timedelta
 
-from . import intro, invest, trends
+from . import intro, invest, trends, whales
 from .stats import LEET, coins, gold
 from .theme import BANNER, ICONS, heading
 
@@ -457,6 +457,8 @@ def build(cfg, hist, latest_time, out_path):
     current, rows_html, never_seen, chart_data = {}, {}, [], {}
     tr = trends.compute(cfg, hist, now)
     items_by_id = {i["id"]: i for i in cfg["items"]}
+    whale_events = whales.detect(cfg, hist, now)
+    whale_badges = whales.badges(cfg, whale_events, now)
 
     for item in cfg["items"]:
         iid, rows = item["id"], hist.get(item["id"], [])
@@ -487,6 +489,7 @@ def build(cfg, hist, latest_time, out_path):
             arrow = "▲" if lab[0] == "up" else "▼"
             status += (f' <span class="badge {lab[0]}" title="Trending {lab[0]}: {lab[1]:+.0f}% over {lab[2]}, '
                        f'{_steadiness(lab[3])}">{arrow} {abs(lab[1]):.0f}%</span>')
+        status += whale_badges.get(iid, "")
         change_cells = "".join(f'<td class="num">{_pct_html(c, need)}</td>'
                                for c, need in zip(changes, ("1 day", "7 days", "1 month", "3 months", "6 months")))
         rows_html.setdefault((item.get("category", "Other"), item.get("group")), []).append(f"""
@@ -627,6 +630,7 @@ def build(cfg, hist, latest_time, out_path):
     leet_toast = "" if not leet_now else f"""<div class="leet-toast" role="status"><span class="sparks" aria-hidden="true">✦ ✧ ✦</span>
 <b>L33T PRICE SPOTTED</b> {html.escape(", ".join(leet_now))} is at exactly {coins(LEET)} right now <span class="sparks" aria-hidden="true">✦ ✧ ✦</span></div>"""
     trends_html = _trends_tab(cfg, hist, now, tr, items_by_id, featured)
+    trends_html += '<div id="whales"></div>' + whales.section_html(cfg, whale_events, heading)
     if leet_ever:
         leet_ever.sort(reverse=True)
         trends_html += (heading("Hall of L33t", "gem", extra=' <span class="muted small">every time a price hit exactly 13s 37c</span>')
@@ -760,10 +764,12 @@ code {{ font-size:12px; }}
 @media (max-width:640px) {{ .craft th:nth-child(5), .craft td:nth-child(5) {{ display:none; }} }}
 @media (max-width:640px) {{ .items th:nth-child(3), .items td:nth-child(3), .items th:nth-child(8), .items td:nth-child(8), .items th:nth-child(9), .items td:nth-child(9) {{ display:none; }} }}
 {intro.CSS}
+{whales.CSS}
 </style></head><body><main>
 <header class="hero">{BANNER}{intro.button_html()}<div class="hero-text"><h1>The Night Market</h1>
 <p class="sub">Forever Auction House · {html.escape(ah['region'].upper())} · ruleset {ah['ruleset']} · Horde (house {ah['house_id']}) · snapshot <time data-utc="{now.isoformat()}">{now.strftime('%d %b %Y %H:%M')} UTC</time></p></div></header>
 {leet_toast}
+{whales.alert_html(cfg, whale_events, now)}
 <div class="tabbar"><button type="button" class="tabscroll l" aria-label="Scroll tabs left" tabindex="-1">‹</button>
 <nav class="tabs" role="tablist">{nav_html}</nav>
 <button type="button" class="tabscroll r" aria-label="Scroll tabs right" tabindex="-1">›</button></div>
@@ -848,6 +854,7 @@ document.querySelectorAll('time[data-utc]').forEach(t => {{
 }});
 </script>
 <script>{intro.JS}</script>
+<script>{whales.JS}</script>
 </body></html>"""
     out_path.write_text(page, encoding="utf-8")
     (out_path.parent / "latest.json").write_text(json.dumps(

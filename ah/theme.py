@@ -70,6 +70,7 @@ ICONS = {
     "eye": _svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', "watch"),
     "question": _svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/>', "unknown"),
     "chest": _svg('<path d="M4 10h16v9H4z"/><path d="M4 10c0-3 2-5 4-5h8c2 0 4 2 4 5"/><path d="M4 13h16"/><rect x="10.5" y="11.5" width="3" height="3.5" rx=".6"/>', "investments"),
+    "whale": _svg('<path d="M21 13c0-4-4-6-9-6-4 0-7 2-8 4L2 9v6l2-2c1 3 5 5 9 5 5 0 8-2 8-5z"/><circle cx="17" cy="11" r=".8" fill="currentColor"/><path d="M15 7c0-2 1-3 2-3M15 7c0-2-1-3-2-3"/>', "whale"),
     "gem": _svg('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16M15 4l-3 16"/>', "item"),
 }
 
