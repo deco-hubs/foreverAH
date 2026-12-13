@@ -5253,19 +5253,20 @@ document.querySelectorAll('time[data-utc]').forEach(t => {
   }
 
   // ---------- the page ----------
+  let GV = null;
+  const loadGV = () => GV ? Promise.resolve(GV) : fetch('gv.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => (GV = j));
   function renderLite(id) {
     const c = CAT && CAT.items[id]; if (!c) return false;
     const [n, qn, ic, mk, mn, qty, c7, , sell, cls, day] = c, q = Q[qn], qc = q ? q[0] : '';
     panel.style.setProperty('--qc', qc || 'var(--accent)'); panel.style.setProperty('--qg', qc ? qc + '33' : 'transparent');
-    const snippet = `{ id = ${id}, name = "${n.replace(/"/g, '')}", category = "${cls ? cls.replace(/"/g, '') : 'Other'}" },`;
     let h = `<div class="ip-crumb">The Night Market › all auction house items</div>
 <div class="ip-head"><div class="ip-icon${iconOf(id) ? ' has-img' : ''}">${imgTag(iconOf(id), 'big')}</div><div><h2 id="ip-title">${esc(n)}</h2>
-<div class="ip-chips">${q ? `<span class="ip-chip q">${q[1]}</span>` : ''}${cls ? `<span class="ip-chip">${esc(cls)}</span>` : ''}<span class="ip-chip nt">not on your tabs</span></div></div></div>
+<div class="ip-chips">${q ? `<span class="ip-chip q">${q[1]}</span>` : ''}${cls ? `<span class="ip-chip">${esc(cls)}</span>` : ''}<span class="ip-chip nt">not on the tabs</span></div></div></div>
 <div class="ip-actions"><button type="button" data-copy="${esc(n)}">Copy name</button><button type="button" data-copy="${id}">Copy ID</button>
 <button type="button" data-copy="${esc(location.href.split('#')[0] + '#item-' + id)}">Copy link</button>
 <a class="ip-ext" href="https://www.wowhead.com/forever/item=${id}" target="_blank" rel="noopener">Wowhead ↗</a></div>`;
     h += `<p class="ip-lead">${esc(n)} averaged <b>${coin(mk)}</b> on house 114 (Horde) on ${new Date(day).toLocaleDateString([], { day: 'numeric', month: 'short' })}, with <b>${(qty || 0).toLocaleString('nb-NO')}</b> listed.
-<span class="muted small">Untracked items are recorded hourly but don't get a row on the tabs.</span></p>
+<span class="muted small">Recorded hourly; not shown on the tabs.</span></p>
 <section class="ip-card"><h3>Price <small>daily average of the market value</small></h3><div class="ip-pad"><div class="ip-big">${coin(mk)}</div>
 <div class="ip-pills">${c7 != null ? `<span class="ip-pill ${c7 >= 0 ? 'up' : 'down'}">7 days ${pct(c7)}</span>` : ''}</div>
 <div class="ip-grid"><div><div class="k">Lowest buyout that day</div><div class="v">${coin(mn)}</div></div>
@@ -5274,9 +5275,12 @@ document.querySelectorAll('time[data-utc]').forEach(t => {
 ${sell && mk ? (mk * .95 < sell ? `<p class="ip-note ip-good"><b>Vendor beats the auction house:</b> ${coin(sell)} vs ${coin(Math.round(mk * .95))} after the 5% cut.</p>` : `<p class="ip-note">The auction house pays ${(mk * .95 / sell).toFixed(1)}× the vendor price after the 5% cut.</p>`) : ''}
 <div class="ip-chart"><div class="ip-tabs" role="group" aria-label="Chart range"><button data-r="7">7 days</button><button data-r="30" class="on">1 month</button><button data-r="0">Max</button></div>
 <div class="ip-cbox"><p class="muted">Loading price history…</p></div><div class="ip-note"><span class="key solid"></span> market value &nbsp; <span class="key dashed"></span> lowest buyout · hourly for two weeks, then 4-hourly; Max shows daily averages</div></div></div></section>
-<section class="ip-card"><h3>Add to your tabs</h3><div class="ip-pad ip-track">For a row on its tab, trends, the investment and crafting tools and the full item page, paste this line under <b>[materials]</b> in config.toml on GitHub (change the category to the tab you want):
-<code>${esc(snippet)}</code><button type="button" class="showall" data-copy="${esc(snippet)}">Copy line</button></div></section>`;
+<div class="ip-gear"></div>`;
     body.innerHTML = h;
+    loadGV().then(gv => { const v = gv[id], slot = body.querySelector('.ip-gear'); if (!v || !slot) return;
+      slot.innerHTML = `<section class="ip-card"><h3>Variants <small>random suffixes and other versions, cheapest first; the link shows its name on Wowhead</small></h3><div class="ip-pad">
+<table class="trend"><thead><tr><th>Variant</th><th class="num">Cheapest buyout</th><th class="num">Listings</th></tr></thead><tbody>${v.map(r =>
+        `<tr><td>${r[0] === 'plain' ? 'Plain' : `<a class="ip-ext" href="https://www.wowhead.com/forever/item=${id}?bonus=${r[0].replace(/-/g, ':')}" target="_blank" rel="noopener">Variant ${esc(r[0])} ↗</a>`}</td><td class="num">${coin(r[1])}</td><td class="num">${r[2]}</td></tr>`).join('')}</tbody></table></div></section>`; });
     const box = body.querySelector('.ip-cbox'), shard = String(id % (CAT.shards || 32)).padStart(2, '0');
     // hourly (4-hourly once older than two weeks) from docs/h/<month>/<id>.csv, daily from the shard for Max
     const nowD = new Date(CAT.updated || Date.now()), ym = d => d.toISOString().slice(0, 7);
@@ -5307,7 +5311,7 @@ ${sell && mk ? (mk * .95 < sell ? `<p class="ip-note ip-good"><b>Vendor beats th
 <button type="button" data-copy="${esc(location.href.split('#')[0] + '#item-' + id)}">Copy link</button>
 <a class="ip-ext" href="${wh}" target="_blank" rel="noopener">Wowhead ↗</a></div>`;
     if (d.mk == null) {
-      body.innerHTML = h + '<p class="ip-lead">Never seen on the auction house yet. Check the item ID in config.toml if this lasts.</p>'; return true;
+      body.innerHTML = h + '<p class="ip-lead">Not seen on the auction house yet.</p>'; return true;
     }
     const vs = d.avg7 ? (d.mk / d.avg7 - 1) * 100 : null;
     h += `<p class="ip-lead">${esc(d.n)} sells for <b>${coin(d.mk)}</b> on house 114 (Horde), with <b>${d.qty.toLocaleString('nb-NO')}</b> listed${d.on ? '' : ' <span class="ip-bad">(not listed in the latest snapshot)</span>'}.
@@ -5427,7 +5431,7 @@ ${d.hrs ? `<li>Cheapest around <b class="ip-good">${hh(d.hrs[0])}–${hh((d.hrs[
       .sort((a, b) => a.s - b.s || b.x.t - a.x.t || a.x.n.localeCompare(b.x.n)).slice(0, 12).map(o => o.x);
     sel = 0;
     list.innerHTML = hits.length ? hits.map((x, i) => `<li role="option" data-i="${i}" class="${i === sel ? 'on' : ''}"><span>${imgTag(iconOf(x.id))}<span style="${Q[x.q] && x.q !== 'common' ? 'color:' + Q[x.q][0] : ''}">${mark(x.n, words[0])}</span> <span class="ic">${esc(x.c)}${x.t ? '' : ' · not tracked'}</span></span><span>${x.mk != null ? coin(x.mk) : '<span class="muted small">not listed</span>'}</span></li>`).join('')
-      : `<li class="none">${CAT && Object.keys(CAT.items).length ? 'No auction house item matches.' : 'No tracked item matches. (All other auction house items become searchable once the catalog is built.)'}</li>`;
+      : '<li class="none">No auction house item matches.</li>';
     list.hidden = false; inp.setAttribute('aria-expanded', 'true');
   }
   const go = i => { const x = hits[i]; if (!x) return; list.hidden = true; inp.blur(); openItem(x.id); };
