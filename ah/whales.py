@@ -303,8 +303,7 @@ or less while the cheapest price jumped at least {s['buyout_floor']}× and staye
 normal or more while the cheapest price fell to {s['dump_floor']:.0%} of normal or less and stayed down. <b>Buying rush</b>:
 {s['rush_items']} or more items bought up within an hour. That's many buyers at once (typically raid night), so it
 isn't counted as whales. Supply is corrected for the usual day/night cycle first, and moves worth under {s['min_gold']}g are ignored.
-<b>Linked</b> = the same move on other items within the hour. <i>Developing</i> = only a few snapshots since, not yet confirmed.
-Thresholds are under <code>[whales]</code> in config.toml.</p></details>"""
+<b>Linked</b> = the same move on other items within the hour. <i>Developing</i> = only a few snapshots since, not yet confirmed.</p></details>"""
     head = heading("Whale watch", "whale", extra=f' <span class="muted small">big buyouts, dumps and buying rushes, last {s["days"]} days</span>')
     if not events:
         return head + intro + '<p class="muted">Calm seas: no whale-sized moves found.</p>'

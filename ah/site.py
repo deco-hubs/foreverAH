@@ -146,7 +146,7 @@ def _trends_tab(cfg, hist, now, tr, items_by_id, featured):
 <details class="explain"><summary>How trends are found</summary><p class="small muted">Recalculated every run from the price history. An item is <b>trending</b> when a line fitted
 through its prices moves at least {s['min_change']:.0f}% over the chosen window <i>and</i> the move is steady
 (R² ≥ {s['min_steadiness']}), not one spike. Items whose price jumps around from hour to hour are left out as erratic.
-Thresholds are under <code>[trends]</code> in config.toml. Click any item row for its price history.</p></details>
+Click any item row for its price history.</p></details>
 <p class="small muted win-note" data-win="1" hidden>The 1-day window fits the raw hourly snapshots, so the normal day/night price cycle can show up as a move.</p>"""]
     for days in trends.WINDOWS:
         out.append(f'<div class="win" data-win="{days}"{"" if days == default else " hidden"}>'
@@ -327,7 +327,7 @@ def _invest_tab(cfg, hist, tr, now, items_by_id):
     upcoming = [c for c in cats if c["days"] > -1]
     out = [heading("Investments", "chest", extra=' <span class="muted small">buy now, sell when demand arrives</span>'),
            f"""<details class="explain"><summary>How the signals work</summary><p class="small muted">A watchlist of items that should be worth more later in WoW: Forever's lifecycle. The reasons and dates are
-written by hand in config.toml (<code>[[investment]]</code> and <code>[[catalyst]]</code>); the numbers and the signal are recalculated from the
+written by hand; the numbers and the signal are recalculated from the
 price history on every run. <b>Buy zone</b> = in the cheapest third of the range seen so far, or {abs(invest.BUY_VS_WEEK)}%+ under the 7-day average.
 <b>Pricey</b> = in the top fifth of the range, or {invest.PRICEY_VS_WEEK}%+ over the 7-day average. <b>Sell window</b> = within {invest.SELL_DAYS_AFTER} days
 after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The range only covers the days tracked so far, so early signals are rough.</p></details>"""]
@@ -340,7 +340,7 @@ after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The ra
         _tile("Watching", f"{len(evals)}", f"{sum(1 for e in evals if e['now'] is not None)} listed right now"),
         _tile("Buy zone", f'<span class="up">{buy}</span>', "cheap vs. their own history"),
         _tile("Sell window", f'<span class="down">{sell}</span>' if sell else "0", "spiked after their catalyst"),
-        _tile("Next catalyst", html.escape(nxt["name"]) if nxt else "–", _days_text(nxt["days"]) if nxt else "add one in config.toml"),
+        _tile("Next catalyst", html.escape(nxt["name"]) if nxt else "–", _days_text(nxt["days"]) if nxt else ""),
     ]
     if held:
         pnl = sum(e["pnl"] for e in held)
@@ -363,7 +363,7 @@ after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The ra
 
     out.append(heading("Watchlist", "eye"))
     if not evals:
-        out.append('<p class="muted">No <code>[[investment]]</code> entries in config.toml yet.</p>')
+        out.append('<p class="muted">Nothing on the watchlist yet.</p>')
     cards = []
     for e in sorted(evals, key=lambda e: _SIGNAL_ORDER[e["signal"]]):
         inv = e["inv"]
@@ -373,7 +373,7 @@ after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The ra
                        ([{"short": "short hold", "long": "long hold"}.get(horizon, horizon)] if horizon else []) +
                        ([f"waits for: {cat['name']} ({_days_text(cat['days'])})"] if cat else []))
         if e["missing"]:
-            tags += ' <span class="tag">add this id to [materials] to get prices</span>'
+            tags += ' <span class="tag">no prices yet</span>'
         if e["rebase"]:
             tags += f' <span class="tag hotfix" title="Range and signal use prices since {e["rebase"]:%d %b %H:%M} UTC">priced since {e["rebase"]:%d %b} hotfix</span>'
         pos_html = ""
@@ -416,9 +416,6 @@ after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The ra
                         f'<td class="num">{_pct_html(t.get("week"), "4 days")}</td><td>{html.escape(a.get("reason", ""))}</td></tr>')
         out.append('<table class="trend avoid"><thead><tr><th>Item</th><th class="num">Price now</th><th class="num">7-day trend</th>'
                    '<th>Why not</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table>")
-    out.append('<p class="small muted" style="margin-top:20px">To add your own: copy an <code>[[investment]]</code> block in config.toml, '
-               'change the id (it must also be in <code>[materials]</code>), and write your reasons. Fill in <code>bought_qty</code> and '
-               '<code>bought_at = "12s 50c"</code> when you buy, and the card shows your profit or loss.</p>')
     return "\n".join(out)
 
 
@@ -506,7 +503,7 @@ def _category_tab(cat, items, hist, tr, now, cfg, table_html, never, bottom_html
     if bottom_html:
         out.append(bottom_html)
     if never:
-        out.append('<p class="small muted">Never seen on the auction house (no listings yet, or a wrong item ID in config.toml): '
+        out.append('<p class="small muted">Never seen on the auction house (no listings yet): '
                    + html.escape(", ".join(f"{i['name']} (id {i['id']})" for i in never)) + "</p>")
     return "\n".join(out)
 
@@ -616,7 +613,7 @@ def build(cfg, hist, latest_time, out_path):
     featured = cfg.get("dashboard", {}).get("featured")
     main_craft = [c for c in craft if not c[1].get("tab") and c[0] is not None]
     craft_losing = bool(main_craft) and all(c[0] <= 0 for c in main_craft)
-    craft_body = f"""<p class="small muted">Sale value is after the 5% auction house cut. "7-day avg profit" and the chart use each day's average prices. Recipes and reagents are set in config.toml.</p>
+    craft_body = f"""<p class="small muted">Sale value is after the 5% auction house cut. "7-day avg profit" and the chart use each day's average prices.</p>
 <table class="craft"><thead><tr><th>Recipe</th><th class="num">Materials cost</th><th class="num">Sells for</th><th class="num">Profit per craft</th><th class="num">Margin</th><th class="num">7-day avg profit</th><th>Profit, last 30 days</th></tr></thead>
 <tbody>{"".join(craft_rows)}</tbody></table>"""
     if not craft_rows:
@@ -694,7 +691,7 @@ def build(cfg, hist, latest_time, out_path):
     flagged = ""
     if False and never_seen:
         flagged = (heading("Never seen on this auction house", "question") + "<p class='muted'>Either nobody has listed these yet, or the "
-                   "item ID is wrong for WoW: Forever. Check the ID on Wowhead and fix it in config.toml.</p><ul>" +
+                   "item ID is wrong for WoW: Forever.</p><ul>" +
                    "".join(f"<li>{html.escape(i['name'])} <span class='muted'>(id {i['id']})</span></li>"
                            for i in never_seen) + "</ul>")
 

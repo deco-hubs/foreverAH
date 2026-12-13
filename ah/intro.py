@@ -18,7 +18,7 @@ FEATURES = [
     ("✦", "Meet Pip", "A little fox merchant now wanders the market. Stop scrolling for a moment and Pip will point you to items trading well under their usual weekly price. Click Pip for a tip."),
     ("❖", "Whale watch", "Big buyouts and dumps are spotted automatically. A whale swims into a banner and spouts gold when one happens."),
     ("✧", "Whale badges", "Items a whale just moved get a badge, and the Trends tab lists every sighting from the last 30 days."),
-    ("◈", "Your settings", "Tune both under [mascot] and [whales] in config.toml. Click the × in Pip's speech bubble to send Pip home; the lantern brings Pip back."),
+    ("◈", "Pip on or off", "Click the × in Pip's speech bubble to send Pip home; the lantern in the corner brings Pip back."),
 ]
 CTA_TAB = "trends"   # tab the main button opens
 CTA_LABEL = "Open the Trends tab"

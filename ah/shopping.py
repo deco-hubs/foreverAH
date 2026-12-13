@@ -71,8 +71,7 @@ def section_html(cfg, hist, now, heading):
            '<details class="explain"><summary>How to read this</summary><p class="small muted">Price now = market value '
            '(average of the cheapest 15% of units listed); buying hundreds eats into dearer listings, so big orders cost a bit '
            f'more. <b>Buy now</b> = at least {(1 - GOOD) * 100:.0f}% under the 7-day median; <b>wait</b> = {(DEAR - 1) * 100:.0f}%+ over it. '
-           'Edit the lists under <code>[[shopping]]</code> in config.toml; set <code>have</code> as you buy and the list prices '
-           'only what\'s left.</p></details>']
+           '</p></details>']
     for sl in lists:
         rows, total, total_med, missing, left_items = [], 0, 0, False, 0
         for it in sl.get("items", []):
