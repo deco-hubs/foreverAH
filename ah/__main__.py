@@ -15,10 +15,33 @@ from .blizzard import Client
 SAMPLE_ITEMS = {2589: "Linen Cloth", 2770: "Copper Ore", 2447: "Peacebloom"}
 
 
+def _gear_scan(auctions):
+    """One-off diagnostics for gear tracking: which fields the non-commodity auctions carry."""
+    try:
+        from collections import Counter
+        keys, sub, ids, with_mod = Counter(), Counter(), set(), Counter()
+        for a in auctions:
+            it = a.get("item", {})
+            ids.add(it.get("id"))
+            keys.update(it.keys())
+            for k, v in it.items():
+                if isinstance(v, (list, dict)) and v:
+                    with_mod[k] += 1
+                    if isinstance(v, list) and isinstance(v[0], dict):
+                        sub.update(f"{k}.{kk}" for kk in v[0].keys())
+        print(f"Gear scan: {len(auctions)} auctions, {len(ids)} distinct item ids; item fields {dict(keys)}; "
+              f"non-empty lists/dicts {dict(with_mod)}; sub-fields {dict(sub)}")
+        samples = [a["item"] for a in auctions if len(a.get("item", {})) > 1][:4]
+        print("Gear scan samples:", samples, "| top-level auction keys:", sorted(auctions[0].keys()) if auctions else [])
+    except Exception as e:
+        print(f"Gear scan failed: {e}")
+
+
 def fetch(cfg):
     ah = cfg["auction_house"]
     client = Client(*config.secrets(), region=ah["region"], locale=ah.get("locale", "en_GB"))
     auctions, commodities, last_modified = client.house(ah["ruleset"], ah["house_id"])
+    _gear_scan(auctions)
     state = history.load_state()
     if last_modified and state.get("last_modified") == last_modified:
         print(f"No new snapshot since {last_modified}; nothing new to record.")
