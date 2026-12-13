@@ -34,7 +34,9 @@ DEFAULTS = {
     "buyout_floor": 1.4,    # ... and the cheapest price at least this many times its normal level
     "dump_supply": 2.0,     # dump: listings at least this many times normal ...
     "dump_floor": 0.7,      # ... and the cheapest price at most this share of normal
+    "rush_items": 5,        # this many buyouts within an hour = a buying rush (many buyers), not whales
 }
+SHOW_ROWS = 10 # Whale watch rows shown before "Show all"
 BASE = 24      # snapshots in the "normal" baseline (about a day)
 MIN_BASE = 12  # fewest snapshots of baseline before an item is checked (new items)
 LOOK = 8       # snapshots after the event used to check that it held
@@ -69,6 +71,7 @@ def detect(cfg, hist, now):
     lead = since - timedelta(days=3)          # room for the baseline before the window starts
     cyc = _cycle(hist, lead)
     names = {i["id"]: i["name"] for i in cfg["items"]}
+    cats = {i["id"]: i.get("category", "Other") for i in cfg["items"]}
     min_gold = s["min_gold"] * 10000
     events = []
     for iid, all_rows in hist.items():
@@ -115,22 +118,72 @@ def detect(cfg, hist, now):
                     if kind == "buyout":
                         later = [r[0] for r in rows[k + 1:] if r[1] <= 1.15 * f0]
                         back = (later[0] - t).total_seconds() / 3600 if later else None
-                    events.append({"id": iid, "name": names[iid], "kind": kind, "t": t, "status": status,
+                    events.append({"id": iid, "name": names[iid], "cat": cats[iid], "rush": None, "kind": kind, "t": t, "status": status,
                                    "q0": q_before, "q1": q, "f0": f0, "f1": mn, "x": mn / f0,
                                    "gold": value, "back_h": back, "partners": []})
                     k += SKIP
                     continue
             k += 1
-    for e in events:   # same kind of move on other items within the same hour
-        e["partners"] = sorted({o["name"] for o in events if o is not e and o["kind"] == e["kind"]
-                                and abs((o["t"] - e["t"]).total_seconds()) <= 3600})
+    _mark_rushes(events, s["rush_items"])
+    for e in events:   # same kind of move on other (non-rush) items within the same hour
+        e["partners"] = [] if e["rush"] else sorted(
+            {o["name"] for o in events if o is not e and not o["rush"] and o["kind"] == e["kind"]
+             and abs((o["t"] - e["t"]).total_seconds()) <= 3600})
     events.sort(key=lambda e: (e["t"], e["gold"]), reverse=True)
     return events
 
 
+def _mark_rushes(events, need):
+    """Many buyouts across the market, each within an hour of the last (3 h at most) = lots of buyers (raid night), not one whale.
+
+    Sets e["rush"] to a shared key on every event in such a cluster.
+    """
+    buys = sorted((e for e in events if e["kind"] == "buyout"), key=lambda e: e["t"])
+    i = 0
+    while i < len(buys):
+        j = i
+        # chain buyouts that follow each other within an hour, for at most three hours in all
+        while (j + 1 < len(buys) and (buys[j + 1]["t"] - buys[j]["t"]).total_seconds() <= 3600
+               and (buys[j + 1]["t"] - buys[i]["t"]).total_seconds() <= 3 * 3600):
+            j += 1
+        if j - i + 1 >= need:
+            key = buys[i]["t"].isoformat()
+            for e in buys[i:j + 1]:
+                e["rush"] = key
+            i = j + 1
+        else:
+            i += 1
+
+
+def rushes(events):
+    """One summary per buying rush, newest first."""
+    groups = {}
+    for e in events:
+        if e["rush"]:
+            groups.setdefault(e["rush"], []).append(e)
+    out = []
+    for key, lst in groups.items():
+        lst.sort(key=lambda e: -e["x"])
+        counts = {}
+        for e in lst:
+            counts[e["cat"]] = counts.get(e["cat"], 0) + 1
+        cat = ", ".join(c for c, _ in sorted(counts.items(), key=lambda kv: -kv[1])[:3])
+        out.append({"key": key, "cat": cat, "t": min(e["t"] for e in lst), "items": lst,
+                    "gold": sum(e["gold"] for e in lst), "x": st.median(e["x"] for e in lst),
+                    "end": max(e["t"] for e in lst)})
+    out.sort(key=lambda r: r["t"], reverse=True)
+    return out
+
+
 def active(cfg, events, now):
+    """Fresh sightings that are real one-off whales (rush members left out)."""
     hours = settings(cfg)["alert_hours"]
-    return [e for e in events if e["t"] >= now - timedelta(hours=hours)]
+    return [e for e in events if e["t"] >= now - timedelta(hours=hours) and not e["rush"]]
+
+
+def active_rushes(cfg, events, now):
+    hours = settings(cfg)["alert_hours"]
+    return [r for r in rushes(events) if r["t"] >= now - timedelta(hours=hours)]
 
 
 def _n(x):
@@ -175,22 +228,35 @@ def _spout(n=7):
 def alert_html(cfg, events, now):
     """Banner at the top of the page when there are fresh sightings; '' when the sea is calm."""
     act = active(cfg, events, now)
-    if not act:
+    rus = active_rushes(cfg, events, now)
+    if not act and not rus:
         return ""
     hours = settings(cfg)["alert_hours"]
     top = sorted(act, key=lambda e: -e["gold"])
-    lines = " · ".join(_line(e) for e in top[:3])
-    more = f" · and {len(top) - 3} more" if len(top) > 3 else ""
-    key = f"{act[0]['t'].isoformat()}|{act[0]['id']}|{len(act)}"
-    title = "WHALE SIGHTED" if len(act) == 1 else f"{len(act)} WHALES SIGHTED"
-    return f"""<div class="whale-alert" role="status" data-whale-key="{html.escape(key)}">
+    parts = [_line(e) for e in top[:3]]
+    if len(top) > 3:
+        parts.append(f"and {len(top) - 3} more")
+    lines = " · ".join(parts)
+    tm = lambda t: f'<time data-utc="{t.isoformat()}" data-fmt="time">{t:%H:%M} UTC</time>'
+    rush_line = " · ".join(f"{len(r['items'])} items bought up " + (f"{tm(r['t'])}–{tm(r['end'])}" if r["end"] != r["t"] else f"around {tm(r['t'])}")
+                           + f" ({html.escape(r['cat'])})" for r in rus[:2])
+    if act:
+        title = "WHALE SIGHTED" if len(act) == 1 else f"{len(act)} WHALES SIGHTED"
+        key = f"{act[0]['t'].isoformat()}|{act[0]['id']}|{len(act)}"
+    else:
+        title = "BUYING RUSH" if len(rus) == 1 else f"{len(rus)} BUYING RUSHES"
+        key = ""      # rushes alone don't trigger the full-screen leap
+    body = lines
+    if rus:
+        body += ('<br>' if lines else '') + f'<span class="wrush-line"><b>Buying rush</b>, many buyers at once (not a whale): {rush_line}</span>'
+    return f"""<div class="whale-alert{' rush-only' if not act else ''}" role="status" data-whale-key="{html.escape(key)}">
 <button type="button" class="whale-scene" aria-label="Make the whale spout">
   <span class="wsea"></span><span class="wwave w1"></span>
   <span class="wswim"><span class="wbob">{_WHALE_SVG}{_spout()}</span></span>
   <span class="wwave w2"></span>
 </button>
 <a class="whale-text" href="#trends" data-whale-link>
-  <b>{title}</b> <span class="muted small">last {hours} h</span><br>{lines}{more}
+  <b class="wtitle">{title}</b> <span class="muted small">last {hours} h</span><br><span class="whale-lines">{body}</span>
   <span class="whale-more">See Whale watch ›</span></a>
 </div>
 <div class="whale-breach" aria-hidden="true" hidden><span class="wbr">{_WHALE_SVG}{_spout(9)}</span></div>"""
@@ -202,9 +268,17 @@ def badges(cfg, events, now):
     for e in active(cfg, events, now):
         if e["id"] in out:
             continue
+        if e["rush"]:
+            continue
         tip = (f"Whale: {_what(e).lower()} around {e['t']:%d %b %H:%M} UTC, floor {e['f0'] / 1e4:.2f}g → "
                f"{e['f1'] / 1e4:.2f}g, listed {e['q0']} → {e['q1']}. See Whale watch on the Trends tab.")
         out[e["id"]] = f' <span class="badge whale {e["kind"]}" title="{html.escape(tip)}">{_TINY} {e["kind"]}</span>'
+    for r in active_rushes(cfg, events, now):
+        for e in r["items"]:
+            if e["id"] not in out:
+                tip = (f"Buying rush: {len(r['items'])} items ({r['cat']}) were bought up within an hour around "
+                       f"{r['t']:%d %b %H:%M} UTC (many buyers, likely raid night). See Whale watch on the Trends tab.")
+                out[e["id"]] = f' <span class="badge whale rush" title="{html.escape(tip)}">rush</span>'
     return out
 
 
@@ -214,33 +288,61 @@ _TINY = ('<svg viewBox="0 0 120 60" width="16" height="8" aria-hidden="true"><pa
 
 def section_html(cfg, events, heading):
     s = settings(cfg)
-    intro = f"""<p class="small muted">Blizzard's data has no seller names, so these are footprints, not people.
-<b>Bought out and relisted</b>: listings fell to {s['buyout_supply']:.0%} of normal or less while the cheapest price jumped at least
-{s['buyout_floor']}× and stayed up. <b>Dumped</b>: listings rose to {s['dump_supply']}× normal or more while the cheapest price fell to
-{s['dump_floor']:.0%} of normal or less and stayed down. Supply is corrected for the usual day/night cycle first, and moves worth
-under {s['min_gold']}g are ignored. <b>Linked</b> = the same move on other items within the hour. <i>Developing</i> = only a few
-snapshots since, not yet confirmed. Thresholds are under <code>[whales]</code> in config.toml.</p>"""
-    head = heading("Whale watch", "whale", extra=f' <span class="muted small">big buyouts and dumps, last {s["days"]} days</span>')
+    intro = f"""<details class="explain"><summary>How sightings are found</summary><p class="small muted">Blizzard's data has no
+seller names, so these are footprints, not people. <b>Bought out and relisted</b>: listings fell to {s['buyout_supply']:.0%} of normal
+or less while the cheapest price jumped at least {s['buyout_floor']}× and stayed up. <b>Dumped</b>: listings rose to {s['dump_supply']}×
+normal or more while the cheapest price fell to {s['dump_floor']:.0%} of normal or less and stayed down. <b>Buying rush</b>:
+{s['rush_items']} or more items bought up within an hour. That's many buyers at once (typically raid night), so it
+isn't counted as whales. Supply is corrected for the usual day/night cycle first, and moves worth under {s['min_gold']}g are ignored.
+<b>Linked</b> = the same move on other items within the hour. <i>Developing</i> = only a few snapshots since, not yet confirmed.
+Thresholds are under <code>[whales]</code> in config.toml.</p></details>"""
+    head = heading("Whale watch", "whale", extra=f' <span class="muted small">big buyouts, dumps and buying rushes, last {s["days"]} days</span>')
     if not events:
         return head + intro + '<p class="muted">Calm seas: no whale-sized moves found.</p>'
+    when = lambda t: f'<td class="wwhen"><time data-utc="{t.isoformat()}">{t:%d %b %H:%M} UTC</time></td>'
+    entries = [(e["t"], "e", e) for e in events if not e["rush"]] + [(r["t"], "r", r) for r in rushes(events)]
+    entries.sort(key=lambda x: x[0], reverse=True)
+    # one-line summary of the last 7 days
+    week = [x for x in entries if x[0] >= entries[0][0] - timedelta(days=7)] if entries else []
+    nb = sum(1 for _, typ, x in week if typ == "e" and x["kind"] == "buyout")
+    nd = sum(1 for _, typ, x in week if typ == "e" and x["kind"] == "dump")
+    nr = sum(1 for _, typ, _ in week if typ == "r")
+    big = max((x for _, typ, x in week if typ == "e"), key=lambda e: e["gold"], default=None)
+    summary = (f'<p class="wsum"><b>Last 7 days:</b> {nb} buyout{"s" * (nb != 1)} · {nd} dump{"s" * (nd != 1)} · '
+               f'{nr} buying rush{"es" * (nr != 1)}'
+               + (f' · biggest: <b>{html.escape(big["name"])}</b> ({coins(big["gold"])})' if big else "") + "</p>")
     rows = []
-    for e in events[:60]:
+    for n, (t, typ, x) in enumerate(entries[:80]):
+        if n == SHOW_ROWS:
+            rows.append('</tbody><tbody class="more" hidden>')
+        if typ == "r":
+            items = ", ".join(f"{html.escape(e['name'])} ×{e['x']:.1f}" for e in x["items"])
+            rows.append(f"""<tr class="wrow rush">{when(t)}<td><details class="wlist"><summary><b>{len(x['items'])} items</b>
+<span class="small muted">{html.escape(x['cat'])}</span></summary><div class="small muted">{items}</div></details></td>
+<td><span class="wkind rush" title="Many buyers at once (typically raid night), not one whale">Rush</span></td>
+<td class="num">×{x['x']:.1f} <span class="small muted">typical</span></td><td class="num">{coins(x['gold'])}</td><td class="num">–</td></tr>""")
+            continue
+        e = x
         held = ""
         if e["kind"] == "buyout":
-            held = "still up" if e["back_h"] is None else f"{e['back_h']:.0f} h"
+            held = "still up" if e["back_h"] is None else f"back after {e['back_h']:.0f} h"
         tags = ""
         if e["status"] == "developing":
-            tags += ' <span class="tag">developing</span>'
+            tags += ' <span class="tag" title="Only a few snapshots since, not yet confirmed">new</span>'
         if e["partners"]:
-            p = ", ".join(e["partners"][:4]) + (" …" if len(e["partners"]) > 4 else "")
-            tags += f'<div class="small muted" title="{html.escape(", ".join(e["partners"]))}">linked: {html.escape(p)}</div>'
-        rows.append(f"""<tr class="wrow {e['kind']}"><td class="wwhen"><time data-utc="{e['t'].isoformat()}">{e['t']:%d %b %H:%M} UTC</time></td>
-<td>{html.escape(e['name'])}{tags}</td><td><span class="wkind {e['kind']}">{_what(e)}</span></td>
-<td class="num">{coins(e['f0'])} → {coins(e['f1'])}</td><td class="num">{_n(e['q0'])} → {_n(e['q1'])}</td>
-<td class="num">{coins(e['gold'])}</td><td class="num">{held}</td></tr>""")
-    return (head + intro + """<table class="trend whales"><thead><tr><th>When</th><th>Item</th><th>What</th>
-<th class="num">Cheapest price (normal → then)</th><th class="num">Units listed</th><th class="num">Gold moved</th>
-<th class="num">Back to normal after</th></tr></thead><tbody>""" + "".join(rows) + "</tbody></table>")
+            tags += f' <span class="tag" title="Same move within the hour: {html.escape(", ".join(e["partners"]))}">+{len(e["partners"])} linked</span>'
+        tip = f"Cheapest price {e['f0'] / 1e4:.2f}g → {e['f1'] / 1e4:.2f}g, units listed {e['q0']} → {e['q1']}"
+        label = "Buyout" if e["kind"] == "buyout" else ("Dump, coordinated" if len(e["partners"]) >= 2 else "Dump")
+        rows.append(f"""<tr class="wrow {e['kind']}" title="{html.escape(tip)}">{when(t)}
+<td>{html.escape(e['name'])}{tags}</td><td><span class="wkind {e['kind']}">{label}</span></td>
+<td class="num">{coins(e['f1'])} <span class="small muted">×{e['x']:.1f}</span></td>
+<td class="num">{coins(e['gold'])}</td><td class="num small">{held}</td></tr>""")
+    total = min(len(entries), 80)
+    more = (f'<button type="button" class="showall" data-total="{total}" data-top="{SHOW_ROWS}">Show all {total}</button>'
+            if total > SHOW_ROWS else "")
+    return (head + intro + summary + """<table class="trend whales"><thead><tr><th>When</th><th>Item</th><th>Move</th>
+<th class="num">Cheapest price then</th><th class="num">Gold moved</th><th class="num">Since</th></tr></thead><tbody>"""
+            + "".join(rows) + "</tbody></table>" + more)
 
 
 CSS = """
@@ -265,7 +367,7 @@ CSS = """
 .wcoin { background:radial-gradient(circle at 35% 30%, #fff3b8, #e2b048 55%, #9c6d16); box-shadow:0 0 6px #e2b04899; }
 .wdrop { width:5px; height:7px; left:-2px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:#9fd6f2; }
 .whale-text { text-decoration:none; font-size:14px; line-height:1.45; }
-.whale-text b:first-child { font-family:var(--serif); font-size:17px; letter-spacing:.08em; color:#bfe4f7; }
+.whale-text .wtitle { font-family:var(--serif); font-size:17px; letter-spacing:.08em; color:#bfe4f7; }
 .whale-more { display:inline-block; margin-left:6px; color:var(--accent); font-size:12px; white-space:nowrap; }
 .whale-breach { position:fixed; inset:0; pointer-events:none; z-index:60; overflow:hidden; }
 .wbr { position:absolute; left:0; top:0; width:min(34vw,280px); }
@@ -273,9 +375,16 @@ CSS = """
 .badge.whale svg { vertical-align:-1px; }
 .wwhen { white-space:nowrap; }
 .wkind { font-size:12px; font-weight:600; border-radius:999px; padding:1px 9px; white-space:nowrap; border:1px solid; }
-.wkind.buyout { color:var(--up); } .wkind.dump { color:var(--down); }
-@media (max-width:640px) { .whale-scene { width:130px; height:96px; } .wswim { left:28px; top:36px; width:86px; }
-  .wwave.w1 { top:54px; } .wwave.w2 { top:74px; } .whales th:nth-child(n+5), .whales td:nth-child(n+5) { display:none; } }
+.wkind.buyout { color:var(--up); } .wkind.dump { color:var(--down); } .wkind.rush { color:#c9b8ff; }
+.badge.whale.rush { color:#d8ccff; border-color:#6a5aa8; background:#221d38; }
+.whales td { padding-top:6px; padding-bottom:6px; } .whales td:nth-child(2) { min-width:170px; }
+.wsum { font-size:14px; margin:4px 0 10px; } .wlist > summary { cursor:pointer; list-style-position:outside; } .wlist summary { cursor:pointer; } .wrush-line { color:#d8ccff; }
+.whale-alert.rush-only { border-color:#6a5aa8; box-shadow:0 0 22px #6a5aa833; }
+details.explain > summary { cursor:pointer; color:var(--muted); font-size:13px; margin:2px 0 8px; } details.explain > summary:hover { color:var(--fg); }
+@media (max-width:640px) { .whale-alert { gap:10px; padding:6px 10px 6px 6px; } .whale-scene { width:92px; height:70px; } .wswim { left:12px; top:26px; width:66px; }
+  .wwave.w1 { top:38px; } .wwave.w2 { top:52px; } .whale-text { font-size:13px; } .whale-text .wtitle { font-size:15px; }
+  .whale-lines { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .whales th:nth-child(n+4), .whales td:nth-child(n+4) { display:none; }
+  .whales th:nth-child(3), .whales td:nth-child(3) { display:table-cell; } }
 @media (prefers-reduced-motion: no-preference) {
   .whale-alert { animation:wpop .7s cubic-bezier(.2,1.5,.4,1) both; }
   .wswim { animation:wswimin 1.8s cubic-bezier(.25,.8,.3,1) .2s both; }

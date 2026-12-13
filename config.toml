@@ -36,6 +36,39 @@ idle_seconds = 25    # seconds without mouse, keys or scrolling before Pip point
 min_discount = 15    # % under the 7-day median market value to count as a deal
 min_listed = 10      # ignore items with fewer units listed right now
 
+# Shopping lists (Crafting tab): what you plan to buy, priced live. Every id must also be in [materials].
+# Set `have` as you buy and the list only prices what's left.
+[[shopping]]
+name = "Windshapers to Honored (900g riding instead of 1 000g)"
+note = "From 3 085 / 6 000 Friendly: three 60-cloth donations (+150 each), A Donation of Runecloth (60, +150), then Additional Runecloth (20 for +50) ×47. Turn-ins are level 60 quests from Oura Stormspinner, Mulgore 34.2 22.5. Saves 100g."
+items = [
+  { id = 14047, qty = 1000, have = 0, step = "A Donation of Runecloth (60) + Additional Runecloth ×47 (940)" },
+  { id = 2592, qty = 60, have = 0, step = "A Donation of Wool" },
+  { id = 4306, qty = 60, have = 0, step = "A Donation of Silk" },
+  { id = 4338, qty = 60, have = 0, step = "A Donation of Mageweave" },
+]
+
+[[shopping]]
+name = "Blacksmithing 237 → 300"
+note = "Cheapest path from the project's BS plan: Mithril Spurs to 245, Imperial Plate Bracers to 270, Radiant Boots and Leggings to 300 (the two Radiant plans aren't priced here). Check the in-game tooltip before bulk-buying."
+items = [
+  { id = 3858, qty = 92, have = 0, step = "237–245: Mithril Spurs (4 ore each)" },
+  { id = 7912, qty = 276, have = 0, step = "237–245: Mithril Spurs (12 stone each)" },
+  { id = 10620, qty = 1070, have = 0, step = "245–300: Imperial Plate Bracers, Radiant Boots and Leggings (smelt to bars)" },
+  { id = 7910, qty = 27, have = 0, step = "245–270: Imperial Plate Bracers" },
+  { id = 7077, qty = 128, have = 0, step = "270–300: Radiant Boots and Leggings" },
+]
+
+[[shopping]]
+name = "Armorsmith quest chain"
+note = "The Mithril Order chain and Okothos' turn-in, from the BS plan. Skip, or set `have` for, any stage you've already done. Citrine and Heavy Grinding Stones aren't tracked."
+items = [
+  { id = 3858, qty = 342, have = 0, step = "Mithril Bars for the Galvan quests and the Ornate/Heavy Mithril crafts" },
+  { id = 3859, qty = 120, have = 0, step = "Stage 1: Steel Breastplates and Steel Plate Helms" },
+  { id = 2772, qty = 40, have = 0, step = "Stage 3: 40 Iron Bars for Galvan" },
+  { id = 7911, qty = 26, have = 0, step = "Stage 3 and Ornate pieces: Truesilver" },
+]
+
 [materials]
 # ---------------------------------------------------------------------------
 # Items to track. IDs are the original (vanilla) item IDs. WoW: Forever reuses

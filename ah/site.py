@@ -3,7 +3,7 @@ import html
 import json
 from datetime import timedelta
 
-from . import intro, invest, mascot, trends, whales
+from . import intro, invest, mascot, shopping, trends, whales
 from .stats import LEET, coins, gold
 from .theme import BANNER, ICONS, favicon_links, heading
 
@@ -131,6 +131,9 @@ def _hour_chart(index, cheap, dear, w=720, h=190, L=44, B=26, T=12, R=8):
             f'{"".join(bars)}{ticks}</svg>')
 
 
+TOP_MOVERS = 15   # rising/falling lists show this many, the rest behind "Show all"
+
+
 def _trends_tab(cfg, hist, now, tr, items_by_id, featured):
     """The Trends tab. `tr` (the standard 7/30-day labels) still drives the badges elsewhere; this tab
     has its own 1 / 7 / 14 / 30-day switch, each window pre-rendered and toggled in the browser."""
@@ -140,19 +143,20 @@ def _trends_tab(cfg, hist, now, tr, items_by_id, featured):
     buttons = "".join(f'<button type="button" data-win="{d}"{" class=on" if d == default else ""}>'
                       f'{"1 day" if d == 1 else f"{d} days"}</button>' for d in trends.WINDOWS)
     out = [f"""<div class="winbar" role="group" aria-label="Trend window"><span class="small muted">Window</span>{buttons}</div>
-<p class="small muted">Recalculated every run from the price history. An item is <b>trending</b> when a line fitted
+<details class="explain"><summary>How trends are found</summary><p class="small muted">Recalculated every run from the price history. An item is <b>trending</b> when a line fitted
 through its prices moves at least {s['min_change']:.0f}% over the chosen window <i>and</i> the move is steady
 (R² ≥ {s['min_steadiness']}), not one spike. Items whose price jumps around from hour to hour are left out as erratic.
-Thresholds are under <code>[trends]</code> in config.toml. Click any item row for its price history.
-<span class="win-note" data-win="1" hidden>The 1-day window fits the raw hourly snapshots, so the normal day/night price cycle can show up as a move.</span></p>"""]
+Thresholds are under <code>[trends]</code> in config.toml. Click any item row for its price history.</p></details>
+<p class="small muted win-note" data-win="1" hidden>The 1-day window fits the raw hourly snapshots, so the normal day/night price cycle can show up as a move.</p>"""]
     for days in trends.WINDOWS:
         out.append(f'<div class="win" data-win="{days}"{"" if days == default else " hidden"}>'
                    + _trends_window(cfg, hist, now, items_by_id, featured, s, tzname, days) + "</div>")
 
     erratic = [items_by_id[k]["name"] for k, v in tr.items() if v["erratic"]]
     if erratic:
-        out.append(f'<p class="small muted" style="margin-top:24px">Left out as erratic (price jumps too much between snapshots, usually '
-                   f'because only a few cheap listings exist): {html.escape(", ".join(sorted(erratic)))}.</p>')
+        out.append(f'<details class="explain" style="margin-top:24px"><summary>{len(erratic)} items left out as erratic</summary>'
+                   f'<p class="small muted">Their price jumps too much between snapshots, usually because only a few cheap listings exist: '
+                   f'{html.escape(", ".join(sorted(erratic)))}.</p></details>')
     return "\n".join(out)
 
 
@@ -184,7 +188,9 @@ def _trends_window(cfg, hist, now, items_by_id, featured, s, tzname, days):
         if not rows:
             return f'<p class="muted">Nothing is trending {direction} over the last {span}.</p>'
         body = []
-        for iid, v in rows:
+        for n, (iid, v) in enumerate(rows):
+            if n == TOP_MOVERS:
+                body.append(f'</tbody><tbody class="more" hidden>')
             it = items_by_id[iid]
             _, chg, _, r2 = v["label"]
             sup = v["supply"]
@@ -196,9 +202,11 @@ def _trends_window(cfg, hist, now, items_by_id, featured, s, tzname, days):
 <td class="num">{coins(hist[iid][-1][2])}</td>
 <td class="spark-cell">{_daily_spark(v['series'])}</td></tr>
 {_detail_row(iid, 6, f"t{days}-")}""")
+        more = (f'<button type="button" class="showall" data-total="{len(rows)}" data-top="{TOP_MOVERS}">Show all {len(rows)}</button>'
+                if len(rows) > TOP_MOVERS else "")
         return (f"""<table class="trend"><thead><tr><th>Item</th><th class="num">Change</th><th>How steady</th>
 <th class="num">Supply, {short}</th><th class="num">Price now</th><th>{last}</th></tr></thead><tbody>"""
-                + "".join(body) + "</tbody></table>")
+                + "".join(body) + "</tbody></table>" + more)
 
     out.append(heading("Trending up", "up", extra=' <span class="muted small">getting more expensive</span>') + mover_rows("up"))
     out.append(heading("Trending down", "down", extra=' <span class="muted small">getting cheaper</span>') + mover_rows("down"))
@@ -270,16 +278,54 @@ def _range_bar(e):
             f'{marker}</div><div class="rlab small muted"><span>{coins(e["low"])}</span><span>{pos}</span><span>{coins(e["high"])}</span></div>')
 
 
+_ACTION = {"sell": "Sell", "buy": "Buy", "accumulate": "Buy slowly", "pricey": "Wait", "hold": "Hold", "unlisted": "–"}
+
+
+def _move_reason(e):
+    """One short line on why the signal is what it is."""
+    cat, pos, vs = e["catalyst"], e["position"], e["vs_week"]
+    sig = e["signal"]
+    if sig == "sell":
+        left = invest.SELL_DAYS_AFTER + cat["days"]
+        return (f'{e["vs_before"]:+.0f}% vs. the week before {html.escape(cat["name"])}; '
+                f'window closes in about {max(0, left):.0f} days')
+    if sig == "buy":
+        if pos is not None and pos <= invest.BUY_POSITION:
+            return f"in the cheapest third of its range so far ({pos:.0f}%)"
+        return f"{abs(vs):.0f}% under its 7-day average"
+    if sig == "pricey":
+        if pos is not None and pos >= invest.PRICEY_POSITION:
+            return f"near the top of its range so far ({pos:.0f}%)"
+        return f"{vs:.0f}% over its 7-day average"
+    if sig == "accumulate":
+        return "mid-range: buy a little at a time" + (f", {html.escape(cat['name'])} {_days_text(cat['days'])}" if cat else "")
+    if sig == "hold":
+        return html.escape(e["signal_text"]) + (f" since {html.escape(cat['name'])}" if cat else "")
+    return "not on the auction house yet"
+
+
+def _moves_table(evals):
+    rows = []
+    for e in sorted(evals, key=lambda e: _SIGNAL_ORDER[e["signal"]]):
+        mine = f' <span class="tag">you hold {e["bought_qty"]:,}</span>'.replace(",", " ") if e["bought_qty"] else ""
+        rows.append(f"""<tr class="mv {e['signal']}"><td><span class="pill {e['signal']}">{_ACTION[e['signal']]}</span></td>
+<td><a href="#inv-{e['id']}" data-jump="inv-{e['id']}">{html.escape(e['name'])}</a>{mine}</td>
+<td class="num">{coins(e['now']) if e['now'] is not None else '–'}</td><td class="num">{_pct_html(e['vs_week'], 'a day')}</td>
+<td class="small">{_move_reason(e)}</td></tr>""")
+    return ('<table class="trend moves"><thead><tr><th>Do</th><th>Item</th><th class="num">Price now</th>'
+            '<th class="num">vs 7-day avg</th><th>Why</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table>")
+
+
 def _invest_tab(cfg, hist, tr, now, items_by_id):
     evals = invest.evaluate(cfg, hist, tr, now)
     cats = invest.catalysts(cfg, now)
     upcoming = [c for c in cats if c["days"] > -1]
     out = [heading("Investments", "chest", extra=' <span class="muted small">buy now, sell when demand arrives</span>'),
-           f"""<p class="small muted">A watchlist of items that should be worth more later in WoW: Forever's lifecycle. The reasons and dates are
+           f"""<details class="explain"><summary>How the signals work</summary><p class="small muted">A watchlist of items that should be worth more later in WoW: Forever's lifecycle. The reasons and dates are
 written by hand in config.toml (<code>[[investment]]</code> and <code>[[catalyst]]</code>); the numbers and the signal are recalculated from the
 price history on every run. <b>Buy zone</b> = in the cheapest third of the range seen so far, or {abs(invest.BUY_VS_WEEK)}%+ under the 7-day average.
 <b>Pricey</b> = in the top fifth of the range, or {invest.PRICEY_VS_WEEK}%+ over the 7-day average. <b>Sell window</b> = within {invest.SELL_DAYS_AFTER} days
-after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The range only covers the days tracked so far, so early signals are rough.</p>"""]
+after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The range only covers the days tracked so far, so early signals are rough.</p></details>"""]
 
     buy = sum(1 for e in evals if e["signal"] == "buy")
     sell = sum(1 for e in evals if e["signal"] == "sell")
@@ -296,6 +342,10 @@ after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The ra
         tiles.append(_tile("Your positions", coins(sum(e["value"] for e in held)),
                            f'<span class="{"up" if pnl >= 0 else "down"}">{"+" if pnl >= 0 else "−"}{coins(abs(pnl))}</span> after the 5% cut'))
     out.append(f'<div class="tiles">{"".join(tiles)}</div>')
+    if evals:
+        out.append(heading("Today's moves", "up", extra=' <span class="muted small">what to do with each item, sells first. '
+                           'Click a name for the full card.</span>'))
+        out.append(_moves_table(evals))
 
     if cats:
         out.append(heading("Roadmap", "clock", extra=' <span class="muted small">dated events that move demand</span>'))
@@ -331,16 +381,18 @@ after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The ra
             ("7-day trend", _pct_html(e["trend"], "4 days")),
             ("Supply, 7 d", _pct_html(e["supply"], "4 days")),
         ]
-        cards.append(f"""<article class="inv {e['signal']}">
+        more = "".join([
+            f'<p><b>Why:</b> {html.escape(inv["thesis"])}</p>' if inv.get("thesis") else "",
+            f'<p><b>Later in the lifecycle:</b> {html.escape(inv["later_use"])}</p>' if inv.get("later_use") else "",
+            f'<p class="small muted"><b>Risk:</b> {html.escape(inv["risk"])}</p>' if inv.get("risk") else ""])
+        more = f'<details class="imore"><summary>Why, later use and risk</summary>{more}</details>' if more else ""
+        cards.append(f"""<article class="inv {e['signal']}" id="inv-{e['id']}">
 <header><div><a href="https://www.wowhead.com/forever/item={e['id']}" target="_blank" rel="noopener"><b>{html.escape(e['name'])}</b></a>
 <div class="tags">{tags}</div></div><span class="pill {e['signal']}">{e['signal_text']}</span></header>
 <div class="istats">{"".join(f'<div><div class="small muted">{k}</div><div>{v}</div></div>' for k, v in stats)}
 <div class="irange"><div class="small muted">Range since tracking began</div>{_range_bar(e)}</div>
 <div class="ispark">{_daily_spark(e['daily']) if len(e['daily']) >= 2 else '<span class="muted small">chart after 2 days</span>'}</div></div>
-{f'<p><b>Why:</b> {html.escape(inv["thesis"])}</p>' if inv.get("thesis") else ""}
-{f'<p><b>Later in the lifecycle:</b> {html.escape(inv["later_use"])}</p>' if inv.get("later_use") else ""}
-{f'<p class="small muted"><b>Risk:</b> {html.escape(inv["risk"])}</p>' if inv.get("risk") else ""}
-{pos_html}</article>""")
+{pos_html}{more}</article>""")
     out.append("".join(cards))
 
     avoid = cfg.get("avoid", [])
@@ -460,6 +512,12 @@ def build(cfg, hist, latest_time, out_path):
     whale_events = whales.detect(cfg, hist, now)
     whale_badges = whales.badges(cfg, whale_events, now)
 
+    # change columns: 24 h and 7 d always; 1 / 3 / 6 months only once the history is that long
+    first_seen = min((rows[0][0] for rows in hist.values() if rows), default=now)
+    span_days = (now - first_seen).total_seconds() / 86400
+    horizons = [("24 h", "1 day", None), ("7 d", "7 days", 7), ("1 m", "1 month", 30), ("3 m", "3 months", 91), ("6 m", "6 months", 182)]
+    shown = [i for i, (_, _, d) in enumerate(horizons) if d is None or d <= 7 or span_days >= d]
+    n_cols = 5 + len(shown)
     for item in cfg["items"]:
         iid, rows = item["id"], hist.get(item["id"], [])
         if not rows:
@@ -490,8 +548,7 @@ def build(cfg, hist, latest_time, out_path):
             status += (f' <span class="badge {lab[0]}" title="Trending {lab[0]}: {lab[1]:+.0f}% over {lab[2]}, '
                        f'{_steadiness(lab[3])}">{arrow} {abs(lab[1]):.0f}%</span>')
         status += whale_badges.get(iid, "")
-        change_cells = "".join(f'<td class="num">{_pct_html(c, need)}</td>'
-                               for c, need in zip(changes, ("1 day", "7 days", "1 month", "3 months", "6 months")))
+        change_cells = "".join(f'<td class="num">{_pct_html(changes[i], horizons[i][1])}</td>' for i in shown)
         rows_html.setdefault((item.get("category", "Other"), item.get("group")), []).append(f"""
 <tr class="item" data-id="{iid}" tabindex="0" title="Click for the price chart">
   <td><a href="https://www.wowhead.com/forever/item={iid}" target="_blank" rel="noopener">{name}</a>{status}</td>
@@ -501,7 +558,7 @@ def build(cfg, hist, latest_time, out_path):
   {change_cells}
   <td class="spark-cell">{_sparkline(_bucket(week, 2))}</td>
 </tr>
-{_detail_row(iid, 11)}""")
+{_detail_row(iid, n_cols)}""")
 
     # crafting profit
     craft = []
@@ -543,14 +600,22 @@ def build(cfg, hist, latest_time, out_path):
   <td class="spark-cell">{_daily_spark([(k, p, 0) for k, p in ph]) if len(ph) >= 2 else '<span class="muted small">collecting…</span>'}</td></tr>""")
 
     featured = cfg.get("dashboard", {}).get("featured")
-    craft_html = "" if not craft_rows else f"""{heading("Crafting profit", "hammer")}
-<p class="small muted">Sale value is after the 5% auction house cut. "7-day avg profit" and the chart use each day's average prices. Recipes and reagents are set in config.toml.</p>
+    main_craft = [c for c in craft if not c[1].get("tab") and c[0] is not None]
+    craft_losing = bool(main_craft) and all(c[0] <= 0 for c in main_craft)
+    craft_body = f"""<p class="small muted">Sale value is after the 5% auction house cut. "7-day avg profit" and the chart use each day's average prices. Recipes and reagents are set in config.toml.</p>
 <table class="craft"><thead><tr><th>Recipe</th><th class="num">Materials cost</th><th class="num">Sells for</th><th class="num">Profit per craft</th><th class="num">Margin</th><th class="num">7-day avg profit</th><th>Profit, last 30 days</th></tr></thead>
 <tbody>{"".join(craft_rows)}</tbody></table>"""
+    if not craft_rows:
+        craft_html = ""
+    elif craft_losing:   # nothing to make money on: fold the table away, it opens by itself once a recipe turns a profit
+        craft_html = (heading("Crafting profit", "hammer", extra=' <span class="muted small">none of your recipes make money right now</span>')
+                      + f'<details class="explain craft-fold"><summary>Show all {len(main_craft)} recipes</summary>{craft_body}</details>')
+    else:
+        craft_html = heading("Crafting profit", "hammer") + craft_body
     craft_table = lambda rows: f"""<table class="craft"><thead><tr><th>Recipe</th><th class="num">Materials cost</th><th class="num">Sells for</th><th class="num">Profit per craft</th><th class="num">Margin</th><th class="num">7-day avg profit</th><th>Profit, last 30 days</th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table>"""
     table = lambda cat, group=None: f"""<table class="items"><thead><tr><th>Item</th><th class="num">Market value</th><th class="num">Listed</th><th class="num">7-day avg</th>
-<th class="num">24 h</th><th class="num">7 d</th><th class="num">1 m</th><th class="num">3 m</th><th class="num">6 m</th><th>Last 7 days</th></tr></thead>
+{"".join(f'<th class="num">{horizons[i][0]}</th>' for i in shown)}<th>Last 7 days</th></tr></thead>
 <tbody>{"".join(rows_html.get((cat, group), []))}</tbody></table>"""
 
     def bottom(cat):
@@ -592,7 +657,7 @@ def build(cfg, hist, latest_time, out_path):
 <td class="num">{_pct_html(tr[i]['week']) if i in tr and tr[i]['week'] is not None else '<span class="muted">–</span>'}</td>
 <td>{'<span class="muted">erratic</span>' if i in tr and tr[i]['erratic'] else _steadiness(tr[i]['week_r2']) if i in tr else '–'}</td>
 <td class="spark-cell">{_daily_spark(tr[i]['daily']) if i in tr else ''}</td></tr>""" for i in reagent_ids)
-        craft_tab = (craft_html + heading("Materials and products", "gem", extra=' <span class="muted small">everything the recipes use or make</span>')
+        craft_tab = (shopping.section_html(cfg, hist, now, heading) + craft_html + heading("Materials and products", "gem", extra=' <span class="muted small">everything the recipes use or make</span>')
                      + f"""<table class="trend"><thead><tr><th>Item</th><th class="num">Price now</th><th class="num">7-day trend</th><th>How steady</th><th>Last 30 days</th></tr></thead><tbody>{mat_rows}</tbody></table>""")
     labels_short = {"Ores and bars": "Ores", "Cloth and leather": "Cloth/Leather"}
     cat_tabs = [(_slug(c), labels_short.get(c, c),
@@ -749,6 +814,13 @@ code {{ font-size:12px; }}
 .roadmap li.past {{ opacity:.55; }} .roadmap li.past::before {{ background:var(--muted); }}
 @media (max-width:640px) {{ .ispark {{ display:none; }} .avoid th:nth-child(3), .avoid td:nth-child(3) {{ display:table-cell; }} }}
 @media (max-width:640px) {{ .trend th:nth-child(3), .trend td:nth-child(3), .trend th:nth-child(4), .trend td:nth-child(4) {{ display:none; }} }}
+button.showall {{ margin:8px 0 0; font:inherit; font-size:13px; padding:4px 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--accent); cursor:pointer; }}
+button.showall:hover {{ border-color:var(--accent); }}
+.moves td {{ vertical-align:middle; }} .moves .pill {{ white-space:nowrap; }} .moves a {{ color:var(--fg); text-decoration:none; font-weight:600; }}
+.moves a:hover {{ color:var(--accent); }} .moves tr.mv.hold td, .moves tr.mv.unlisted td {{ opacity:.75; }}
+details.imore {{ margin-top:8px; }} details.imore > summary {{ cursor:pointer; font-size:13px; color:var(--accent); }}
+details.explain > summary {{ cursor:pointer; color:var(--muted); font-size:13px; margin:2px 0 8px; }} details.explain > summary:hover {{ color:var(--fg); }}
+.inv.flash {{ animation:invflash 1.6s ease-out; }} @keyframes invflash {{ 0%,40% {{ box-shadow:0 0 0 2px var(--accent); }} 100% {{ box-shadow:none; }} }}
 .tag {{ font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:0 5px; margin-left:6px; }}
 .chart {{ width:100%; height:auto; }} .grid {{ stroke:var(--line); }} .axis {{ fill:var(--muted); font-size:11px; }}
 .key {{ display:inline-block; width:18px; vertical-align:middle; border-top:2px solid var(--accent); }}
@@ -761,12 +833,13 @@ code {{ font-size:12px; }}
 .winbar button {{ font:inherit; font-size:13px; padding:4px 12px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--muted); cursor:pointer; }}
 .winbar button.on {{ color:var(--fg); border-color:var(--accent); background:#2a2416; font-weight:600; }}
 .items th:nth-child(n+5):nth-child(-n+9) {{ width:52px; }}
-@media (max-width:900px) {{ .items th:nth-child(4), .items td:nth-child(4), .spark-cell, .items th:last-child, .trend th:last-child {{ display:none; }} }}
+@media (max-width:900px) {{ .items th:nth-child(4), .items td:nth-child(4), .spark-cell, .items th:last-child, .trend:has(td.spark-cell) th:last-child {{ display:none; }} }}
 @media (max-width:640px) {{ .craft th:nth-child(5), .craft td:nth-child(5) {{ display:none; }} }}
 @media (max-width:640px) {{ .items th:nth-child(3), .items td:nth-child(3), .items th:nth-child(8), .items td:nth-child(8), .items th:nth-child(9), .items td:nth-child(9) {{ display:none; }} }}
 {intro.CSS}
 {whales.CSS}
 {mascot.CSS}
+{shopping.CSS}
 </style></head><body><main>
 <header class="hero">{BANNER}{intro.button_html()}<div class="hero-text"><h1>The Night Market</h1>
 <p class="sub">Forever Auction House · {html.escape(ah['region'].upper())} · ruleset {ah['ruleset']} · Horde (house {ah['house_id']}) · snapshot <time data-utc="{now.isoformat()}">{now.strftime('%d %b %Y %H:%M')} UTC</time></p></div></header>
@@ -775,7 +848,7 @@ code {{ font-size:12px; }}
 <div class="tabbar"><button type="button" class="tabscroll l" aria-label="Scroll tabs left" tabindex="-1">‹</button>
 <nav class="tabs" role="tablist">{nav_html}</nav>
 <button type="button" class="tabscroll r" aria-label="Scroll tabs right" tabindex="-1">›</button></div>
-<p class="small muted legend">Market value = average price of the cheapest 15% of units listed. ▲/▼ = trending. 24 h compares with the snapshot a day ago; 7 d to 6 m compare with that day's average price. "–" means not enough history yet. Click any item row for its chart.</p>
+<p class="small muted legend">Market value = average price of the cheapest 15% of units listed. ▲/▼ = trending. 24 h compares with the snapshot a day ago; 7 d and longer compare with that day's average price (1 m, 3 m and 6 m columns appear once there's that much history). "–" means not enough history yet. Click any item row for its chart.</p>
 {sections_html}
 <section id="tab-trends" class="tab" hidden>
 {trends_html}
@@ -841,6 +914,17 @@ function showTab() {{
   document.querySelector('.legend').hidden = name === 'trends';
 }}
 window.addEventListener('hashchange', showTab);
+document.querySelectorAll('button.showall').forEach(b => b.addEventListener('click', () => {{
+  const more = b.previousElementSibling.querySelector('tbody.more'); if (!more) return;
+  more.hidden = !more.hidden; b.textContent = more.hidden ? 'Show all ' + b.dataset.total : 'Show top ' + b.dataset.top;
+}}));
+document.addEventListener('click', e => {{   // "Today's moves": jump to the card without changing tab
+  const a = e.target.closest('[data-jump]'); if (!a) return;
+  const el = document.getElementById(a.dataset.jump); if (!el) return;
+  e.preventDefault(); el.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  const d = el.querySelector('details.imore'); if (d) d.open = true;
+}});
 (() => {{   // tab bar: fade + arrows when it overflows, mouse wheel scrolls it sideways
   const wrap = document.querySelector('.tabbar'), bar = wrap.querySelector('.tabs');
   const edges = () => {{ wrap.classList.toggle('fl', bar.scrollLeft > 2);
@@ -853,7 +937,9 @@ window.addEventListener('hashchange', showTab);
   showTab(); edges();
 }})();
 document.querySelectorAll('time[data-utc]').forEach(t => {{
-  t.textContent = new Date(t.dataset.utc).toLocaleString([], {{ day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }});
+  const d = new Date(t.dataset.utc);
+  t.textContent = t.dataset.fmt === 'time' ? d.toLocaleTimeString([], {{ hour:'2-digit', minute:'2-digit' }})
+    : d.toLocaleString([], {{ day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }});
 }});
 </script>
 <script>{intro.JS}</script>
