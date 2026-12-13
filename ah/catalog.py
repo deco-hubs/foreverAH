@@ -194,3 +194,97 @@ def icons(cfg, extra_info=None):
         if url or name:
             out[it["id"]] = [url, name]
     return out
+
+
+# ---------- hourly history for every commodity -----------------------------------------------
+# docs/h/YYYY-MM/<id>.csv, one line per snapshot: "YYYY-MM-DDTHH:MM,min,market,qty".
+# Append-only (cheap for git), one small file per item per month, so an item page downloads only
+# its own history. Tracked items are left out: they already have data/YYYY-MM.csv.
+# Roll-up: once a month is more than HOURLY_KEEP_DAYS old, its files are rewritten as 4-hour
+# averages (a ".4h" marker file says so); after FOURH_KEEP_DAYS the month is deleted, and the
+# daily rows in data/catalog/ remain.
+HOURLY_DIR = DOCS / "h"
+HOURLY_KEEP_DAYS = 14
+FOURH_KEEP_DAYS = 92
+
+
+def append_hourly(listings, commodity_ids, snap_time, tracked):
+    month = HOURLY_DIR / snap_time.strftime("%Y-%m")
+    month.mkdir(parents=True, exist_ok=True)
+    t = snap_time.strftime("%Y-%m-%dT%H:%M")
+    n = 0
+    for iid in commodity_ids:
+        if iid in tracked or not listings.get(iid):
+            continue
+        s = stats.summarize(listings[iid])
+        with open(month / f"{iid}.csv", "a") as f:
+            f.write(f"{t},{s['min']},{s['market']},{s['qty']}\n")
+        n += 1
+    return n
+
+
+def _month_end(ym):
+    y, m = int(ym[:4]), int(ym[5:7])
+    nxt = datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=timezone.utc)
+    return nxt
+
+
+def rollup(now):
+    """4-hour averages for old months, delete very old ones. Returns a short log line."""
+    if not HOURLY_DIR.exists():
+        return ""
+    done = []
+    for month in sorted(p for p in HOURLY_DIR.iterdir() if p.is_dir()):
+        end = _month_end(month.name)
+        age = (now - end).total_seconds() / 86400
+        if age > FOURH_KEEP_DAYS:
+            for f in month.iterdir():
+                f.unlink()
+            month.rmdir()
+            done.append(f"{month.name} deleted")
+        elif age > HOURLY_KEEP_DAYS and not (month / ".4h").exists():
+            for f in month.glob("*.csv"):
+                buckets = {}
+                for line in f.read_text().splitlines():
+                    t, mn, mk, q = line.split(",")
+                    key = t[:11] + f"{int(t[11:13]) // 4 * 4:02d}:00"
+                    b = buckets.setdefault(key, [10 ** 12, 0, 0, 0])
+                    b[0] = min(b[0], int(mn)); b[1] += int(mk); b[2] = int(q); b[3] += 1
+                f.write_text("".join(f"{k},{b[0]},{round(b[1] / b[3])},{b[2]}\n" for k, b in sorted(buckets.items())))
+            (month / ".4h").write_text("4-hour averages\n")
+            done.append(f"{month.name} rolled up to 4-hour")
+    return ", ".join(done)
+
+
+def load_hourly(now, days=33):
+    """{id: [(datetime, min, market, qty), ...]} for untracked commodities over the last `days` days."""
+    since = now - timedelta(days=days)
+    out = {}
+    if not HOURLY_DIR.exists():
+        return out
+    for month in sorted(p for p in HOURLY_DIR.iterdir() if p.is_dir()):
+        if _month_end(month.name) < since:
+            continue
+        for f in month.glob("*.csv"):
+            iid = int(f.stem)
+            rows = out.setdefault(iid, [])
+            for line in f.read_text().splitlines():
+                t, mn, mk, q = line.split(",")
+                when = datetime.fromisoformat(t).replace(tzinfo=timezone.utc)
+                if when >= since:
+                    rows.append((when, int(mn), int(mk), int(q)))
+    for v in out.values():
+        v.sort()
+    return out
+
+
+def extra_items(cfg, ids):
+    """[{id, name, category}] for untracked ids that have a name in the catalog (category = item type)."""
+    items = load_items()
+    tracked = {i["id"] for i in cfg["items"]}
+    out = []
+    for iid in ids:
+        meta = items.get(str(iid), {})
+        if iid not in tracked and meta.get("n"):
+            out.append({"id": iid, "name": meta["n"], "category": meta.get("sc") or meta.get("c") or "Other", "untracked": True})
+    return out

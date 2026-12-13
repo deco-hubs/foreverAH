@@ -518,9 +518,13 @@ def build(cfg, hist, latest_time, out_path):
     current, rows_html, never_seen, chart_data = {}, {}, [], {}
     tr = trends.compute(cfg, hist, now)
     items_by_id = {i["id"]: i for i in cfg["items"]}
-    whale_events = whales.detect(cfg, hist, now)
+    # whale watch and Pip's deals look at every commodity: untracked ones come from docs/h (hourly files)
+    extra_hist = catalog.load_hourly(now)
+    extra = catalog.extra_items(cfg, extra_hist.keys())
+    cfg_all = dict(cfg, items=cfg["items"] + extra)
+    whale_events = whales.detect(cfg_all, {**extra_hist, **hist}, now)
     whale_badges = whales.badges(cfg, whale_events, now)
-    deal_list = mascot.deals(cfg, hist, now, tr, whale_events)
+    deal_list = mascot.deals(cfg, hist, now, tr, whale_events, extra, extra_hist)
 
     # change columns: 24 h and 7 d always; 1 / 3 / 6 months only once the history is that long
     first_seen = min((rows[0][0] for rows in hist.values() if rows), default=now)

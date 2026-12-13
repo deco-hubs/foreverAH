@@ -47,6 +47,9 @@ def fetch(cfg):
     try:
         comm_ids = {c["item"]["id"] for c in commodities}
         n_cat = catalog.update_daily(listings, comm_ids, snap_time)
+        n_h = catalog.append_hourly(listings, comm_ids, snap_time, tracked)
+        rolled = catalog.rollup(snap_time)
+        print(f"Hourly history: {n_h} untracked items" + (f"; {rolled}" if rolled else ""))
         order = [i["id"] for i in cfg["items"]] + sorted(comm_ids - tracked, key=lambda i: -sum(q for _, q in listings.get(i, [])))
         found, missed = catalog.lookup(client, order, region=ah["region"])
         print(f"Catalog: {n_cat} commodities today; item look-ups this run: {found} found, {missed} not known to the API")

@@ -71,6 +71,7 @@ def detect(cfg, hist, now):
     lead = since - timedelta(days=3)          # room for the baseline before the window starts
     cyc = _cycle(hist, lead)
     names = {i["id"]: i["name"] for i in cfg["items"]}
+    untracked = {i["id"] for i in cfg["items"] if i.get("untracked")}
     cats = {i["id"]: i.get("category", "Other") for i in cfg["items"]}
     min_gold = s["min_gold"] * 10000
     events = []
@@ -118,7 +119,8 @@ def detect(cfg, hist, now):
                     if kind == "buyout":
                         later = [r[0] for r in rows[k + 1:] if r[1] <= 1.15 * f0]
                         back = (later[0] - t).total_seconds() / 3600 if later else None
-                    events.append({"id": iid, "name": names[iid], "cat": cats[iid], "rush": None, "kind": kind, "t": t, "status": status,
+                    events.append({"id": iid, "name": names[iid], "cat": cats[iid], "rush": None, "kind": kind,
+                                   "untracked": iid in untracked, "t": t, "status": status,
                                    "q0": q_before, "q1": q, "f0": f0, "f1": mn, "x": mn / f0,
                                    "gold": value, "back_h": back, "partners": []})
                     k += SKIP
@@ -184,6 +186,13 @@ def active(cfg, events, now):
 def active_rushes(cfg, events, now):
     hours = settings(cfg)["alert_hours"]
     return [r for r in rushes(events) if r["t"] >= now - timedelta(hours=hours)]
+
+
+def _link(e):
+    """Item name linking to Wowhead; the page turns it into an item-page link with an icon."""
+    tag = ' <span class="tag">not tracked</span>' if e.get("untracked") else ""
+    return (f'<a class="wname" href="https://www.wowhead.com/forever/item={e["id"]}" target="_blank" rel="noopener">'
+            f'{html.escape(e["name"])}</a>{tag}')
 
 
 def _n(x):
@@ -316,7 +325,7 @@ Thresholds are under <code>[whales]</code> in config.toml.</p></details>"""
         if n == SHOW_ROWS:
             rows.append('</tbody><tbody class="more" hidden>')
         if typ == "r":
-            items = ", ".join(f"{html.escape(e['name'])} ×{e['x']:.1f}" for e in x["items"])
+            items = ", ".join(f"{_link(e)} ×{e['x']:.1f}" for e in x["items"])
             rows.append(f"""<tr class="wrow rush">{when(t)}<td><details class="wlist"><summary><b>{len(x['items'])} items</b>
 <span class="small muted">{html.escape(x['cat'])}</span></summary><div class="small muted">{items}</div></details></td>
 <td><span class="wkind rush" title="Many buyers at once (typically raid night), not one whale">Rush</span></td>
@@ -334,7 +343,7 @@ Thresholds are under <code>[whales]</code> in config.toml.</p></details>"""
         tip = f"Cheapest price {e['f0'] / 1e4:.2f}g → {e['f1'] / 1e4:.2f}g, units listed {e['q0']} → {e['q1']}"
         label = "Buyout" if e["kind"] == "buyout" else ("Dump, coordinated" if len(e["partners"]) >= 2 else "Dump")
         rows.append(f"""<tr class="wrow {e['kind']}" title="{html.escape(tip)}">{when(t)}
-<td>{html.escape(e['name'])}{tags}</td><td><span class="wkind {e['kind']}">{label}</span></td>
+<td>{_link(e)}{tags}</td><td><span class="wkind {e['kind']}">{label}</span></td>
 <td class="num">{coins(e['f1'])} <span class="small muted">×{e['x']:.1f}</span></td>
 <td class="num">{coins(e['gold'])}</td><td class="num small">{held}</td></tr>""")
     total = min(len(entries), 80)
@@ -377,7 +386,7 @@ CSS = """
 .wkind { font-size:12px; font-weight:600; border-radius:999px; padding:1px 9px; white-space:nowrap; border:1px solid; }
 .wkind.buyout { color:var(--up); } .wkind.dump { color:var(--down); } .wkind.rush { color:#c9b8ff; }
 .badge.whale.rush { color:#d8ccff; border-color:#6a5aa8; background:#221d38; }
-.whales td { padding-top:6px; padding-bottom:6px; } .whales td:nth-child(2) { min-width:170px; }
+.whales td { padding-top:6px; padding-bottom:6px; } .whales a.wname { color:var(--fg); text-decoration:none; } .whales a.wname:hover { color:var(--accent); } .whales td:nth-child(2) { min-width:170px; }
 .wsum { font-size:14px; margin:4px 0 10px; } .wlist > summary { cursor:pointer; list-style-position:outside; } .wlist summary { cursor:pointer; } .wrush-line { color:#d8ccff; }
 .whale-alert.rush-only { border-color:#6a5aa8; box-shadow:0 0 22px #6a5aa833; }
 details.explain > summary { cursor:pointer; color:var(--muted); font-size:13px; margin:2px 0 8px; } details.explain > summary:hover { color:var(--fg); }

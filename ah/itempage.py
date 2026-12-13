@@ -308,12 +308,12 @@ JS = r"""
     const snippet = `{ id = ${id}, name = "${n.replace(/"/g, '')}", category = "${cls ? cls.replace(/"/g, '') : 'Other'}" },`;
     let h = `<div class="ip-crumb">The Night Market › all auction house items</div>
 <div class="ip-head"><div class="ip-icon${iconOf(id) ? ' has-img' : ''}">${imgTag(iconOf(id), 'big')}</div><div><h2 id="ip-title">${esc(n)}</h2>
-<div class="ip-chips">${q ? `<span class="ip-chip q">${q[1]}</span>` : ''}${cls ? `<span class="ip-chip">${esc(cls)}</span>` : ''}<span class="ip-chip nt">not tracked: daily prices only</span></div></div></div>
+<div class="ip-chips">${q ? `<span class="ip-chip q">${q[1]}</span>` : ''}${cls ? `<span class="ip-chip">${esc(cls)}</span>` : ''}<span class="ip-chip nt">not on your tabs</span></div></div></div>
 <div class="ip-actions"><button type="button" data-copy="${esc(n)}">Copy name</button><button type="button" data-copy="${id}">Copy ID</button>
 <button type="button" data-copy="${esc(location.href.split('#')[0] + '#item-' + id)}">Copy link</button>
 <a class="ip-ext" href="https://www.wowhead.com/forever/item=${id}" target="_blank" rel="noopener">Wowhead ↗</a></div>`;
     h += `<p class="ip-lead">${esc(n)} averaged <b>${coin(mk)}</b> on house 114 (Horde) on ${new Date(day).toLocaleDateString([], { day: 'numeric', month: 'short' })}, with <b>${(qty || 0).toLocaleString('nb-NO')}</b> listed.
-<span class="muted small">Untracked items keep one row a day.</span></p>
+<span class="muted small">Untracked items are recorded hourly but don't get a row on the tabs.</span></p>
 <section class="ip-card"><h3>Price <small>daily average of the market value</small></h3><div class="ip-pad"><div class="ip-big">${coin(mk)}</div>
 <div class="ip-pills">${c7 != null ? `<span class="ip-pill ${c7 >= 0 ? 'up' : 'down'}">7 days ${pct(c7)}</span>` : ''}</div>
 <div class="ip-grid"><div><div class="k">Lowest buyout that day</div><div class="v">${coin(mn)}</div></div>
@@ -321,14 +321,20 @@ JS = r"""
 <div><div class="k">Vendor sell price</div><div class="v">${sell != null ? coin(sell) : '<span class="muted">unknown</span>'}</div></div></div>
 ${sell && mk ? (mk * .95 < sell ? `<p class="ip-note ip-good"><b>Vendor beats the auction house:</b> ${coin(sell)} vs ${coin(Math.round(mk * .95))} after the 5% cut.</p>` : `<p class="ip-note">The auction house pays ${(mk * .95 / sell).toFixed(1)}× the vendor price after the 5% cut.</p>`) : ''}
 <div class="ip-chart"><div class="ip-tabs" role="group" aria-label="Chart range"><button data-r="7">7 days</button><button data-r="30" class="on">1 month</button><button data-r="0">Max</button></div>
-<div class="ip-cbox"><p class="muted">Loading price history…</p></div><div class="ip-note"><span class="key solid"></span> daily average &nbsp; <span class="key dashed"></span> lowest buyout that day</div></div></div></section>
-<section class="ip-card"><h3>Track this item</h3><div class="ip-pad ip-track">For hourly prices, trends, whale watch and a row on its tab, paste this line under <b>[materials]</b> in config.toml on GitHub (change the category to the tab you want):
+<div class="ip-cbox"><p class="muted">Loading price history…</p></div><div class="ip-note"><span class="key solid"></span> market value &nbsp; <span class="key dashed"></span> lowest buyout · hourly for two weeks, then 4-hourly; Max shows daily averages</div></div></div></section>
+<section class="ip-card"><h3>Add to your tabs</h3><div class="ip-pad ip-track">For a row on its tab, trends, the investment and crafting tools and the full item page, paste this line under <b>[materials]</b> in config.toml on GitHub (change the category to the tab you want):
 <code>${esc(snippet)}</code><button type="button" class="showall" data-copy="${esc(snippet)}">Copy line</button></div></section>`;
     body.innerHTML = h;
     const box = body.querySelector('.ip-cbox'), shard = String(id % (CAT.shards || 32)).padStart(2, '0');
-    fetch(`cat/${shard}.json`, { cache: 'no-cache' }).then(r => r.json()).then(j => {
+    // hourly (4-hourly once older than two weeks) from docs/h/<month>/<id>.csv, daily from the shard for Max
+    const nowD = new Date(CAT.updated || Date.now()), ym = d => d.toISOString().slice(0, 7);
+    const months = [ym(new Date(Date.UTC(nowD.getUTCFullYear(), nowD.getUTCMonth() - 1, 1))), ym(nowD)];
+    const hourly = Promise.all(months.map(m => fetch(`h/${m}/${id}.csv`, { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').catch(() => '')))
+      .then(txts => txts.join('').split('\n').filter(Boolean).map(l => { const [t, mn, mk] = l.split(',');
+        return [Math.floor(Date.parse(t + ':00Z') / 3600e3), +mn, +mk]; }).sort((a, b) => a[0] - b[0]));
+    Promise.all([fetch(`cat/${shard}.json`, { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})), hourly]).then(([j, hp]) => {
       const rows = j[id] || [], pts = rows.map(r => [Math.floor(Date.parse(r[0] + 'T12:00:00Z') / 3600e3), r[2], r[1]]);
-      const H1 = pts.length ? { h: pts, d: pts } : null;
+      const H1 = pts.length || hp.length ? { h: hp.length >= 2 ? hp : pts, d: pts.length >= 2 ? pts : hp } : null;
       chart(box, H1, 30);
       body.querySelectorAll('.ip-tabs button').forEach(b => b.addEventListener('click', () => {
         body.querySelectorAll('.ip-tabs button').forEach(x => x.classList.toggle('on', x === b)); chart(box, H1, Number(b.dataset.r)); }));

@@ -18,6 +18,7 @@ import json
 import statistics as st
 from datetime import timedelta
 
+from . import trends
 from .stats import gold
 
 DEFAULTS = {
@@ -25,6 +26,7 @@ DEFAULTS = {
     "idle_seconds": 25,     # how long without mouse/keys/scroll before Pip points at a deal
     "min_discount": 15,     # % under the 7-day median market value to count as a deal
     "min_listed": 10,       # ignore items with fewer units listed right now
+    "untracked_min_price": 2000,  # untracked items only count as deals from this price (copper, 20s): skips cheap junk
     "ambient": True,        # Pip strolls, inspects prices with a magnifying glass, naps and reads while you browse
 }
 
@@ -39,18 +41,32 @@ def _slug(text):
     return "".join(ch if ch.isalnum() else "-" for ch in text.lower()).strip("-")
 
 
-def deals(cfg, hist, now, tr, whale_events=()):
-    """Items listed now at least `min_discount`% under their 7-day median market value, best first."""
+def deals(cfg, hist, now, tr, whale_events=(), extra=(), extra_hist=None):
+    """Items listed now at least `min_discount`% under their 7-day median market value, best first.
+
+    `extra` = untracked items (from the catalog) with `extra_hist` hourly rows: they need a minimum
+    price and pass the same noise filter as trends, and their tips open the item page (tab None).
+    """
     s = settings(cfg)
+    extra_hist = extra_hist or {}
+    max_noise = trends.settings(cfg)["max_noise"]
     watch = {i["id"] for i in cfg.get("investment", [])}
     avoid = {i["id"] for i in cfg.get("avoid", [])}
     dumped = {e["id"] for e in whale_events if e["kind"] == "dump" and e["t"] >= now - timedelta(days=3)}
     out = []
-    for item in cfg["items"]:
-        iid, rows = item["id"], hist.get(item["id"], [])
+    for item in list(cfg["items"]) + list(extra):
+        untracked = item.get("untracked", False)
+        iid = item["id"]
+        rows = extra_hist.get(iid, []) if untracked else hist.get(iid, [])
         if not rows or rows[-1][0] != now or rows[-1][3] < s["min_listed"]:
             continue
-        if tr.get(iid, {}).get("erratic"):
+        if untracked:
+            if rows[-1][2] < s["untracked_min_price"]:
+                continue
+            nz = trends.noise(rows, now)
+            if nz is None or nz > max_noise:
+                continue
+        elif tr.get(iid, {}).get("erratic"):
             continue
         week = [r[2] for r in rows if r[0] >= now - timedelta(days=7)]
         if len(week) < 48:          # about two days of snapshots
@@ -67,7 +83,9 @@ def deals(cfg, hist, now, tr, whale_events=()):
             note = "Careful: a whale dumped it lately, it may keep falling."
         elif iid in watch:
             note = "It's on your investment watchlist."
-        out.append({"id": iid, "name": item["name"], "tab": _slug(item.get("category", "Other")),
+        if untracked:
+            note = (note + " " if note else "") + "Not on your tracked list."
+        out.append({"id": iid, "name": item["name"], "tab": None if untracked else _slug(item.get("category", "Other")),
                     "price": gold(price), "avg": gold(avg), "off": round(off), "note": note})
     out.sort(key=lambda d: -d["off"])
     return out[:10]
@@ -272,6 +290,7 @@ JS = """
   }
   function show(id) {
     const d = D.deals.find(z => String(z.id) === String(id)); if (!d) return;
+    if (!d.tab) { goHome(); if (window.openItem) window.openItem(String(d.id)); return; }
     if (location.hash.slice(1) !== d.tab) location.hash = d.tab;
     setTimeout(() => {
       const r = document.querySelector(`section.tab:not([hidden]) tr.item[data-id="${d.id}"]`); if (!r) return;
