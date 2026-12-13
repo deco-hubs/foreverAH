@@ -3,7 +3,7 @@ import html
 import json
 from datetime import timedelta
 
-from . import intro, invest, trends, whales
+from . import intro, invest, mascot, trends, whales
 from .stats import LEET, coins, gold
 from .theme import BANNER, ICONS, heading
 
@@ -765,6 +765,7 @@ code {{ font-size:12px; }}
 @media (max-width:640px) {{ .items th:nth-child(3), .items td:nth-child(3), .items th:nth-child(8), .items td:nth-child(8), .items th:nth-child(9), .items td:nth-child(9) {{ display:none; }} }}
 {intro.CSS}
 {whales.CSS}
+{mascot.CSS}
 </style></head><body><main>
 <header class="hero">{BANNER}{intro.button_html()}<div class="hero-text"><h1>The Night Market</h1>
 <p class="sub">Forever Auction House · {html.escape(ah['region'].upper())} · ruleset {ah['ruleset']} · Horde (house {ah['house_id']}) · snapshot <time data-utc="{now.isoformat()}">{now.strftime('%d %b %Y %H:%M')} UTC</time></p></div></header>
@@ -781,6 +782,7 @@ code {{ font-size:12px; }}
 <p class="small muted" style="margin-top:40px">Data: Blizzard Battle.net API (undocumented WoW: Forever endpoints), checked every 20 minutes by GitHub Actions. Item names link to Wowhead's WoW: Forever database.</p>
 </main>
 {intro.overlay_html()}
+{mascot.html_block(cfg, mascot.deals(cfg, hist, now, tr, whale_events))}
 <script>
 const HIST = {json.dumps(chart_data, separators=(",", ":"))};
 const gold = c => {{ c = Math.round(c); const g = Math.floor(c / 10000), s = Math.floor(c / 100) % 100, k = c % 100;
@@ -855,6 +857,7 @@ document.querySelectorAll('time[data-utc]').forEach(t => {{
 </script>
 <script>{intro.JS}</script>
 <script>{whales.JS}</script>
+<script>{mascot.JS}</script>
 </body></html>"""
     out_path.write_text(page, encoding="utf-8")
     (out_path.parent / "latest.json").write_text(json.dumps(

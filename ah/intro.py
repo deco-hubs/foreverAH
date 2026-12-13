@@ -11,16 +11,16 @@ site.py drops into the page.
 """
 import html
 
-VERSION = "2.0"
-TITLE = "Post-raid investments are live"
-SUBTITLE = "The raids are open and the market has moved. The tracker has moved with it."
+VERSION = "2.1"
+TITLE = "Meet Pip, and watch out for whales"
+SUBTITLE = "The Night Market has a new helper and a new lookout."
 FEATURES = [
-    ("✦", "Post-raid review", "New signals for Large Brilliant Shard and Elemental Earth; avoid list updated."),
-    ("❖", "Enchanting tab", "Shards, eternal essences, Nexus Crystal and the elemental essences."),
-    ("✧", "More raid prep", "Healing, Free Action, Stoneshield and other raid potions, plus weapon stones."),
-    ("◈", "Weekly reset", "16 December is on the calendar: watch for the reset-morning spike."),
+    ("✦", "Meet Pip", "A little fox merchant now wanders the market. Stop scrolling for a moment and Pip will point you to items trading well under their usual weekly price. Click Pip for a tip."),
+    ("❖", "Whale watch", "Big buyouts and dumps are spotted automatically. A whale swims into a banner and spouts gold when one happens."),
+    ("✧", "Whale badges", "Items a whale just moved get a badge, and the Trends tab lists every sighting from the last 30 days."),
+    ("◈", "Your settings", "Tune both under [mascot] and [whales] in config.toml. Click the × in Pip's speech bubble to send Pip home; the lantern brings Pip back."),
 ]
-CTA_TAB = "investments"   # tab the main button opens
+CTA_TAB = "trends"   # tab the main button opens
 
 
 def button_html():

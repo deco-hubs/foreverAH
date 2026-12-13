@@ -29,6 +29,13 @@ buyout_floor = 1.4   # ... while the cheapest price is at least this many times 
 dump_supply = 2.0    # dump: listings at least this many times normal ...
 dump_floor = 0.7     # ... while the cheapest price is at most this share of normal, and stays down
 
+[mascot]
+# Pip, the market fox: wanders the page and points at deals when you sit idle.
+enabled = true
+idle_seconds = 25    # seconds without mouse, keys or scrolling before Pip points at a deal
+min_discount = 15    # % under the 7-day median market value to count as a deal
+min_listed = 10      # ignore items with fewer units listed right now
+
 [materials]
 # ---------------------------------------------------------------------------
 # Items to track. IDs are the original (vanilla) item IDs. WoW: Forever reuses
