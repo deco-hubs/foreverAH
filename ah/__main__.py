@@ -9,7 +9,7 @@ import sys
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
-from . import addon, config, history, site, stats
+from . import addon, catalog, config, history, site, stats
 from .blizzard import Client
 
 SAMPLE_ITEMS = {2589: "Linen Cloth", 2770: "Copper Ore", 2447: "Peacebloom"}
@@ -34,6 +34,15 @@ def fetch(cfg):
                                   commodity_ids={c["item"]["id"] for c in commodities})
     if n_prices:
         print(f"Addon price file: {n_prices} items")
+    # catalog: every commodity, one row a day, plus names/icons from the game-data API (time-boxed)
+    try:
+        comm_ids = {c["item"]["id"] for c in commodities}
+        n_cat = catalog.update_daily(listings, comm_ids, snap_time)
+        order = [i["id"] for i in cfg["items"]] + sorted(comm_ids - tracked, key=lambda i: -sum(q for _, q in listings.get(i, [])))
+        found, missed = catalog.lookup(client, order, region=ah["region"])
+        print(f"Catalog: {n_cat} commodities today; item look-ups this run: {found} found, {missed} not known to the API")
+    except Exception as e:   # never let the catalog break the price tracking
+        print(f"Catalog update skipped: {type(e).__name__}: {e}")
     history.save_state({"last_modified": last_modified, "time_utc": snap_time.isoformat(),
                         "listings": len(auctions) + len(commodities), "tracked_found": len(summaries)})
     print(f"Snapshot {snap_time:%Y-%m-%d %H:%M} UTC: {len(auctions)} auctions + {len(commodities)} commodity "
@@ -47,6 +56,11 @@ def report(cfg):
         print("No history yet: run 'fetch' first.")
         return
     latest = max(rows[-1][0] for rows in hist.values())
+    try:
+        n = catalog.build_public(cfg, latest)
+        print(f"Search catalog: {n} items")
+    except Exception as e:
+        print(f"Search catalog skipped: {type(e).__name__}: {e}")
     out = site.build(cfg, hist, latest, config.DOCS / "index.html")
     print(f"Dashboard: {out}")
 

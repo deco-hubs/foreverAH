@@ -38,8 +38,11 @@ class Client:
 
     def get(self, path, namespace="dynamic"):
         """Returns (json, last_modified_header)."""
-        q = urllib.parse.urlencode({"namespace": f"{namespace}-forever-{self.region}",
-                                    "locale": self.locale})
+        return self.get_ns(path, f"{namespace}-forever-{self.region}")
+
+    def get_ns(self, path, full_namespace):
+        """Like get(), with the full namespace given (e.g. "static-classic-eu" for item names and icons)."""
+        q = urllib.parse.urlencode({"namespace": full_namespace, "locale": self.locale})
         req = urllib.request.Request(f"{self.api}{path}?{q}", headers={
             "Authorization": f"Bearer {self.token}", "User-Agent": UA})
         # Blizzard sometimes drops the connection mid-download (IncompleteRead)

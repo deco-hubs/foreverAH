@@ -3,7 +3,7 @@ import html
 import json
 from datetime import timedelta
 
-from . import intro, invest, itempage, mascot, shopping, trends, whales
+from . import catalog, intro, invest, itempage, mascot, shopping, trends, whales
 from .stats import LEET, coins, gold
 from .theme import BANNER, ICONS, favicon_links, heading
 
@@ -870,7 +870,7 @@ details.explain > summary {{ cursor:pointer; color:var(--muted); font-size:13px;
 </main>
 {intro.overlay_html()}
 {mascot.html_block(cfg, deal_list, mascot.prices(cfg, hist, now))}
-{itempage.panel_html(json.dumps(itempage.data(cfg, hist, now, tr, whale_events, invest.evaluate(cfg, hist, tr, now), deal_list), separators=(",", ":")).replace("</", "<\\/"))}
+{itempage.panel_html(json.dumps(itempage.data(cfg, hist, now, tr, whale_events, invest.evaluate(cfg, hist, tr, now), deal_list, catalog.icons(cfg, itempage._info())), separators=(",", ":")).replace("</", "<\\/"))}
 <script>
 const HIST = {json.dumps(chart_data, separators=(",", ":"))};
 const gold = c => {{ c = Math.round(c); const g = Math.floor(c / 10000), s = Math.floor(c / 100) % 100, k = c % 100;

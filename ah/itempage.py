@@ -44,9 +44,10 @@ def _near(rows, when, hours=12):
     return st.mean(vals) if vals else None
 
 
-def data(cfg, hist, now, tr, whale_events=(), evals=(), deal_list=()):
+def data(cfg, hist, now, tr, whale_events=(), evals=(), deal_list=(), icons=None):
     """{id: {...}} with everything an item page shows. Kept compact: it is embedded in the page."""
     info = _info()
+    icons = icons or {}
     deals = {d["id"]: d for d in deal_list}
     inv = {e["id"]: e for e in evals}
     out = {}
@@ -54,6 +55,8 @@ def data(cfg, hist, now, tr, whale_events=(), evals=(), deal_list=()):
         iid, rows = item["id"], hist.get(item["id"], [])
         cat = item.get("category", "Other")
         d = {"n": item["name"], "c": cat, "tab": _slug(cat)}
+        if icons.get(iid):
+            d["i"] = icons[iid]
         extra = info.get(str(iid)) or {}
         for k_src, k in (("sell", "sell"), ("quality", "q"), ("uses", "uses"), ("source", "src")):
             if extra.get(k_src) not in (None, ""):
@@ -160,7 +163,7 @@ CSS = """
 .ip-head { display:flex; gap:14px; align-items:flex-start; padding-right:40px; }
 .ip-icon { flex:none; width:54px; height:54px; border-radius:10px; border:2px solid var(--qc, #3a3326); background:#1b2230;
   display:grid; place-items:center; color:var(--qc, var(--accent)); box-shadow:0 0 14px var(--qg, transparent); }
-.ip-icon svg { width:30px; height:30px; }
+.ip-icon svg { width:30px; height:30px; } .ip-icon img.big { width:100%; height:100%; border-radius:8px; display:block; }
 .ip-head h2 { margin:0; font-family:var(--serif); font-size:28px; line-height:1.15; color:var(--qc, var(--fg)); }
 .ip-chips { margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; }
 .ip-chip { font-size:11.5px; border:1px solid var(--line); border-radius:6px; padding:1px 7px; color:var(--muted); }
@@ -199,6 +202,14 @@ CSS = """
 .ip-good { color:var(--up); } .ip-bad { color:var(--down); }
 @media (max-width:700px) { .ip { padding:16px 14px; } .ip-head h2 { font-size:22px; } .ip-big { font-size:28px; } .ip-two { grid-template-columns:1fr; } }
 @media (prefers-reduced-motion: no-preference) { .ip-back:not([hidden]) .ip { animation:ipin .25s cubic-bezier(.2,1.2,.4,1); } }
+img.wicon { width:18px; height:18px; border-radius:4px; vertical-align:-4px; margin-right:6px; border:1px solid #00000099;
+  box-shadow:0 0 0 1px #ffffff14; background:#0b0f14; object-fit:cover; }
+.isearch-list img.wicon { width:22px; height:22px; vertical-align:-6px; }
+.ip-icon img { width:100%; height:100%; border-radius:8px; display:block; }
+.ip-icon.has-img { padding:0; overflow:hidden; }
+.ip-chip.nt { color:#c9b8ff; border-color:#5b4c8f; }
+.ip-track { font-size:13px; } .ip-track code { display:block; margin:8px 0; padding:8px 10px; background:#0b0f14; border:1px solid var(--line);
+  border-radius:8px; white-space:pre-wrap; word-break:break-all; color:#e8dfc8; }
 @keyframes ipin { from { opacity:0; transform:translateY(10px) scale(.98); } }
 """
 
@@ -219,11 +230,34 @@ JS = r"""
   const hh = h => String(h).padStart(2, '0') + ':00';
   const when = iso => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const icons = {}; document.querySelectorAll('section.tab').forEach(s => { const h = s.querySelector('h2 svg'); if (h) icons[s.id.slice(4)] = h.outerHTML; });
-  let lastFocus = null, pushed = false;
+  let lastFocus = null, pushed = false, CAT = null, catLoading = null;
+  const ICON_URL = n => `https://render.worldofwarcraft.com/eu/icons/56/${n}.jpg`;
+  const ICON_ALT = n => `https://wow.zamimg.com/images/wow/icons/medium/${n}.jpg`;
+  const iconOf = id => (IT[id] && IT[id].i) || (CAT && CAT.items[id] && CAT.items[id][2]) || null;
+  const imgTag = (n, cls) => n ? `<img class="${cls || 'wicon'}" src="${ICON_URL(n)}" data-alt="${ICON_ALT(n)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+  // Blizzard's render server first, Wowhead's icon server if that fails, nothing if both fail
+  document.addEventListener('error', e => { const im = e.target; if (!(im instanceof HTMLImageElement) || !im.dataset.alt) return;
+    if (im.dataset.tried) { im.remove(); return; } im.dataset.tried = '1'; im.src = im.dataset.alt; }, true);
+  function decorate(root) {
+    (root || document).querySelectorAll('a[href*="wowhead.com/forever/item="]:not(.ip-ext):not([data-iconized])').forEach(a => {
+      const id = (a.href.match(/item=(\d+)/) || [])[1], n = id && iconOf(id); if (!n) return;
+      a.dataset.iconized = '1'; a.insertAdjacentHTML('afterbegin', imgTag(n));
+    });
+    (root || document).querySelectorAll('[data-jump^="inv-"]:not([data-iconized])').forEach(a => {
+      const n = iconOf(a.dataset.jump.slice(4)); if (!n) return; a.dataset.iconized = '1'; a.insertAdjacentHTML('afterbegin', imgTag(n)); });
+  }
+  decorate();
+  function loadCat() {
+    if (CAT || catLoading) return catLoading || Promise.resolve(CAT);
+    catLoading = fetch('catalog.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { CAT = j || { items: {}, shards: 32 }; decorate(); return CAT; })
+      .catch(() => (CAT = { items: {}, shards: 32 }));
+    return catLoading;
+  }
+  setTimeout(loadCat, 1500);   // icons for everything the API knows, without slowing the first paint
 
   // ---------- big chart ----------
-  function chart(box, id, range) {
-    const H0 = HIST[id]; if (!H0) { box.innerHTML = '<p class="muted">No price history yet.</p>'; return; }
+  function chart(box, H0, range) {
+    if (!H0) { box.innerHTML = '<p class="muted">No price history yet.</p>'; return; }
     const src = range && range <= 30 ? H0.h : H0.d, cut = range ? (src.at(-1)[0] - range * 24) : -Infinity;
     const pts = src.filter(p => p[0] >= cut);
     if (pts.length < 2) { box.innerHTML = '<p class="muted">Not enough history for this range yet.</p>'; return; }
@@ -261,8 +295,42 @@ JS = r"""
   }
 
   // ---------- the page ----------
+  function renderLite(id) {
+    const c = CAT && CAT.items[id]; if (!c) return false;
+    const [n, qn, ic, mk, mn, qty, c7, , sell, cls, day] = c, q = Q[qn], qc = q ? q[0] : '';
+    panel.style.setProperty('--qc', qc || 'var(--accent)'); panel.style.setProperty('--qg', qc ? qc + '33' : 'transparent');
+    const snippet = `{ id = ${id}, name = "${n.replace(/"/g, '')}", category = "${cls ? cls.replace(/"/g, '') : 'Other'}" },`;
+    let h = `<div class="ip-crumb">The Night Market › all auction house items</div>
+<div class="ip-head"><div class="ip-icon${ic ? ' has-img' : ''}">${ic ? imgTag(ic, 'big') : ''}</div><div><h2 id="ip-title">${esc(n)}</h2>
+<div class="ip-chips">${q ? `<span class="ip-chip q">${q[1]}</span>` : ''}${cls ? `<span class="ip-chip">${esc(cls)}</span>` : ''}<span class="ip-chip nt">not tracked: daily prices only</span></div></div></div>
+<div class="ip-actions"><button type="button" data-copy="${esc(n)}">Copy name</button><button type="button" data-copy="${id}">Copy ID</button>
+<button type="button" data-copy="${esc(location.href.split('#')[0] + '#item-' + id)}">Copy link</button>
+<a class="ip-ext" href="https://www.wowhead.com/forever/item=${id}" target="_blank" rel="noopener">Wowhead ↗</a></div>`;
+    h += `<p class="ip-lead">${esc(n)} averaged <b>${coin(mk)}</b> on house 114 (Horde) on ${new Date(day).toLocaleDateString([], { day: 'numeric', month: 'short' })}, with <b>${(qty || 0).toLocaleString('nb-NO')}</b> listed.
+<span class="muted small">Untracked items keep one row a day.</span></p>
+<section class="ip-card"><h3>Price <small>daily average of the market value</small></h3><div class="ip-pad"><div class="ip-big">${coin(mk)}</div>
+<div class="ip-pills">${c7 != null ? `<span class="ip-pill ${c7 >= 0 ? 'up' : 'down'}">7 days ${pct(c7)}</span>` : ''}</div>
+<div class="ip-grid"><div><div class="k">Lowest buyout that day</div><div class="v">${coin(mn)}</div></div>
+<div><div class="k">Listings</div><div class="v">${(qty || 0).toLocaleString('nb-NO')}</div></div>
+<div><div class="k">Vendor sell price</div><div class="v">${sell != null ? coin(sell) : '<span class="muted">unknown</span>'}</div></div></div>
+${sell && mk ? (mk * .95 < sell ? `<p class="ip-note ip-good"><b>Vendor beats the auction house:</b> ${coin(sell)} vs ${coin(Math.round(mk * .95))} after the 5% cut.</p>` : `<p class="ip-note">The auction house pays ${(mk * .95 / sell).toFixed(1)}× the vendor price after the 5% cut.</p>`) : ''}
+<div class="ip-chart"><div class="ip-tabs" role="group" aria-label="Chart range"><button data-r="7">7 days</button><button data-r="30" class="on">1 month</button><button data-r="0">Max</button></div>
+<div class="ip-cbox"><p class="muted">Loading price history…</p></div><div class="ip-note"><span class="key solid"></span> daily average &nbsp; <span class="key dashed"></span> lowest buyout that day</div></div></div></section>
+<section class="ip-card"><h3>Track this item</h3><div class="ip-pad ip-track">For hourly prices, trends, whale watch and a row on its tab, paste this line under <b>[materials]</b> in config.toml on GitHub (change the category to the tab you want):
+<code>${esc(snippet)}</code><button type="button" class="showall" data-copy="${esc(snippet)}">Copy line</button></div></section>`;
+    body.innerHTML = h;
+    const box = body.querySelector('.ip-cbox'), shard = String(id % (CAT.shards || 32)).padStart(2, '0');
+    fetch(`cat/${shard}.json`, { cache: 'no-cache' }).then(r => r.json()).then(j => {
+      const rows = j[id] || [], pts = rows.map(r => [Math.floor(Date.parse(r[0] + 'T12:00:00Z') / 3600e3), r[2], r[1]]);
+      const H1 = pts.length ? { h: pts, d: pts } : null;
+      chart(box, H1, 30);
+      body.querySelectorAll('.ip-tabs button').forEach(b => b.addEventListener('click', () => {
+        body.querySelectorAll('.ip-tabs button').forEach(x => x.classList.toggle('on', x === b)); chart(box, H1, Number(b.dataset.r)); }));
+    }).catch(() => { box.innerHTML = '<p class="muted">Couldn\'t load the price history.</p>'; });
+    return true;
+  }
   function render(id) {
-    const d = IT[id]; if (!d) return false;
+    const d = IT[id]; if (!d) return renderLite(id);
     const q = Q[d.q], qc = q ? q[0] : '';
     panel.style.setProperty('--qc', qc || 'var(--accent)'); panel.style.setProperty('--qg', qc ? qc + '33' : 'transparent');
     const wh = `https://www.wowhead.com/forever/item=${id}`;
@@ -270,7 +338,7 @@ JS = r"""
       d.seen ? `<span class="ip-chip">tracked since ${new Date(d.seen).toLocaleDateString([], { day: 'numeric', month: 'short' })}</span>` : '',
       d.own ? `<span class="ip-chip" style="color:var(--accent);border-color:var(--accent)">you hold ${d.own.toLocaleString('nb-NO')}</span>` : ''].join('');
     let h = `<div class="ip-crumb">The Night Market › <a data-go-tab="${d.tab}">${esc(d.c)}</a></div>
-<div class="ip-head"><div class="ip-icon">${icons[d.tab] || ''}</div><div><h2 id="ip-title">${esc(d.n)}</h2><div class="ip-chips">${chips}</div></div></div>
+<div class="ip-head"><div class="ip-icon${iconOf(id) ? ' has-img' : ''}">${iconOf(id) ? imgTag(iconOf(id), 'big') : (icons[d.tab] || '')}</div><div><h2 id="ip-title">${esc(d.n)}</h2><div class="ip-chips">${chips}</div></div></div>
 <div class="ip-actions"><button type="button" data-copy="${esc(d.n)}">Copy name</button><button type="button" data-copy="${id}">Copy ID</button>
 <button type="button" data-copy="${esc(location.href.split('#')[0] + '#item-' + id)}">Copy link</button>
 <a class="ip-ext" href="${wh}" target="_blank" rel="noopener">Wowhead ↗</a></div>`;
@@ -327,12 +395,14 @@ ${d.hrs ? `<li>Cheapest around <b class="ip-good">${hh(d.hrs[0])}–${hh((d.hrs[
       `<a data-item="${k}"><span>${esc(v.n)}</span><span>${coin(v.mk)}</span></a>`).join('')}</div></section>`;
     body.innerHTML = h;
     const box = body.querySelector('.ip-cbox');
-    chart(box, id, 30);
+    chart(box, HIST[id], 30);
     body.querySelectorAll('.ip-tabs button').forEach(b => b.addEventListener('click', () => {
-      body.querySelectorAll('.ip-tabs button').forEach(x => x.classList.toggle('on', x === b)); chart(box, id, Number(b.dataset.r)); }));
+      body.querySelectorAll('.ip-tabs button').forEach(x => x.classList.toggle('on', x === b)); chart(box, HIST[id], Number(b.dataset.r)); }));
+    decorate(body);
     return true;
   }
   function openItem(id, push) {
+    if (!IT[id] && !(CAT && CAT.items[id])) { loadCat().then(() => { if (CAT && CAT.items[id]) openItem(id, push); }); return; }
     if (!render(id)) return;
     if (back.hidden) lastFocus = document.activeElement;
     back.hidden = false; document.body.style.overflow = 'hidden'; back.scrollTop = 0; panel.focus();
@@ -377,24 +447,28 @@ ${d.hrs ? `<li>Cheapest around <b class="ip-good">${hh(d.hrs[0])}–${hh((d.hrs[
   // ---------- search ----------
   const inp = document.getElementById('isearch'), list = document.getElementById('isearch-list');
   if (!inp) return;
-  const all = Object.entries(IT).map(([id, v]) => ({ id, n: v.n, l: v.n.toLowerCase(), c: v.c, mk: v.mk }));
+  let all = Object.entries(IT).map(([id, v]) => ({ id, n: v.n, l: v.n.toLowerCase(), c: v.c, mk: v.mk, q: v.q, t: 1 }));
+  const addCat = () => { if (!CAT || all.catAdded) return; all.catAdded = true;
+    Object.entries(CAT.items).forEach(([id, v]) => { if (IT[id]) { if (!IT[id].i && v[2]) IT[id].i = v[2]; return; }
+      all.push({ id, n: v[0], l: v[0].toLowerCase(), c: v[9] || 'Other', mk: v[3], q: v[1], t: 0 }); }); };
   let hits = [], sel = 0;
   const mark = (n, q) => { const i = n.toLowerCase().indexOf(q); return i < 0 ? esc(n) : esc(n.slice(0, i)) + '<mark>' + esc(n.slice(i, i + q.length)) + '</mark>' + esc(n.slice(i + q.length)); };
   function find() {
     const q = inp.value.trim().toLowerCase();
     if (!q) { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); return; }
+    addCat();
     const words = q.split(/\s+/);
     hits = all.filter(x => words.every(w => x.l.includes(w) || x.c.toLowerCase().includes(w)))
       .map(x => ({ x, s: x.l.startsWith(q) ? 0 : x.l.split(/[\s'-]+/).some(w => w.startsWith(q)) ? 1 : 2 }))
-      .sort((a, b) => a.s - b.s || a.x.n.localeCompare(b.x.n)).slice(0, 10).map(o => o.x);
+      .sort((a, b) => a.s - b.s || b.x.t - a.x.t || a.x.n.localeCompare(b.x.n)).slice(0, 12).map(o => o.x);
     sel = 0;
-    list.innerHTML = hits.length ? hits.map((x, i) => `<li role="option" data-i="${i}" class="${i === sel ? 'on' : ''}"><span>${mark(x.n, words[0])} <span class="ic">${esc(x.c)}</span></span><span>${x.mk != null ? coin(x.mk) : '<span class="muted small">not listed</span>'}</span></li>`).join('')
-      : '<li class="none">No tracked item matches. Add it under [materials] in config.toml.</li>';
+    list.innerHTML = hits.length ? hits.map((x, i) => `<li role="option" data-i="${i}" class="${i === sel ? 'on' : ''}"><span>${imgTag(iconOf(x.id))}<span style="${Q[x.q] && x.q !== 'common' ? 'color:' + Q[x.q][0] : ''}">${mark(x.n, words[0])}</span> <span class="ic">${esc(x.c)}${x.t ? '' : ' · not tracked'}</span></span><span>${x.mk != null ? coin(x.mk) : '<span class="muted small">not listed</span>'}</span></li>`).join('')
+      : `<li class="none">${CAT && Object.keys(CAT.items).length ? 'No auction house item matches.' : 'No tracked item matches. (All other auction house items become searchable once the catalog is built.)'}</li>`;
     list.hidden = false; inp.setAttribute('aria-expanded', 'true');
   }
   const go = i => { const x = hits[i]; if (!x) return; list.hidden = true; inp.blur(); openItem(x.id); };
   inp.addEventListener('input', find);
-  inp.addEventListener('focus', find);
+  inp.addEventListener('focus', () => { loadCat().then(() => { if (document.activeElement === inp) find(); }); find(); });
   inp.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!hits.length) return;
       sel = (sel + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
