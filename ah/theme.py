@@ -92,18 +92,27 @@ def heading(text, icon_name=None, category=None, extra=""):
     return f'<h2>{ic}<span>{text}</span>{extra}</h2>'
 
 
-# Favicon: an original gold coin with a night-market crescent (readable at 16 px).
+# Favicon: an original stack of gold coins with a big "G" coin in front (readable at 16 px).
 FAVICON_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-    '<defs><radialGradient id="g" cx="38%" cy="32%" r="70%">'
+    '<defs><linearGradient id="t" x1="0" x2="0" y1="0" y2="1">'
+    '<stop offset="0" stop-color="#ffe69a"/><stop offset="1" stop-color="#e0a937"/></linearGradient>'
+    '<radialGradient id="g" cx="38%" cy="32%" r="70%">'
     '<stop offset="0" stop-color="#fff1b0"/><stop offset=".45" stop-color="#f2c14e"/>'
     '<stop offset="1" stop-color="#a8701a"/></radialGradient></defs>'
-    '<circle cx="32" cy="32" r="30" fill="#6b4410"/>'
-    '<circle cx="32" cy="32" r="27" fill="url(#g)"/>'
-    '<circle cx="32" cy="32" r="21.5" fill="none" stroke="#8a5a14" stroke-width="2.2" opacity=".7"/>'
-    '<mask id="m"><rect width="64" height="64" fill="#fff"/><circle cx="38" cy="27" r="12.5" fill="#000"/></mask>'
-    '<circle cx="30" cy="33" r="15.5" fill="#3a2508" mask="url(#m)"/>'
-    '<path d="M43 20l1.5 3.5 3.5 1.5-3.5 1.5L43 30l-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#3a2508"/>'
+    '<path d="M5 49v6a17 6.5 0 0 0 34 0v-6z" fill="#b57c1f" stroke="#4a2f08" stroke-width="1.6"/>'
+    '<ellipse cx="22" cy="49" rx="17" ry="6.5" fill="url(#t)" stroke="#4a2f08" stroke-width="1.6"/>'
+    '<path d="M5 40v6a17 6.5 0 0 0 34 0v-6z" fill="#b57c1f" stroke="#4a2f08" stroke-width="1.6"/>'
+    '<ellipse cx="22" cy="40" rx="17" ry="6.5" fill="url(#t)" stroke="#4a2f08" stroke-width="1.6"/>'
+    '<path d="M5 31v6a17 6.5 0 0 0 34 0v-6z" fill="#b57c1f" stroke="#4a2f08" stroke-width="1.6"/>'
+    '<ellipse cx="22" cy="31" rx="17" ry="6.5" fill="url(#t)" stroke="#4a2f08" stroke-width="1.6"/>'
+    '<path d="M5 22v6a17 6.5 0 0 0 34 0v-6z" fill="#b57c1f" stroke="#4a2f08" stroke-width="1.6"/>'
+    '<ellipse cx="22" cy="22" rx="17" ry="6.5" fill="url(#t)" stroke="#4a2f08" stroke-width="1.6"/>'
+    '<circle cx="43" cy="41" r="19" fill="#4a2f08"/>'
+    '<circle cx="43" cy="41" r="16.5" fill="url(#g)"/>'
+    '<circle cx="43" cy="41" r="12.5" fill="none" stroke="#8a5a14" stroke-width="1.6" opacity=".75"/>'
+    '<text x="43" y="48.5" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-weight="700" '
+    'font-size="21" fill="#4a2f08">G</text>'
     '</svg>'
 )
 
