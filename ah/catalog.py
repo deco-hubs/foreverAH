@@ -86,6 +86,16 @@ def _icon_name(url):
 
 GEAR_CLASSES = {"Armor", "Weapon"}
 GEAR_QUALITIES = {"rare", "epic", "legendary"}
+# Dire Maul books: one-off auctions that aren't armour or weapons, recorded like gear (user, 2026-12-14).
+# Class books that start the Royal Seal of Eldre'Thalas quests, Foror's Compendium and the librams.
+BOOK_IDS = {18356, 18357, 18358, 18359, 18360, 18361, 18362, 18363, 18364,   # class books
+            18401,                                                            # Foror's Compendium
+            11732, 11733, 11734, 11736, 11737, 18332, 18333, 18334}           # librams
+BOOK_NAMES = {"Libram of Binding"}   # new in Forever, id not known yet
+
+
+def is_book(iid, meta):
+    return iid in BOOK_IDS or (meta or {}).get("n") in BOOK_NAMES
 WORKERS = 8          # parallel look-ups (Blizzard allows 100 requests a second)
 
 
@@ -304,7 +314,7 @@ def extra_items(cfg, ids):
     out = []
     for iid in ids:
         meta = items.get(str(iid), {})
-        if iid not in tracked and meta.get("n") and meta.get("c") not in GEAR_CLASSES:
+        if iid not in tracked and meta.get("n") and meta.get("c") not in GEAR_CLASSES and not is_book(iid, meta):
             out.append({"id": iid, "name": meta["n"], "category": meta.get("sc") or meta.get("c") or "Other", "untracked": True})
     return out
 
@@ -318,12 +328,12 @@ def gear_ids(auctions):
 
 
 def tracked_gear(auction_ids):
-    """The ids among `auction_ids` the catalog knows as rare/epic/legendary armour or weapons."""
+    """The ids among `auction_ids` the catalog knows as rare/epic/legendary armour or weapons, or Dire Maul books."""
     items = load_items()
     out = set()
     for iid in auction_ids:
         m = items.get(str(iid)) or {}
-        if m.get("c") in GEAR_CLASSES and m.get("q") in GEAR_QUALITIES:
+        if (m.get("c") in GEAR_CLASSES and m.get("q") in GEAR_QUALITIES) or is_book(iid, m):
             out.add(iid)
     return out
 

@@ -325,7 +325,7 @@ ${sell && mk ? (mk * .95 < sell ? `<p class="ip-note ip-good"><b>Vendor beats th
 <div class="ip-cbox"><p class="muted">Loading price history…</p></div><div class="ip-note"><span class="key solid"></span> market value &nbsp; <span class="key dashed"></span> lowest buyout · hourly for two weeks, then 4-hourly; Max shows daily averages</div></div></div></section>
 <div class="ip-gear"></div>`;
     body.innerHTML = h;
-    loadGV().then(gv => { const v = gv[id], slot = body.querySelector('.ip-gear'); if (!v || !slot) return;
+    loadGV().then(gv => { const v = gv[id], slot = body.querySelector('.ip-gear'); if (!v || !slot || (v.length === 1 && v[0][0] === 'plain')) return;
       slot.innerHTML = `<section class="ip-card"><h3>Variants <small>random suffixes and other versions, cheapest first; the link shows its name on Wowhead</small></h3><div class="ip-pad">
 <table class="trend"><thead><tr><th>Variant</th><th class="num">Cheapest buyout</th><th class="num">Listings</th></tr></thead><tbody>${v.map(r =>
         `<tr><td>${r[0] === 'plain' ? 'Plain' : `<a class="ip-ext" href="https://www.wowhead.com/forever/item=${id}?bonus=${r[0].replace(/-/g, ':')}" target="_blank" rel="noopener">Variant ${esc(r[0])} ↗</a>`}</td><td class="num">${coin(r[1])}</td><td class="num">${r[2]}</td></tr>`).join('')}</tbody></table></div></section>`; });
