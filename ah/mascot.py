@@ -10,6 +10,11 @@ When the visitor goes idle, Pip walks up to an item that is trading well below i
 Click Pip for the next tip. The × in the speech bubble sends Pip home (remembered per
 browser in localStorage `foreverah-pip-off`); the lantern button brings Pip back.
 
+Feature requests (`requests_url`, the address of the Worker in worker/): the bubble after a
+click offers "Suggest a feature", and now and then Pip asks for ideas on his own. The form opens
+in the speech bubble and posts to `<requests_url>/request`; requests are read at `<requests_url>/admin`.
+Left out when `requests_url` is empty. The page never says where requests go.
+
 Settings under [mascot] in config.toml. Original art only (CSS + inline SVG).
 Like intro.py, CSS and JS are plain strings (no doubled braces).
 """
@@ -28,6 +33,7 @@ DEFAULTS = {
     "min_listed": 10,       # ignore items with fewer units listed right now
     "untracked_min_price": 2000,  # untracked items only count as deals from this price (copper, 20s): skips cheap junk
     "ambient": True,        # Pip strolls, inspects prices with a magnifying glass, naps and reads while you browse
+    "requests_url": "",     # address of Pip's request box (the Cloudflare Worker); empty = no feature requests
 }
 
 
@@ -150,7 +156,8 @@ def html_block(cfg, deal_list, price_map=None):
     if not s["enabled"]:
         return ""
     data = json.dumps({"deals": deal_list, "idle": int(s["idle_seconds"]), "min": s["min_discount"],
-                       "p": price_map or {}, "ambient": bool(s["ambient"])},
+                       "p": price_map or {}, "ambient": bool(s["ambient"]),
+                       "req": str(s.get("requests_url") or "").strip()},
                       separators=(",", ":"))
     return f"""<div id="pip" class="pip" hidden>
   <div class="pip-bubble" role="status" aria-live="polite" hidden><button type="button" class="pip-x" aria-label="Send Pip home">×</button>
@@ -197,6 +204,22 @@ tr.pip-peek > td { background:#1f2a33 !important; transition:background .4s; }
 .pip.reading .pip-arm, .pip.reading .pip-larm { display:none; } .pip.reading .pip-book { display:inline; }
 .pip.reading .pip-head { transform:translateY(1.5px) rotate(4deg); transform-box:view-box; transform-origin:32px 40px; }
 .pip.resting .pip-eyes { display:none; } .pip.resting .pip-sleepy, .pip.resting .pip-zz { display:inline; }
+.pip-say .pip-idea { display:block; margin-top:2px; }
+.pip-say .pip-idea button { border-color:#6a5426; background:none; color:var(--muted); }
+.pip-say .pip-idea button:hover { color:#ffe08a; border-color:var(--accent); }
+.pip-bubble.asking { width:min(290px, 86vw); max-width:none; padding-right:12px; }
+.pip-bubble.asking .pip-x { display:none; }
+.pip-form { margin:0; } .pip-form label { display:block; font-weight:600; margin-bottom:5px; }
+.pip-form textarea, .pip-form input { display:block; box-sizing:border-box; width:100%; font:inherit; font-size:13px; color:var(--fg);
+  background:#12110d; border:1px solid #4a4030; border-radius:7px; padding:6px 8px; margin-top:5px; }
+.pip-form textarea { resize:vertical; min-height:74px; max-height:40vh; }
+.pip-form textarea:focus, .pip-form input:focus { outline:none; border-color:var(--accent); }
+.pip-form .pip-hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+.pip-form .pip-row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.pip-form .pip-row .pip-count { margin-left:auto; font-size:11px; color:var(--muted); }
+.pip-form button[disabled] { opacity:.6; cursor:wait; }
+.pip-form .pip-msg { display:block; font-size:12px; color:#f0b890; margin-top:4px; min-height:0; }
+.pip-form .pip-msg:empty { display:none; }
 .pip-bubble.thinking { border-style:dashed; border-color:#7a6b4c; background:#17150f; font-style:italic; padding-right:12px; }
 .pip-bubble.thinking .pip-x { display:none; } .pip-bubble.thinking::after { border-top-color:#7a6b4c; }
 .pip.below .pip-bubble.thinking::after { border-bottom-color:#7a6b4c; }
@@ -237,6 +260,7 @@ JS = """
   const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const W = () => root.offsetWidth || 64, H = () => root.offsetHeight || 76;
   let x = 0, y = 0, busy = false, idleT = null, wanderT = null, homeT = null, nth = 0, spot = null, doing = null, actT = null;
+  let asking = false, askedOnce = false;
   const store = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const off = () => { try { return localStorage.getItem('foreverah-pip-off') === '1'; } catch (e) { return false; } };
   const floorY = () => window.innerHeight - H() - 6;
@@ -252,11 +276,12 @@ JS = """
     return t;
   }
   function clearSpot() { if (spot) { spot.classList.remove('pip-spot', 'pip-peek'); spot = null; } root.classList.remove('pointing'); }
-  function talk(htmlText, thought) { say.innerHTML = htmlText; bubble.classList.toggle('thinking', !!thought); bubble.hidden = false; }
+  function talk(htmlText, thought) { asking = false; bubble.classList.remove('asking');
+    say.innerHTML = htmlText; bubble.classList.toggle('thinking', !!thought); bubble.hidden = false; }
   function hush() { bubble.hidden = true; }
   const POSES = ['inspecting', 'sitting', 'resting', 'reading'];
   function stopAct() { clearTimeout(actT); doing = null; root.classList.remove(...POSES); }
-  function goHome() { stopAct(); clearSpot(); hush(); busy = false;
+  function goHome() { stopAct(); clearSpot(); hush(); busy = false; asking = false; bubble.classList.remove('asking');
     place(Math.max(8, Math.min(x, window.innerWidth - W() - 8)), floorY(), 160); next(4000 + Math.random() * 4000); }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function dealText(d, withBtn) {
@@ -270,23 +295,78 @@ JS = """
     const b = r.getBoundingClientRect();
     return b.top > 60 && b.bottom < window.innerHeight - 40 ? r : null;
   }
-  function pointAt(row, d) {
+  function pointAt(row, d, tail) {
     clearSpot(); spot = row; row.classList.add('pip-spot');
     const b = row.getBoundingClientRect();
     const nx = Math.max(8, Math.min(window.innerWidth - W() - 8, b.left + Math.min(b.width * 0.42, 330)));
     const ny = Math.max(8, Math.min(floorY(), b.top - H() + 6));
     const t = place(nx, ny, 220);
-    setTimeout(() => { root.classList.add('pointing'); talk(dealText(d, false)); }, t * 1000);
+    setTimeout(() => { if (!asking) { root.classList.add('pointing'); talk(dealText(d, false) + (tail || '')); } }, t * 1000);
   }
+  const IDEA = '<span class="pip-idea"><button type="button" data-idea="1">💡 Suggest a feature</button></span>';
   function tip(fromClick) {
-    stopAct(); clearTimeout(wanderT);
-    if (!D.deals.length) { busy = true; talk(fromClick ? 'No bargains right now. Prices look fair tonight, so keep your gold in your pouch.'
-        : 'Quiet night at the market. Nothing ' + D.min + '% under its usual weekly price yet.'); homeT = setTimeout(goHome, 7000); return; }
+    stopAct(); clearTimeout(wanderT); clearTimeout(homeT);
+    const tail = fromClick && D.req ? IDEA : '';
+    if (!D.deals.length) { busy = true; talk((fromClick ? 'No bargains right now. Prices look fair tonight, so keep your gold in your pouch.'
+        : 'Quiet night at the market. Nothing ' + D.min + '% under its usual weekly price yet.') + tail); homeT = setTimeout(goHome, tail ? 10000 : 7000); return; }
     const d = D.deals[nth++ % D.deals.length];
-    busy = true; clearTimeout(homeT);
+    busy = true;
     const row = visibleRow(d.id);
-    if (row) pointAt(row, d); else { clearSpot(); talk(dealText(d, true)); }
+    if (row) pointAt(row, d, tail); else { clearSpot(); talk(dealText(d, true) + tail); }
     homeT = setTimeout(goHome, 11000);
+  }
+  // ---- feature requests: a little form in Pip's speech bubble ----
+  const ideaSent = () => { try { return localStorage.getItem('foreverah-pip-idea-sent') === '1'; } catch (e) { return false; } };
+  const savedName = () => { try { return localStorage.getItem('foreverah-pip-name') || ''; } catch (e) { return ''; } };
+  function openForm() {
+    if (!D.req) return;
+    stopAct(); clearSpot(); clearTimeout(homeT); clearTimeout(wanderT); busy = true;
+    talk(`<form class="pip-form" novalidate>
+      <label for="pip-idea-text">What should the market add or fix?</label>
+      <textarea id="pip-idea-text" name="text" maxlength="1000" placeholder="A new tab, an item to track, something that bugs you…"></textarea>
+      <input name="name" maxlength="40" autocomplete="nickname" placeholder="Your name (optional)" value="${esc(savedName())}">
+      <input name="website" class="pip-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="pip-row"><button type="submit">Give it to Pip</button><button type="button" data-cancel="1">Never mind</button><span class="pip-count">0/1000</span></div>
+      <span class="pip-msg" role="status"></span></form>`);
+    asking = true; bubble.classList.add('asking');
+    const f = say.querySelector('form'), ta = f.elements.text, count = f.querySelector('.pip-count');
+    ta.addEventListener('input', () => { count.textContent = ta.value.length + '/1000'; });
+    f.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeForm(); } });
+    f.addEventListener('submit', e => { e.preventDefault(); send(f); });
+    setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }, calm ? 0 : 120);
+  }
+  function closeForm() { asking = false; bubble.classList.remove('asking'); talk('No worries. My satchel’s always open.'); homeT = setTimeout(goHome, 2500); }
+  async function send(f) {
+    const msg = f.querySelector('.pip-msg'), btn = f.querySelector('button[type=submit]');
+    const text = f.elements.text.value.trim(), name = f.elements.name.value.trim();
+    if (text.length < 5) { msg.textContent = 'A few more words, please? Then I know what to tell the market keeper.'; f.elements.text.focus(); return; }
+    btn.disabled = true; msg.textContent = '';
+    try { localStorage.setItem('foreverah-pip-name', name); } catch (e) {}
+    let url = D.req; while (url.endsWith('/')) url = url.slice(0, -1);
+    if (!url.endsWith('/request')) url += '/request';
+    let res = null, out = {};
+    try {
+      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, name, page: location.hash.slice(1) || 'home', hp: f.elements.website.value }) });
+      out = await res.json().catch(() => ({}));
+    } catch (e) { res = null; }
+    if (!asking) return;
+    if (res && res.ok && out.ok) {
+      store('foreverah-pip-idea-sent', '1');
+      talk('Got it! Tucked into my satchel for the market keeper. Thank you!');
+      homeT = setTimeout(goHome, 4500); return;
+    }
+    btn.disabled = false;
+    const err = out && out.error;
+    msg.textContent = err === 'slow_down' ? 'That’s a lot of ideas at once! Try again in an hour.'
+      : err === 'full' ? 'My satchel is full for today. Try again tomorrow?'
+      : err === 'too_long' ? 'That’s a bit long for my satchel. Can you trim it a little?'
+      : 'Hmm, I couldn’t reach the market keeper. Try again in a bit?';
+  }
+  function askForIdeas() {   // now and then, unprompted
+    askedOnce = true; busy = true;
+    talk('Got an idea for The Night Market? I’m collecting wishes for the market keeper.' + IDEA);
+    homeT = setTimeout(goHome, 9000);
   }
   function show(id) {
     const d = D.deals.find(z => String(z.id) === String(id)); if (!d) return;
@@ -310,6 +390,7 @@ JS = """
   function act() {
     if (busy || doing || document.hidden || root.hidden) return next(5000);
     const r = Math.random();
+    if (D.req && !askedOnce && !ideaSent() && Math.random() < 0.06) return askForIdeas();
     if (r < 0.38) stroll(); else if (r < 0.66) inspect(); else if (r < 0.82) nap(); else read();
   }
   function stroll() {
@@ -350,20 +431,30 @@ JS = """
     clearTimeout(idleT); idleT = setTimeout(() => { if (!busy && !off() && !document.hidden) tip(false); }, D.idle * 1000);
   }
   function wake() {   // the visitor is back: if Pip is pointing, finish the sentence, then stroll home
-    poke(); if (busy && spot) { clearTimeout(homeT); homeT = setTimeout(goHome, 2500); }
+    poke(); if (busy && spot && !asking) { clearTimeout(homeT); homeT = setTimeout(goHome, 2500); }
   }
   ['mousemove', 'keydown', 'wheel', 'touchstart'].forEach(e => window.addEventListener(e, wake, { passive: true }));
-  window.addEventListener('scroll', () => { poke(); if (spot) goHome(); }, { passive: true });
+  window.addEventListener('scroll', () => { poke(); if (spot && !asking) goHome(); }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden && doing === 'inspect') goHome(); });
   window.addEventListener('resize', () => { if (!busy) place(Math.min(x, window.innerWidth - W() - 8), floorY(), 400); });
-  window.addEventListener('hashchange', () => { if (spot) goHome(); });
+  window.addEventListener('hashchange', () => { if (spot && !asking) goHome(); });
   root.querySelector('.pip-body').addEventListener('click', () => {
+    if (asking) { const ta = say.querySelector('textarea'); if (ta) ta.focus(); return; }
     if (doing === 'nap') { stopAct(); talk('Huh? Oh! I was just… resting my eyes. Here’s a tip:', true);
       setTimeout(() => tip(true), 1300); return; }
     tip(true); });
   root.querySelector('.pip-x').addEventListener('click', () => { goHome(); root.hidden = true; call.hidden = false; store('foreverah-pip-off', '1'); });
   call.addEventListener('click', () => { store('foreverah-pip-off'); call.hidden = true; start(); talk('Back on my rounds!'); busy = true; homeT = setTimeout(goHome, 3000); });
-  say.addEventListener('click', e => { const b = e.target.closest('[data-show]'); if (b) show(b.dataset.show); });
+  document.addEventListener('click', e => {   // "Tell Pip an idea" in the What's new intro
+    if (!D.req || !e.target.closest('[data-pip-idea]')) return;
+    if (root.hidden) { store('foreverah-pip-off'); call.hidden = true; start(); }
+    setTimeout(openForm, root.classList.contains('ready') ? 600 : 1700);   // after the intro has closed and Pip has walked in
+  });
+  say.addEventListener('click', e => {
+    const b = e.target.closest('[data-show]'); if (b) return show(b.dataset.show);
+    if (e.target.closest('[data-idea]')) return openForm();
+    if (e.target.closest('[data-cancel]')) return closeForm();
+  });
   function start() {
     root.hidden = false;
     x = -80; y = floorY(); root.style.transform = `translate(${x}px, ${y}px)`;

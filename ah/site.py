@@ -854,7 +854,7 @@ details.explain > summary {{ cursor:pointer; color:var(--muted); font-size:13px;
 {shopping.CSS}
 {itempage.CSS}
 </style></head><body><main>
-<header class="hero">{BANNER}{intro.button_html()}<div class="hero-text"><h1>The Night Market</h1>
+<header class="hero">{BANNER}{intro.button_html(cfg)}<div class="hero-text"><h1>The Night Market</h1>
 <p class="sub">Forever Auction House · {html.escape(ah['region'].upper())} · ruleset {ah['ruleset']} · Horde (house {ah['house_id']}) · snapshot <time data-utc="{now.isoformat()}">{now.strftime('%d %b %Y %H:%M')} UTC</time></p></div></header>
 {leet_toast}
 {whales.alert_html(cfg, whale_events, now)}
@@ -869,7 +869,7 @@ details.explain > summary {{ cursor:pointer; color:var(--muted); font-size:13px;
 </section>
 <p class="small muted" style="margin-top:40px">Data: Blizzard Battle.net API (undocumented WoW: Forever endpoints), checked every 20 minutes by GitHub Actions. Item names link to Wowhead's WoW: Forever database.</p>
 </main>
-{intro.overlay_html()}
+{intro.overlay_html(cfg)}
 {mascot.html_block(cfg, deal_list, mascot.prices(cfg, hist, now))}
 {itempage.panel_html(json.dumps(itempage.data(cfg, hist, now, tr, whale_events, invest.evaluate(cfg, hist, tr, now), deal_list, catalog.icons(cfg, itempage._info())), separators=(",", ":")).replace("</", "<\\/"))}
 <script>

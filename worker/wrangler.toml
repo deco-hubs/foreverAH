@@ -1,0 +1,14 @@
+# Pip's request box (feature requests from The Night Market). Deployed by .github/workflows/worker.yml.
+name = "night-market-requests"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# Pages that may send requests (comma-separated). Add the Cloudflare address here after the move.
+ALLOWED_ORIGINS = "https://deco-hubs.github.io"
+
+# The deploy workflow fills in the id of the KV namespace "night-market-requests" (and creates it the first time).
+[[kv_namespaces]]
+binding = "REQUESTS"
+id = "KV_ID_SET_BY_WORKFLOW"

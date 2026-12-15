@@ -5,39 +5,115 @@ VERSION (remembered in localStorage), and replayable from the "What's new"
 button in the header. Original artwork only: CSS coins, an SVG ring and
 sparks drawn here, no Blizzard art. Respects prefers-reduced-motion.
 
-To announce a future release, bump VERSION and edit TITLE / FEATURES.
+To announce a future release, add a dict to RELEASES (newest last). A release with `needs`
+is only announced once that setting is on (so friends aren't told about a button they can't
+see yet); until then the page keeps showing the previous release.
 This module returns plain strings (no f-string braces to escape) that
 site.py drops into the page.
 """
 import html
 
-VERSION = "2.1"
-TITLE = "Meet Pip, and watch out for whales"
-SUBTITLE = "The Night Market has a new helper and a new lookout."
-FEATURES = [
-    ("✦", "Meet Pip", "A little fox merchant now wanders the market. Stop scrolling for a moment and Pip will point you to items trading well under their usual weekly price. Click Pip for a tip."),
-    ("❖", "Whale watch", "Big buyouts and dumps are spotted automatically. A whale swims into a banner and spouts gold when one happens."),
-    ("✧", "Whale badges", "Items a whale just moved get a badge, and the Trends tab lists every sighting from the last 30 days."),
-    ("◈", "Pip on or off", "Click the × in Pip's speech bubble to send Pip home; the lantern in the corner brings Pip back."),
+RELEASES = [
+    {"version": "2.1",
+     "title": "Meet Pip, and watch out for whales",
+     "subtitle": "The Night Market has a new helper and a new lookout.",
+     "features": [
+        ("✦", "Meet Pip", "A little fox merchant now wanders the market. Stop scrolling for a moment and Pip will point you to items trading well under their usual weekly price. Click Pip for a tip."),
+        ("❖", "Whale watch", "Big buyouts and dumps are spotted automatically. A whale swims into a banner and spouts gold when one happens."),
+        ("✧", "Whale badges", "Items a whale just moved get a badge, and the Trends tab lists every sighting from the last 30 days."),
+        ("◈", "Pip on or off", "Click the × in Pip's speech bubble to send Pip home; the lantern in the corner brings Pip back."),
+     ],
+     "cta_tab": "trends", "cta_label": "Open the Trends tab"},
+    {"version": "2.2", "date": "15 Dec",
+     "title": "Search the whole market",
+     "title_requests": "Pip takes requests",
+     "subtitle": "Every item on the auction house now has a price history and its own page.",
+     "features": [
+        # `needs = "requests"`: only shown once Pip's request box is switched on (and then the intro plays once more)
+        {"needs": "requests", "ico": "✦", "t": "Suggest a feature", "d": "Click Pip and choose “Suggest a feature”. Write your idea, add your name if you like, and Pip carries it to the market keeper."},
+        {"ico": "❖", "t": "Search everything", "d": "Press / to search every item on the auction house, about 2 000 of them, not only the ones on the tabs."},
+        {"ico": "✧", "t": "Item pages", "d": "Click any item name for a big chart, its cheapest and dearest hours, its vendor price and what it's used for."},
+        {"ico": "◈", "t": "BoE gear and books", "d": "Rare and epic armour and weapons, and the Dire Maul books, are priced hourly, with each random-suffix variant listed."},
+        {"ico": "✦", "t": "Today's moves", "d": "The Investments tab now opens with a short list of what to sell, buy or wait on today."},
+        {"ico": "❖", "t": "Pip keeps busy", "d": "Between tips Pip strolls, checks prices with a magnifying glass, naps and reads. Click a napping Pip to wake him."},
+        {"unless": "requests", "ico": "✧", "t": "Buying rushes", "d": "When lots of buyers clear the market at once, typically on raid night, Whale watch shows it as one rush, not as whales."},
+     ],
+     "cta_tab": "investments", "cta_label": "Take a look",
+     "cta_requests": "Tell Pip an idea",
+     # the full log since v2.0, shown folded under the cards
+     "log": [
+        ("requests", "Pip takes feature requests: click Pip and choose “Suggest a feature”."),
+        (None, "Search box (press /) for every item on the auction house, with arrow keys and Enter."),
+        (None, "Item pages: price, lowest buyout, listings, a large chart, trend and supply, the item's cheapest and dearest hours, vendor price (and whether the vendor beats the auction house) and common uses. Ctrl-click a name to open Wowhead instead."),
+        (None, "Every commodity on the auction house is recorded hourly, not just the ones on the tabs."),
+        (None, "Rare, epic and legendary BoE armour and weapons are recorded, with a Variants table on each item page."),
+        (None, "Dire Maul class books, Foror's Compendium and the librams are recorded too."),
+        (None, "Item icons next to item names."),
+        (None, "Whale watch and Pip's deals cover every material on the auction house."),
+        (None, "Buying rushes are grouped as one row, and the Whale watch table is shorter."),
+        (None, "Investments: a Today's moves table at the top, and items changed by the Dec 11 flask hotfix are priced from the hotfix on."),
+        (None, "Crafting: shopping lists priced live, with buy now and wait flags."),
+        (None, "Pip strolls, inspects prices, naps and reads between tips."),
+        (None, "A coin-stack icon for the browser tab and phone home screens."),
+        (None, "Shorter pages: columns without enough history and long lists are folded away, and a misaligned table on phones is fixed."),
+     ]},
 ]
-CTA_TAB = "trends"   # tab the main button opens
-CTA_LABEL = "Open the Trends tab"
+# Earlier releases' changes, for the folded log (the 2.1 cards above stay as they were announced).
+EARLIER_LOG = [
+    ("2.1", "13 Dec", [
+        "Pip the market fox points at deals when you sit idle; click him for a tip.",
+        "Whale watch: big buyouts and dumps, with an alert banner, item badges and a table on the Trends tab.",
+        "Trends tab: switch between 1, 7, 14 and 30-day windows.",
+        "The site is now The Night Market. Investments opens first with Trends beside it, the tab bar scrolls sideways, and trend rows open their price chart.",
+        "Price updates retry when Blizzard's servers hiccup.",
+    ]),
+]
 
 
-def button_html():
+def release(cfg=None):
+    """The newest release, with the parts that depend on settings filled in.
+
+    `key` is what the browser remembers: it changes when Pip's request box is switched on, so the
+    intro plays once more then and friends hear about it."""
+    m = (cfg or {}).get("mascot", {})
+    have = {"requests"} if m.get("enabled", True) and str(m.get("requests_url") or "").strip() else set()
+    r = dict(RELEASES[-1])
+    feats = r["features"]
+    if feats and isinstance(feats[0], dict):
+        feats = [(f["ico"], f["t"], f["d"]) for f in feats
+                 if f.get("needs") in (None, *have) and f.get("unless") not in have]
+    r["features"] = feats
+    req = "requests" in have and any(f.get("needs") == "requests" for f in RELEASES[-1]["features"] if isinstance(f, dict))
+    r["key"] = r["version"] + ("+requests" if req else "")
+    if req:
+        r["title"] = r.get("title_requests", r["title"])
+        r["cta_pip"], r["cta_label"] = True, r.get("cta_requests", r["cta_label"])
+    log = [("v" + r["version"], r.get("date", ""), [t for need, t in r.get("log", []) if need in (None, *have)])]
+    log += [("v" + v, d, lines) for v, d, lines in EARLIER_LOG]
+    r["log_html"] = "".join(
+        f'<h4>{html.escape(v)}<span>{html.escape(d)}</span></h4><ul>' + "".join(f"<li>{html.escape(t)}</li>" for t in lines) + "</ul>"
+        for v, d, lines in log if lines)
+    return r
+
+
+def button_html(cfg=None):
     """The small replay button placed in the header."""
     return (f'<button type="button" class="whatsnew" data-intro-open aria-haspopup="dialog">'
-            f'<span aria-hidden="true">✦</span> What\'s new in v{html.escape(VERSION)}</button>')
+            f'<span aria-hidden="true">✦</span> What\'s new in v{html.escape(release(cfg)["version"])}</button>')
 
 
-def overlay_html():
+def overlay_html(cfg=None):
+    r = release(cfg)
     feats = "".join(
         f'<li style="--i:{i}"><span class="ix-ico" aria-hidden="true">{ico}</span>'
         f'<b>{html.escape(t)}</b><span>{html.escape(d)}</span></li>'
-        for i, (ico, t, d) in enumerate(FEATURES))
-    v = html.escape(VERSION)
+        for i, (ico, t, d) in enumerate(r["features"]))
+    v = html.escape(r["version"])
+    # The main button opens a tab, or (cta_pip) closes the intro and opens Pip's request form.
+    go = (f'<button type="button" class="ix-go" data-intro-close data-pip-idea>{html.escape(r["cta_label"])}</button>' if r.get("cta_pip")
+          else f'<a class="ix-go" href="#{html.escape(r["cta_tab"])}" data-intro-close>{html.escape(r["cta_label"])}</a>')
     return """
-<div id="intro" class="ix" role="dialog" aria-modal="true" aria-labelledby="ix-title" hidden data-version="__V__">
+<div id="intro" class="ix" role="dialog" aria-modal="true" aria-labelledby="ix-title" hidden data-version="__KEY__">
   <div class="ix-backdrop" data-intro-close></div>
   <div class="ix-coins" aria-hidden="true"></div>
   <div class="ix-card">
@@ -60,13 +136,16 @@ def overlay_html():
     <p class="ix-title">__TITLE__</p>
     <p class="ix-sub">__SUB__</p>
     <ul class="ix-feats">__FEATS__</ul>
+    __LOG__
     <div class="ix-actions">
-      <a class="ix-go" href="#__TAB__" data-intro-close>__CTA__</a>
+      __GO__
       <button type="button" class="ix-skip" data-intro-close>Close</button>
     </div>
   </div>
-</div>""".replace("__V__", v).replace("__TITLE__", html.escape(TITLE)).replace(
-        "__SUB__", html.escape(SUBTITLE)).replace("__FEATS__", feats).replace("__TAB__", CTA_TAB).replace("__CTA__", html.escape(CTA_LABEL))
+</div>""".replace("__KEY__", html.escape(r["key"])).replace(
+        "__LOG__", f'<details class="ix-log"><summary>Everything new since v2.0</summary>{r["log_html"]}</details>' if r.get("log_html") else "").replace(
+        "__V__", v).replace("__TITLE__", html.escape(r["title"])).replace(
+        "__SUB__", html.escape(r["subtitle"])).replace("__FEATS__", feats).replace("__GO__", go)
 
 
 CSS = """
@@ -103,8 +182,18 @@ CSS = """
 .ix-feats li b { font-family:var(--serif); color:#f6e6b4; font-size:15px; }
 .ix-feats li span:last-child { grid-column:2; font-size:12px; color:var(--muted); line-height:1.4; }
 .ix-ico { color:var(--accent); grid-row:span 2; font-size:16px; line-height:1.3; }
+.ix-log { position:relative; margin:14px 0 0; text-align:left; border:1px solid var(--line); border-radius:12px; background:#11151c; }
+.ix-log summary { cursor:pointer; padding:9px 12px; color:#f6e6b4; font-family:var(--serif); font-size:14px; list-style:none; }
+.ix-log summary::-webkit-details-marker { display:none; }
+.ix-log summary::before { content:"▸"; display:inline-block; width:14px; color:var(--accent); transition:transform .2s; }
+.ix-log[open] summary::before { transform:rotate(90deg); }
+.ix-log summary:focus-visible { outline:2px solid var(--accent); border-radius:12px; }
+.ix-log h4 { margin:4px 12px 2px; color:var(--accent); font:600 13px/1.4 system-ui, sans-serif; letter-spacing:.04em; }
+.ix-log h4 span { color:var(--muted); font-weight:400; margin-left:8px; }
+.ix-log ul { margin:0 0 8px; padding:0 14px 0 30px; color:#cfc5ae; font-size:12.5px; line-height:1.45; }
+.ix-log li { margin:3px 0; }
 .ix-actions { position:relative; display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
-.ix-go { text-decoration:none; font-weight:700; color:#1a1408; padding:10px 18px; border-radius:999px;
+.ix-go { font:inherit; border:0; cursor:pointer; text-decoration:none; font-weight:700; color:#1a1408; padding:10px 18px; border-radius:999px;
   background:linear-gradient(180deg, #ffe08a, #e2b048 60%, #b8862a); box-shadow:0 4px 18px #e2b04855, inset 0 1px 0 #fff6; }
 .ix-go:hover, .ix-go:focus-visible { box-shadow:0 4px 26px #e2b048aa, inset 0 1px 0 #fff6; outline:none; }
 .ix-skip { font:inherit; color:var(--muted); background:transparent; border:1px solid var(--line); border-radius:999px; padding:10px 16px; cursor:pointer; }
@@ -122,6 +211,7 @@ CSS = """
   .ix.play .ix-title { animation:ixUp .6s ease 1.35s both; }
   .ix.play .ix-sub { animation:ixUp .6s ease 1.5s both; }
   .ix.play .ix-feats li { animation:ixUp .55s ease both; animation-delay:calc(1.7s + var(--i) * .12s); }
+  .ix.play .ix-log { animation:ixUp .6s ease 2.2s both; }
   .ix.play .ix-actions { animation:ixUp .6s ease 2.3s both; }
   .ix.play .ix-go { animation:ixUp .6s ease 2.3s both, ixGlow 2.4s ease-in-out 3s infinite; }
   .ix-coin { animation:ixFall var(--d) cubic-bezier(.45,0,.75,1) var(--w) both; }
@@ -198,7 +288,7 @@ JS = """
     if (box.hidden) return;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     if (e.key === 'Tab') {   // keep focus inside the dialog
-      const f = [...box.querySelectorAll('a, button')]; const i = f.indexOf(document.activeElement);
+      const f = [...box.querySelectorAll('a, button, summary')]; const i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); }
       else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
     }
