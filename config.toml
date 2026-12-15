@@ -37,7 +37,7 @@ min_discount = 15    # % under the 7-day median market value to count as a deal
 min_listed = 10      # ignore items with fewer units listed right now
 # Feature requests through Pip: the address of Pip's request box (the Cloudflare Worker, see worker/README.md).
 # Leave empty to hide the "Suggest a feature" button.
-requests_url = ""
+requests_url = "https://night-market-requests.deco-hubs.workers.dev"
 
 # Shopping lists (Crafting tab): what you plan to buy, priced live. Every id must also be in [materials].
 # Set `have` as you buy and the list only prices what's left.
