@@ -157,7 +157,7 @@ def html_block(cfg, deal_list, price_map=None):
         return ""
     data = json.dumps({"deals": deal_list, "idle": int(s["idle_seconds"]), "min": s["min_discount"],
                        "p": price_map or {}, "ambient": bool(s["ambient"]),
-                       "req": str(s.get("requests_url") or "").strip()},
+                       "req": str(s.get("requests_url") or "").strip(), "game": True},
                       separators=(",", ":"))
     return f"""<div id="pip" class="pip" hidden>
   <div class="pip-bubble" role="status" aria-live="polite" hidden><button type="button" class="pip-x" aria-label="Send Pip home">×</button>
@@ -207,6 +207,7 @@ tr.pip-peek > td { background:#1f2a33 !important; transition:background .4s; }
 .pip-say .pip-idea { display:block; margin-top:2px; }
 .pip-say .pip-idea button { border-color:#6a5426; background:none; color:var(--muted); }
 .pip-say .pip-idea button:hover { color:#ffe08a; border-color:var(--accent); }
+.pip-say .pip-idea button.pip-play { color:#1a1408; background:linear-gradient(180deg, #ffe08a, #e2b048); border-color:#9c6d16; font-weight:700; }
 .pip-bubble.asking { width:min(290px, 86vw); max-width:none; padding-right:12px; }
 .pip-bubble.asking .pip-x { display:none; }
 .pip-form { margin:0; } .pip-form label { display:block; font-weight:600; margin-bottom:5px; }
@@ -304,9 +305,10 @@ JS = """
     setTimeout(() => { if (!asking) { root.classList.add('pointing'); talk(dealText(d, false) + (tail || '')); } }, t * 1000);
   }
   const IDEA = '<span class="pip-idea"><button type="button" data-idea="1">💡 Suggest a feature</button></span>';
+  const PLAY = '<span class="pip-idea"><button type="button" class="pip-play" data-play-game="1">🎮 Play Pip’s Adventure</button></span>';
   function tip(fromClick) {
     stopAct(); clearTimeout(wanderT); clearTimeout(homeT);
-    const tail = fromClick && D.req ? IDEA : '';
+    const tail = fromClick ? (D.game ? PLAY : '') + (D.req ? IDEA : '') : '';
     if (!D.deals.length) { busy = true; talk((fromClick ? 'No bargains right now. Prices look fair tonight, so keep your gold in your pouch.'
         : 'Quiet night at the market. Nothing ' + D.min + '% under its usual weekly price yet.') + tail); homeT = setTimeout(goHome, tail ? 10000 : 7000); return; }
     const d = D.deals[nth++ % D.deals.length];
@@ -362,6 +364,19 @@ JS = """
       : err === 'full' ? 'My satchel is full for today. Try again tomorrow?'
       : err === 'too_long' ? 'That’s a bit long for my satchel. Can you trim it a little?'
       : 'Hmm, I couldn’t reach the market keeper. Try again in a bit?';
+  }
+  function offerGame() {   // once per visit, when the page opens: Pip asks if you want to play his game
+    if (!D.game) return;
+    try { if (sessionStorage.getItem('foreverah-pip-game-offered')) return; } catch (e) {}
+    const tryOffer = n => {
+      const blocked = document.querySelector('#intro:not([hidden])') || document.querySelector('.pa:not([hidden])') || busy || doing || root.hidden;
+      if (blocked) { if (n < 80) setTimeout(() => tryOffer(n + 1), 1500); return; }
+      try { sessionStorage.setItem('foreverah-pip-game-offered', '1'); } catch (e) {}
+      stopAct(); clearSpot(); clearTimeout(wanderT); clearTimeout(homeT); busy = true;
+      talk('Psst! Fancy an adventure? Help me carry my gold home through the forest, over the ice and under the mountain!' + PLAY);
+      homeT = setTimeout(goHome, 15000);
+    };
+    setTimeout(() => tryOffer(0), 2600);
   }
   function askForIdeas() {   // now and then, unprompted
     askedOnce = true; busy = true;
@@ -453,13 +468,14 @@ JS = """
   say.addEventListener('click', e => {
     const b = e.target.closest('[data-show]'); if (b) return show(b.dataset.show);
     if (e.target.closest('[data-idea]')) return openForm();
+    if (e.target.closest('[data-play-game]')) return goHome();
     if (e.target.closest('[data-cancel]')) return closeForm();
   });
   function start() {
     root.hidden = false;
     x = -80; y = floorY(); root.style.transform = `translate(${x}px, ${y}px)`;
     requestAnimationFrame(() => { root.classList.add('ready'); place(24 + Math.random() * 120, floorY(), 80); });
-    next(4000 + Math.random() * 3000); poke();
+    next(4000 + Math.random() * 3000); poke(); offerGame();
   }
   if (off()) call.hidden = false; else setTimeout(start, 1500);
 })();

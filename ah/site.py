@@ -3,7 +3,7 @@ import html
 import json
 from datetime import timedelta
 
-from . import catalog, intro, invest, itempage, mascot, shopping, trends, whales
+from . import catalog, intro, invest, itempage, mascot, shopping, trends, whales, adventure
 from .stats import LEET, coins, gold
 from .theme import BANNER, ICONS, favicon_links, heading
 
@@ -522,6 +522,8 @@ def build(cfg, hist, latest_time, out_path):
     whale_events = whales.detect(cfg_all, {**extra_hist, **hist}, now)
     whale_badges = whales.badges(cfg, whale_events, now)
     deal_list = mascot.deals(cfg, hist, now, tr, whale_events, extra, extra_hist)
+    price_map = mascot.prices(cfg, hist, now)
+    game_ver = adventure.write_asset(out_path.parent)
 
     # change columns: 24 h and 7 d always; 1 / 3 / 6 months only once the history is that long
     first_seen = min((rows[0][0] for rows in hist.values() if rows), default=now)
@@ -851,11 +853,12 @@ details.explain > summary {{ cursor:pointer; color:var(--muted); font-size:13px;
 {intro.CSS}
 {whales.CSS}
 {mascot.CSS}
+{adventure.CSS}
 {shopping.CSS}
 {itempage.CSS}
 </style></head><body><main>
 <header class="hero">{BANNER}{intro.button_html(cfg)}<div class="hero-text"><h1>The Night Market</h1>
-<p class="sub">Forever Auction House · {html.escape(ah['region'].upper())} · ruleset {ah['ruleset']} · Horde (house {ah['house_id']}) · snapshot <time data-utc="{now.isoformat()}">{now.strftime('%d %b %Y %H:%M')} UTC</time></p></div></header>
+<p class="sub">Forever Auction House · {html.escape(ah['region'].upper())} · ruleset {ah['ruleset']} · Horde (house {ah['house_id']}) · snapshot <time data-utc="{now.isoformat()}">{now.strftime('%d %b %Y %H:%M')} UTC</time></p>{adventure.button_html()}</div></header>
 {leet_toast}
 {whales.alert_html(cfg, whale_events, now)}
 {itempage.search_html()}
@@ -870,7 +873,7 @@ details.explain > summary {{ cursor:pointer; color:var(--muted); font-size:13px;
 <p class="small muted" style="margin-top:40px">Data: Blizzard Battle.net API (undocumented WoW: Forever endpoints), checked every 20 minutes by GitHub Actions. Item names link to Wowhead's WoW: Forever database.</p>
 </main>
 {intro.overlay_html(cfg)}
-{mascot.html_block(cfg, deal_list, mascot.prices(cfg, hist, now))}
+{mascot.html_block(cfg, deal_list, price_map)}
 {itempage.panel_html(json.dumps(itempage.data(cfg, hist, now, tr, whale_events, invest.evaluate(cfg, hist, tr, now), deal_list, catalog.icons(cfg, itempage._info())), separators=(",", ":")).replace("</", "<\\/"))}
 <script>
 const HIST = {json.dumps(chart_data, separators=(",", ":"))};
@@ -963,6 +966,7 @@ document.querySelectorAll('time[data-utc]').forEach(t => {{
 <script>{intro.JS}</script>
 <script>{whales.JS}</script>
 <script>{mascot.JS}</script>
+<script>{adventure.js(cfg, price_map, game_ver)}</script>
 <script>{itempage.JS}</script>
 </body></html>"""
     out_path.write_text(page, encoding="utf-8")

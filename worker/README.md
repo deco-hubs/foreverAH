@@ -6,6 +6,7 @@ Cloudflare Worker, which keeps them in Cloudflare's KV storage. Only you can rea
 - Friends click Pip → **💡 Suggest a feature** (Pip also asks for ideas now and then), type an idea, add an optional name and send.
 - You read them at `https://night-market-requests.<your-subdomain>.workers.dev/admin` (any user name, your password). Each request has **Mark done** and **Delete**; `/admin.json` gives the same list as JSON.
 - The button stays hidden until `requests_url` is set under `[mascot]` in `config.toml`.
+- **Pip's Adventure high scores** live here too: `GET /scores` (top 10) and `POST /scores` from the game. The `/admin` page lists the best 100 runs with a Delete button for anything that looks like cheating.
 
 ## One-time setup (about 10 minutes)
 

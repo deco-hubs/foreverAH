@@ -57,6 +57,25 @@ RELEASES = [
         (None, "A coin-stack icon for the browser tab and phone home screens."),
         (None, "Shorter pages: columns without enough history and long lists are folded away, and a misaligned table on phones is fixed."),
      ]},
+    {"version": "2.3", "date": "15 Dec",
+     "title": "Pip's Adventure",
+     "subtitle": "A little pixel-art game: help Pip carry his gold home.",
+     "features": [
+        {"ico": "✦", "t": "Porridge duel", "d": "Out-eat a shaggy forest troll: 100 spoonfuls, as fast as you can."},
+        {"ico": "❖", "t": "Ice fishing", "d": "Tug-of-war with Stonescale Eels while the Santa elves throw snowballs and sneak eels from your bucket."},
+        {"ico": "✧", "t": "Goblin bonk", "d": "Bonk greedy goblins with Pip's magnifying glass. Leave the wooden decoys alone!"},
+        {"ico": "◈", "t": "High scores", "d": "The fastest total time wins. Rumour has it there are five secret coins along the way…"},
+     ],
+     "cta_game": True, "cta_label": "Play Pip's Adventure",
+     "log": [
+        (None, "Pip's Adventure: a pixel-art side-scroller with three levels, an ending and chiptune music. Start it from Pip or the Play button at the top."),
+        (None, "Level 1: a porridge-eating duel against a forest troll."),
+        (None, "Level 2: ice fishing against the Santa elves, with tug-of-war reeling, snowballs, eel thieves and tangled lines."),
+        (None, "Level 3: goblin whack-a-mole with eight holes and wooden decoys."),
+        (None, "Walk, jump and explore between the levels. Five secret coins are hidden along the way."),
+        (None, "Shared high scores: the fastest time wins. Works with keyboard, mouse and touch."),
+        (None, "Pip asks if you want to play when you open the page."),
+     ]},
 ]
 # Earlier releases' changes, for the folded log (the 2.1 cards above stay as they were announced).
 EARLIER_LOG = [
@@ -88,7 +107,7 @@ def release(cfg=None):
     if req:
         r["title"] = r.get("title_requests", r["title"])
         r["cta_pip"], r["cta_label"] = True, r.get("cta_requests", r["cta_label"])
-    log = [("v" + r["version"], r.get("date", ""), [t for need, t in r.get("log", []) if need in (None, *have)])]
+    log = [("v" + x["version"], x.get("date", ""), [t for need, t in x.get("log", []) if need in (None, *have)]) for x in reversed(RELEASES)]
     log += [("v" + v, d, lines) for v, d, lines in EARLIER_LOG]
     r["log_html"] = "".join(
         f'<h4>{html.escape(v)}<span>{html.escape(d)}</span></h4><ul>' + "".join(f"<li>{html.escape(t)}</li>" for t in lines) + "</ul>"
@@ -110,7 +129,8 @@ def overlay_html(cfg=None):
         for i, (ico, t, d) in enumerate(r["features"]))
     v = html.escape(r["version"])
     # The main button opens a tab, or (cta_pip) closes the intro and opens Pip's request form.
-    go = (f'<button type="button" class="ix-go" data-intro-close data-pip-idea>{html.escape(r["cta_label"])}</button>' if r.get("cta_pip")
+    go = (f'<button type="button" class="ix-go" data-intro-close data-play-game>{html.escape(r["cta_label"])}</button>' if r.get("cta_game")
+          else f'<button type="button" class="ix-go" data-intro-close data-pip-idea>{html.escape(r["cta_label"])}</button>' if r.get("cta_pip")
           else f'<a class="ix-go" href="#{html.escape(r["cta_tab"])}" data-intro-close>{html.escape(r["cta_label"])}</a>')
     return """
 <div id="intro" class="ix" role="dialog" aria-modal="true" aria-labelledby="ix-title" hidden data-version="__KEY__">
