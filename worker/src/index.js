@@ -123,13 +123,23 @@ async function handleAdmin(req, env, url) {
 async function authorised(req, env) {
   const h = req.headers.get('Authorization') || '';
   if (!h.startsWith('Basic ')) return false;
-  let pass = '';
-  try { const dec = new TextDecoder().decode(Uint8Array.from(atob(h.slice(6)), c => c.charCodeAt(0))); pass = dec.slice(dec.indexOf(':') + 1); }
-  catch { return false; }
-  const [a, b] = await Promise.all([sha256(pass), sha256(env.ADMIN_PASSWORD)]);
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
+  // Browsers send "user:password" in base64, as UTF-8 (most) or Latin-1 (some, for letters like æ ø å).
+  // Spaces or line breaks around the saved password (easy to paste into a GitHub secret) are ignored.
+  const tries = [];
+  try {
+    const raw = atob(h.slice(6).trim());
+    const utf8 = new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0)));
+    for (const s of [utf8, raw]) tries.push(s.slice(s.indexOf(':') + 1).trim());
+  } catch { return false; }
+  const want = await sha256(String(env.ADMIN_PASSWORD).trim());
+  let ok = false;
+  for (const p of tries) {
+    const got = await sha256(p);
+    let diff = 0;
+    for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+    ok = ok || diff === 0;
+  }
+  return ok;
 }
 
 async function loadAll(env) {
