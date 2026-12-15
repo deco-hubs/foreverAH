@@ -317,6 +317,7 @@ tr.pip-peek > td { background:#1f2a33 !important; transition:background .4s; }
 .pip-say .pip-idea { display:block; margin-top:2px; }
 .pip-say .pip-idea button { border-color:#6a5426; background:none; color:var(--muted); }
 .pip-say .pip-idea button:hover { color:#ffe08a; border-color:var(--accent); }
+.pip-say .pip-idea button.pip-play { color:#1a1408; background:linear-gradient(180deg, #ffe08a, #e2b048); border-color:#9c6d16; font-weight:700; }
 .pip-bubble.asking { width:min(290px, 86vw); max-width:none; padding-right:12px; }
 .pip-bubble.asking .pip-x { display:none; }
 .pip-form { margin:0; } .pip-form label { display:block; font-weight:600; margin-bottom:5px; }
@@ -359,6 +360,14 @@ tr.pip-peek > td { background:#1f2a33 !important; transition:background .4s; }
 @keyframes piplamp { 50% { opacity:.55; } }
 @keyframes piphop { 40% { transform:translateY(-10px); } }
 @keyframes pippop { from { opacity:0; transform:translate(-50%, 6px) scale(.9); } }
+
+
+.play-game { margin-top:10px; font:700 13px/1 system-ui, sans-serif; letter-spacing:.03em; color:#1a1408; cursor:pointer;
+  padding:10px 16px; border-radius:999px; border:0; background:linear-gradient(180deg, #ffe08a, #e2b048 60%, #b8862a);
+  box-shadow:0 3px 0 #7a5410, 0 0 16px #e2b04855; text-shadow:none; }
+.play-game:hover, .play-game:focus-visible { box-shadow:0 3px 0 #7a5410, 0 0 24px #e2b048aa; outline:none; filter:brightness(1.06); }
+.play-game:active { transform:translateY(2px); box-shadow:0 1px 0 #7a5410; }
+@media (max-width:640px) { .play-game { font-size:12px; padding:8px 13px; margin-top:7px; } }
 
 
 .shop { margin:0 0 22px; } .shop h3 { font-family:var(--serif); font-weight:600; margin:14px 0 2px; font-size:18px; color:#f3dfa6; }
@@ -489,8 +498,8 @@ img.wicon { width:18px; height:18px; border-radius:4px; vertical-align:-4px; mar
   <line x1="-10" y1="-2" x2="10" y2="-2" stroke="#3f2b1b" stroke-width="1.5"/>
   <circle cx="0" cy="-12" r="4" fill="#e0b04f"/>
 </g>
-</svg><button type="button" class="whatsnew" data-intro-open aria-haspopup="dialog"><span aria-hidden="true">✦</span> What's new in v2.2</button><div class="hero-text"><h1>The Night Market</h1>
-<p class="sub">Forever Auction House · EU · ruleset 2 · Horde (house 114) · snapshot <time data-utc="2026-12-15T12:03:00+00:00">15 Dec 2026 12:03 UTC</time></p></div></header>
+</svg><button type="button" class="whatsnew" data-intro-open aria-haspopup="dialog"><span aria-hidden="true">✦</span> What's new in v2.3</button><div class="hero-text"><h1>The Night Market</h1>
+<p class="sub">Forever Auction House · EU · ruleset 2 · Horde (house 114) · snapshot <time data-utc="2026-12-15T12:03:00+00:00">15 Dec 2026 12:03 UTC</time></p><button type="button" class="play-game" data-play-game aria-haspopup="dialog"><span aria-hidden="true">🎮</span> Play Pip’s Adventure</button></div></header>
 
 <div class="whale-alert" role="status" data-whale-key="2026-12-15T11:03:00+00:00|260813|14">
 <button type="button" class="whale-scene" aria-label="Make the whale spout">
@@ -4837,7 +4846,7 @@ isn't counted as whales. Supply is corrected for the usual day/night cycle first
 <p class="small muted" style="margin-top:40px">Data: Blizzard Battle.net API (undocumented WoW: Forever endpoints), checked every 20 minutes by GitHub Actions. Item names link to Wowhead's WoW: Forever database.</p>
 </main>
 
-<div id="intro" class="ix" role="dialog" aria-modal="true" aria-labelledby="ix-title" hidden data-version="2.2+requests">
+<div id="intro" class="ix" role="dialog" aria-modal="true" aria-labelledby="ix-title" hidden data-version="2.3">
   <div class="ix-backdrop" data-intro-close></div>
   <div class="ix-coins" aria-hidden="true"></div>
   <div class="ix-card">
@@ -4855,14 +4864,14 @@ isn't counted as whales. Supply is corrected for the usual day/night cycle first
         <path d="M100 4v14M100 182v14M4 100h14M182 100h14M32 32l10 10M158 158l10 10M32 168l10-10M158 42l10-10"/>
       </g>
     </svg>
-      <h2 id="ix-title" class="ix-ver" aria-label="Version 2.2"><span class="ix-shine">v2.2</span></h2>
+      <h2 id="ix-title" class="ix-ver" aria-label="Version 2.3"><span class="ix-shine">v2.3</span></h2>
     </div>
-    <p class="ix-title">Pip takes requests</p>
-    <p class="ix-sub">Every item on the auction house now has a price history and its own page.</p>
-    <ul class="ix-feats"><li style="--i:0"><span class="ix-ico" aria-hidden="true">✦</span><b>Suggest a feature</b><span>Click Pip and choose “Suggest a feature”. Write your idea, add your name if you like, and Pip carries it to the market keeper.</span></li><li style="--i:1"><span class="ix-ico" aria-hidden="true">❖</span><b>Search everything</b><span>Press / to search every item on the auction house, about 2 000 of them, not only the ones on the tabs.</span></li><li style="--i:2"><span class="ix-ico" aria-hidden="true">✧</span><b>Item pages</b><span>Click any item name for a big chart, its cheapest and dearest hours, its vendor price and what it&#x27;s used for.</span></li><li style="--i:3"><span class="ix-ico" aria-hidden="true">◈</span><b>BoE gear and books</b><span>Rare and epic armour and weapons, and the Dire Maul books, are priced hourly, with each random-suffix variant listed.</span></li><li style="--i:4"><span class="ix-ico" aria-hidden="true">✦</span><b>Today&#x27;s moves</b><span>The Investments tab now opens with a short list of what to sell, buy or wait on today.</span></li><li style="--i:5"><span class="ix-ico" aria-hidden="true">❖</span><b>Pip keeps busy</b><span>Between tips Pip strolls, checks prices with a magnifying glass, naps and reads. Click a napping Pip to wake him.</span></li></ul>
-    <details class="ix-log"><summary>Everything new since v2.0</summary><h4>v2.2<span>15 Dec</span></h4><ul><li>Pip takes feature requests: click Pip and choose “Suggest a feature”.</li><li>Search box (press /) for every item on the auction house, with arrow keys and Enter.</li><li>Item pages: price, lowest buyout, listings, a large chart, trend and supply, the item&#x27;s cheapest and dearest hours, vendor price (and whether the vendor beats the auction house) and common uses. Ctrl-click a name to open Wowhead instead.</li><li>Every commodity on the auction house is recorded hourly, not just the ones on the tabs.</li><li>Rare, epic and legendary BoE armour and weapons are recorded, with a Variants table on each item page.</li><li>Dire Maul class books, Foror&#x27;s Compendium and the librams are recorded too.</li><li>Item icons next to item names.</li><li>Whale watch and Pip&#x27;s deals cover every material on the auction house.</li><li>Buying rushes are grouped as one row, and the Whale watch table is shorter.</li><li>Investments: a Today&#x27;s moves table at the top, and items changed by the Dec 11 flask hotfix are priced from the hotfix on.</li><li>Crafting: shopping lists priced live, with buy now and wait flags.</li><li>Pip strolls, inspects prices, naps and reads between tips.</li><li>A coin-stack icon for the browser tab and phone home screens.</li><li>Shorter pages: columns without enough history and long lists are folded away, and a misaligned table on phones is fixed.</li></ul><h4>v2.1<span>13 Dec</span></h4><ul><li>Pip the market fox points at deals when you sit idle; click him for a tip.</li><li>Whale watch: big buyouts and dumps, with an alert banner, item badges and a table on the Trends tab.</li><li>Trends tab: switch between 1, 7, 14 and 30-day windows.</li><li>The site is now The Night Market. Investments opens first with Trends beside it, the tab bar scrolls sideways, and trend rows open their price chart.</li><li>Price updates retry when Blizzard&#x27;s servers hiccup.</li></ul></details>
+    <p class="ix-title">Pip&#x27;s Adventure</p>
+    <p class="ix-sub">A little pixel-art game: help Pip carry his gold home.</p>
+    <ul class="ix-feats"><li style="--i:0"><span class="ix-ico" aria-hidden="true">✦</span><b>Porridge duel</b><span>Out-eat a shaggy forest troll: 100 spoonfuls, as fast as you can.</span></li><li style="--i:1"><span class="ix-ico" aria-hidden="true">❖</span><b>Ice fishing</b><span>Tug-of-war with Stonescale Eels while the Santa elves throw snowballs and sneak eels from your bucket.</span></li><li style="--i:2"><span class="ix-ico" aria-hidden="true">✧</span><b>Goblin bonk</b><span>Bonk greedy goblins with Pip&#x27;s magnifying glass. Leave the wooden decoys alone!</span></li><li style="--i:3"><span class="ix-ico" aria-hidden="true">◈</span><b>High scores</b><span>The fastest total time wins. Rumour has it there are five secret coins along the way…</span></li></ul>
+    <details class="ix-log"><summary>Everything new since v2.0</summary><h4>v2.3<span>15 Dec</span></h4><ul><li>Pip&#x27;s Adventure: a pixel-art side-scroller with three levels, an ending and chiptune music. Start it from Pip or the Play button at the top.</li><li>Level 1: a porridge-eating duel against a forest troll.</li><li>Level 2: ice fishing against the Santa elves, with tug-of-war reeling, snowballs, eel thieves and tangled lines.</li><li>Level 3: goblin whack-a-mole with eight holes and wooden decoys.</li><li>Walk, jump and explore between the levels. Five secret coins are hidden along the way.</li><li>Shared high scores: the fastest time wins. Works with keyboard, mouse and touch.</li><li>Pip asks if you want to play when you open the page.</li></ul><h4>v2.2<span>15 Dec</span></h4><ul><li>Pip takes feature requests: click Pip and choose “Suggest a feature”.</li><li>Search box (press /) for every item on the auction house, with arrow keys and Enter.</li><li>Item pages: price, lowest buyout, listings, a large chart, trend and supply, the item&#x27;s cheapest and dearest hours, vendor price (and whether the vendor beats the auction house) and common uses. Ctrl-click a name to open Wowhead instead.</li><li>Every commodity on the auction house is recorded hourly, not just the ones on the tabs.</li><li>Rare, epic and legendary BoE armour and weapons are recorded, with a Variants table on each item page.</li><li>Dire Maul class books, Foror&#x27;s Compendium and the librams are recorded too.</li><li>Item icons next to item names.</li><li>Whale watch and Pip&#x27;s deals cover every material on the auction house.</li><li>Buying rushes are grouped as one row, and the Whale watch table is shorter.</li><li>Investments: a Today&#x27;s moves table at the top, and items changed by the Dec 11 flask hotfix are priced from the hotfix on.</li><li>Crafting: shopping lists priced live, with buy now and wait flags.</li><li>Pip strolls, inspects prices, naps and reads between tips.</li><li>A coin-stack icon for the browser tab and phone home screens.</li><li>Shorter pages: columns without enough history and long lists are folded away, and a misaligned table on phones is fixed.</li></ul><h4>v2.1<span>13 Dec</span></h4><ul><li>Pip the market fox points at deals when you sit idle; click him for a tip.</li><li>Whale watch: big buyouts and dumps, with an alert banner, item badges and a table on the Trends tab.</li><li>Trends tab: switch between 1, 7, 14 and 30-day windows.</li><li>The site is now The Night Market. Investments opens first with Trends beside it, the tab bar scrolls sideways, and trend rows open their price chart.</li><li>Price updates retry when Blizzard&#x27;s servers hiccup.</li></ul></details>
     <div class="ix-actions">
-      <button type="button" class="ix-go" data-intro-close data-pip-idea>Tell Pip an idea</button>
+      <button type="button" class="ix-go" data-intro-close data-play-game>Play Pip&#x27;s Adventure</button>
       <button type="button" class="ix-skip" data-intro-close>Close</button>
     </div>
   </div>
@@ -4912,7 +4921,7 @@ isn't counted as whales. Supply is corrected for the usual day/night cycle first
 </svg></span></button>
 </div>
 <button type="button" class="pip-call" hidden aria-label="Call Pip back" title="Call Pip back">🏮</button>
-<script type="application/json" id="pip-data">{"deals":[{"id":785,"name":"Mageroyal","tab":"herbs","price":"59c","avg":"92c","off":36,"note":""},{"id":248822,"name":"Death Lotus","tab":"raid-prep","price":"2g 84s","avg":"4g 39s","off":35,"note":"It's on your investment watchlist."},{"id":13445,"name":"Elixir of Superior Defense","tab":"raid-prep","price":"13s","avg":"18s 99c","off":32,"note":""},{"id":12808,"name":"Essence of Undeath","tab":"enchanting","price":"40s 5c","avg":"56s 36c","off":29,"note":""},{"id":12811,"name":"Righteous Orb","tab":"enchanting","price":"2g 90s","avg":"3g 87s","off":25,"note":""},{"id":2452,"name":"Swiftthistle","tab":"herbs","price":"5s 12c","avg":"6s 54c","off":22,"note":""},{"id":3818,"name":"Fadeleaf","tab":"herbs","price":"5s 91c","avg":"7s 59c","off":22,"note":""},{"id":6358,"name":"Oily Blackmouth","tab":"fishing","price":"93c","avg":"1s 18c","off":22,"note":""},{"id":12365,"name":"Dense Stone","tab":"blacksmithing","price":"6s 45c","avg":"8s 25c","off":22,"note":""},{"id":15407,"name":"Cured Rugged Hide","tab":"cloth-and-leather","price":"11g 52s","avg":"14g 35s","off":20,"note":""}],"idle":25,"min":15,"p":{"2447":[48,50],"765":[19,19],"2449":[89,101],"785":[59,92],"2450":[155,154],"2452":[512,654],"2453":[82,70],"3820":[297,266],"3355":[282,98],"3369":[1389,1532],"3356":[401,390],"3357":[310,381],"3818":[591,759],"3821":[639,730],"3358":[561,598],"3819":[3194,3158],"4625":[2438,2264],"8831":[1087,1136],"8836":[4345,4194],"8838":[2286,2344],"8839":[5890,4966],"8845":[7105,7481],"8846":[8173,7326],"13464":[2350,2494],"13463":[7868,6099],"13465":[1488,1526],"13466":[2041,2180],"13467":[1705,1866],"13468":[183343,135920],"2770":[198,213],"2771":[212,215],"2772":[424,434],"2775":[878,866],"2776":[1468,1708],"3858":[1191,1174],"7911":[2176,2219],"10620":[2109,1934],"11370":[5053,3704],"2840":[218,222],"3576":[219,222],"2841":[239,252],"3575":[487,477],"3859":[925,1025],"2842":[471,562],"3577":[1348,1602],"3860":[1266,1274],"6037":[2309,2388],"12359":[2355,2127],"11371":[47192,33450],"12360":[274045,299847],"12363":[127749,136566],"2589":[22,25],"2592":[195,208],"4306":[199,200],"4338":[473,490],"14047":[523,499],"14256":[6842,7294],"2934":[15,16],"2318":[40,46],"2319":[126,133],"4234":[273,289],"4304":[537,580],"8170":[1423,1470],"783":[73,82],"4232":[501,520],"4235":[1194,1284],"8169":[578,522],"8171":[1576,507],"4231":[145,154],"4233":[684,706],"4236":[1412,1615],"8172":[1100,1064],"15407":[115220,143568],"4305":[859,865],"4339":[2545,2564],"14048":[2781,2805],"13422":[201,178],"6359":[52,36],"6358":[93,118],"6522":[373,337],"13759":[128,139],"13760":[314,219],"13889":[695,697],"13754":[37,44],"13893":[1489,1650],"13755":[183,229],"13758":[22,15],"13888":[653,744],"8365":[73,54],"4603":[87,35],"6362":[4,5],"6308":[17,17],"6361":[15,15],"6317":[584,150],"6289":[5,5],"6303":[40,38],"6291":[97,84],"13423":[235,163],"6371":[54,47],"6370":[252,302],"7969":[300,276],"7967":[11300,10168],"7912":[177,160],"7966":[775,730],"13926":[12461,12070],"248822":[28491,43906],"248821":[17660,6190],"248823":[14268,6276],"7068":[2794,3230],"4402":[3381,2764],"7067":[5995,5108],"7080":[37463,39496],"274273":[335890,288974],"274274":[367999,328264],"274275":[316092,300199],"274276":[388032,299971],"13510":[373900,351112],"13511":[379937,350296],"13512":[361482,348358],"13513":[203064,206298],"13457":[11584,12001],"13452":[8144,8812],"13454":[19500,19878],"13444":[18700,19432],"13928":[244,299],"13931":[189,133],"13934":[1299,1370],"14343":[6734,7696],"14344":[19456,21244],"16202":[11296,12402],"16203":[32930,34991],"16204":[1342,1513],"20725":[434991,454743],"12811":[29096,38719],"12803":[57609,57025],"12808":[4005,5636],"7076":[15406,14712],"7078":[4195,4300],"7082":[6775,8403],"13446":[3895,3707],"5634":[718,821],"3387":[16362,17063],"13455":[3484,3466],"13445":[1300,1899],"9206":[12064,11787],"12365":[645,825],"12404":[881,1033],"12643":[811,999],"18262":[28899,35075],"7910":[6180,5559],"7077":[8482,8082]},"ambient":true,"req":"https://night-market-requests.deco-hubs.workers.dev"}</script>
+<script type="application/json" id="pip-data">{"deals":[{"id":785,"name":"Mageroyal","tab":"herbs","price":"59c","avg":"92c","off":36,"note":""},{"id":248822,"name":"Death Lotus","tab":"raid-prep","price":"2g 84s","avg":"4g 39s","off":35,"note":"It's on your investment watchlist."},{"id":13445,"name":"Elixir of Superior Defense","tab":"raid-prep","price":"13s","avg":"18s 99c","off":32,"note":""},{"id":12808,"name":"Essence of Undeath","tab":"enchanting","price":"40s 5c","avg":"56s 36c","off":29,"note":""},{"id":12811,"name":"Righteous Orb","tab":"enchanting","price":"2g 90s","avg":"3g 87s","off":25,"note":""},{"id":2452,"name":"Swiftthistle","tab":"herbs","price":"5s 12c","avg":"6s 54c","off":22,"note":""},{"id":3818,"name":"Fadeleaf","tab":"herbs","price":"5s 91c","avg":"7s 59c","off":22,"note":""},{"id":6358,"name":"Oily Blackmouth","tab":"fishing","price":"93c","avg":"1s 18c","off":22,"note":""},{"id":12365,"name":"Dense Stone","tab":"blacksmithing","price":"6s 45c","avg":"8s 25c","off":22,"note":""},{"id":15407,"name":"Cured Rugged Hide","tab":"cloth-and-leather","price":"11g 52s","avg":"14g 35s","off":20,"note":""}],"idle":25,"min":15,"p":{"2447":[48,50],"765":[19,19],"2449":[89,101],"785":[59,92],"2450":[155,154],"2452":[512,654],"2453":[82,70],"3820":[297,266],"3355":[282,98],"3369":[1389,1532],"3356":[401,390],"3357":[310,381],"3818":[591,759],"3821":[639,730],"3358":[561,598],"3819":[3194,3158],"4625":[2438,2264],"8831":[1087,1136],"8836":[4345,4194],"8838":[2286,2344],"8839":[5890,4966],"8845":[7105,7481],"8846":[8173,7326],"13464":[2350,2494],"13463":[7868,6099],"13465":[1488,1526],"13466":[2041,2180],"13467":[1705,1866],"13468":[183343,135920],"2770":[198,213],"2771":[212,215],"2772":[424,434],"2775":[878,866],"2776":[1468,1708],"3858":[1191,1174],"7911":[2176,2219],"10620":[2109,1934],"11370":[5053,3704],"2840":[218,222],"3576":[219,222],"2841":[239,252],"3575":[487,477],"3859":[925,1025],"2842":[471,562],"3577":[1348,1602],"3860":[1266,1274],"6037":[2309,2388],"12359":[2355,2127],"11371":[47192,33450],"12360":[274045,299847],"12363":[127749,136566],"2589":[22,25],"2592":[195,208],"4306":[199,200],"4338":[473,490],"14047":[523,499],"14256":[6842,7294],"2934":[15,16],"2318":[40,46],"2319":[126,133],"4234":[273,289],"4304":[537,580],"8170":[1423,1470],"783":[73,82],"4232":[501,520],"4235":[1194,1284],"8169":[578,522],"8171":[1576,507],"4231":[145,154],"4233":[684,706],"4236":[1412,1615],"8172":[1100,1064],"15407":[115220,143568],"4305":[859,865],"4339":[2545,2564],"14048":[2781,2805],"13422":[201,178],"6359":[52,36],"6358":[93,118],"6522":[373,337],"13759":[128,139],"13760":[314,219],"13889":[695,697],"13754":[37,44],"13893":[1489,1650],"13755":[183,229],"13758":[22,15],"13888":[653,744],"8365":[73,54],"4603":[87,35],"6362":[4,5],"6308":[17,17],"6361":[15,15],"6317":[584,150],"6289":[5,5],"6303":[40,38],"6291":[97,84],"13423":[235,163],"6371":[54,47],"6370":[252,302],"7969":[300,276],"7967":[11300,10168],"7912":[177,160],"7966":[775,730],"13926":[12461,12070],"248822":[28491,43906],"248821":[17660,6190],"248823":[14268,6276],"7068":[2794,3230],"4402":[3381,2764],"7067":[5995,5108],"7080":[37463,39496],"274273":[335890,288974],"274274":[367999,328264],"274275":[316092,300199],"274276":[388032,299971],"13510":[373900,351112],"13511":[379937,350296],"13512":[361482,348358],"13513":[203064,206298],"13457":[11584,12001],"13452":[8144,8812],"13454":[19500,19878],"13444":[18700,19432],"13928":[244,299],"13931":[189,133],"13934":[1299,1370],"14343":[6734,7696],"14344":[19456,21244],"16202":[11296,12402],"16203":[32930,34991],"16204":[1342,1513],"20725":[434991,454743],"12811":[29096,38719],"12803":[57609,57025],"12808":[4005,5636],"7076":[15406,14712],"7078":[4195,4300],"7082":[6775,8403],"13446":[3895,3707],"5634":[718,821],"3387":[16362,17063],"13455":[3484,3466],"13445":[1300,1899],"9206":[12064,11787],"12365":[645,825],"12404":[881,1033],"12643":[811,999],"18262":[28899,35075],"7910":[6180,5559],"7077":[8482,8082]},"ambient":true,"req":"https://night-market-requests.deco-hubs.workers.dev","game":true}</script>
 <div class="ip-back" id="ip" hidden>
   <div class="ip" role="dialog" aria-modal="true" aria-labelledby="ip-title" tabindex="-1">
     <button type="button" class="ip-close" aria-label="Close item page">×</button>
@@ -5146,9 +5155,10 @@ document.querySelectorAll('time[data-utc]').forEach(t => {
     setTimeout(() => { if (!asking) { root.classList.add('pointing'); talk(dealText(d, false) + (tail || '')); } }, t * 1000);
   }
   const IDEA = '<span class="pip-idea"><button type="button" data-idea="1">💡 Suggest a feature</button></span>';
+  const PLAY = '<span class="pip-idea"><button type="button" class="pip-play" data-play-game="1">🎮 Play Pip’s Adventure</button></span>';
   function tip(fromClick) {
     stopAct(); clearTimeout(wanderT); clearTimeout(homeT);
-    const tail = fromClick && D.req ? IDEA : '';
+    const tail = fromClick ? (D.game ? PLAY : '') + (D.req ? IDEA : '') : '';
     if (!D.deals.length) { busy = true; talk((fromClick ? 'No bargains right now. Prices look fair tonight, so keep your gold in your pouch.'
         : 'Quiet night at the market. Nothing ' + D.min + '% under its usual weekly price yet.') + tail); homeT = setTimeout(goHome, tail ? 10000 : 7000); return; }
     const d = D.deals[nth++ % D.deals.length];
@@ -5204,6 +5214,19 @@ document.querySelectorAll('time[data-utc]').forEach(t => {
       : err === 'full' ? 'My satchel is full for today. Try again tomorrow?'
       : err === 'too_long' ? 'That’s a bit long for my satchel. Can you trim it a little?'
       : 'Hmm, I couldn’t reach the market keeper. Try again in a bit?';
+  }
+  function offerGame() {   // once per visit, when the page opens: Pip asks if you want to play his game
+    if (!D.game) return;
+    try { if (sessionStorage.getItem('foreverah-pip-game-offered')) return; } catch (e) {}
+    const tryOffer = n => {
+      const blocked = document.querySelector('#intro:not([hidden])') || document.querySelector('.pa:not([hidden])') || busy || doing || root.hidden;
+      if (blocked) { if (n < 80) setTimeout(() => tryOffer(n + 1), 1500); return; }
+      try { sessionStorage.setItem('foreverah-pip-game-offered', '1'); } catch (e) {}
+      stopAct(); clearSpot(); clearTimeout(wanderT); clearTimeout(homeT); busy = true;
+      talk('Psst! Fancy an adventure? Help me carry my gold home through the forest, over the ice and under the mountain!' + PLAY);
+      homeT = setTimeout(goHome, 15000);
+    };
+    setTimeout(() => tryOffer(0), 2600);
   }
   function askForIdeas() {   // now and then, unprompted
     askedOnce = true; busy = true;
@@ -5295,15 +5318,45 @@ document.querySelectorAll('time[data-utc]').forEach(t => {
   say.addEventListener('click', e => {
     const b = e.target.closest('[data-show]'); if (b) return show(b.dataset.show);
     if (e.target.closest('[data-idea]')) return openForm();
+    if (e.target.closest('[data-play-game]')) return goHome();
     if (e.target.closest('[data-cancel]')) return closeForm();
   });
   function start() {
     root.hidden = false;
     x = -80; y = floorY(); root.style.transform = `translate(${x}px, ${y}px)`;
     requestAnimationFrame(() => { root.classList.add('ready'); place(24 + Math.random() * 120, floorY(), 80); });
-    next(4000 + Math.random() * 3000); poke();
+    next(4000 + Math.random() * 3000); poke(); offerGame();
   }
   if (off()) call.hidden = false; else setTimeout(start, 1500);
+})();
+</script>
+<script>
+(() => {   // Pip's Adventure loader
+  const C = {"src":"game.js?v=2257177520","scores":"https://night-market-requests.deco-hubs.workers.dev/scores","eel":201};
+  let loading = null;
+  function load() {
+    if (window.PipAdventure) return Promise.resolve();
+    if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = C.src; s.async = true;
+      s.onload = ok; s.onerror = () => { loading = null; no(new Error('load')); }; document.head.appendChild(s); });
+    return loading;
+  }
+  const errText = e => ({ slow_down: 'Lots of scores at once. Try again in a little while.', name: 'Pick another name (2 to 16 letters).',
+    odd: 'That run looks odd, so it wasn’t saved.' }[e] || 'Couldn’t save the score. Try again?');
+  const scores = C.scores ? {
+    async get() { const r = await fetch(C.scores, { cache: 'no-store' }); const j = await r.json(); if (!r.ok) throw new Error('get'); return j.top || []; },
+    async submit(name, ms, splits, extra) {
+      const r = await fetch(C.scores, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ name, ms, splits }, extra || {})) });
+      const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(errText(j.error)); return j;
+    },
+  } : undefined;
+  window.openPipGame = function () {
+    load().then(() => window.PipAdventure.open({ scores, eelPrice: C.eel || undefined }))
+      .catch(() => { const b = document.querySelector('.play-game'); if (b) b.textContent = 'Couldn’t load the game. Reload and try again?'; });
+  };
+  document.addEventListener('click', e => { if (e.target.closest('[data-play-game]')) { e.preventDefault(); window.openPipGame(); } });
+  document.addEventListener('pointerover', e => { if (e.target.closest && e.target.closest('[data-play-game]')) load().catch(() => {}); });
+  (window.requestIdleCallback || (f => setTimeout(f, 4000)))(() => load().catch(() => {}));
+  if (location.hash === '#play') window.openPipGame();
 })();
 </script>
 <script>
