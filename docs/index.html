@@ -162,8 +162,18 @@ details.explain > summary { cursor:pointer; color:var(--muted); font-size:13px; 
 .ix-feats li b { font-family:var(--serif); color:#f6e6b4; font-size:15px; }
 .ix-feats li span:last-child { grid-column:2; font-size:12px; color:var(--muted); line-height:1.4; }
 .ix-ico { color:var(--accent); grid-row:span 2; font-size:16px; line-height:1.3; }
+.ix-log { position:relative; margin:14px 0 0; text-align:left; border:1px solid var(--line); border-radius:12px; background:#11151c; }
+.ix-log summary { cursor:pointer; padding:9px 12px; color:#f6e6b4; font-family:var(--serif); font-size:14px; list-style:none; }
+.ix-log summary::-webkit-details-marker { display:none; }
+.ix-log summary::before { content:"▸"; display:inline-block; width:14px; color:var(--accent); transition:transform .2s; }
+.ix-log[open] summary::before { transform:rotate(90deg); }
+.ix-log summary:focus-visible { outline:2px solid var(--accent); border-radius:12px; }
+.ix-log h4 { margin:4px 12px 2px; color:var(--accent); font:600 13px/1.4 system-ui, sans-serif; letter-spacing:.04em; }
+.ix-log h4 span { color:var(--muted); font-weight:400; margin-left:8px; }
+.ix-log ul { margin:0 0 8px; padding:0 14px 0 30px; color:#cfc5ae; font-size:12.5px; line-height:1.45; }
+.ix-log li { margin:3px 0; }
 .ix-actions { position:relative; display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
-.ix-go { text-decoration:none; font-weight:700; color:#1a1408; padding:10px 18px; border-radius:999px;
+.ix-go { font:inherit; border:0; cursor:pointer; text-decoration:none; font-weight:700; color:#1a1408; padding:10px 18px; border-radius:999px;
   background:linear-gradient(180deg, #ffe08a, #e2b048 60%, #b8862a); box-shadow:0 4px 18px #e2b04855, inset 0 1px 0 #fff6; }
 .ix-go:hover, .ix-go:focus-visible { box-shadow:0 4px 26px #e2b048aa, inset 0 1px 0 #fff6; outline:none; }
 .ix-skip { font:inherit; color:var(--muted); background:transparent; border:1px solid var(--line); border-radius:999px; padding:10px 16px; cursor:pointer; }
@@ -181,6 +191,7 @@ details.explain > summary { cursor:pointer; color:var(--muted); font-size:13px; 
   .ix.play .ix-title { animation:ixUp .6s ease 1.35s both; }
   .ix.play .ix-sub { animation:ixUp .6s ease 1.5s both; }
   .ix.play .ix-feats li { animation:ixUp .55s ease both; animation-delay:calc(1.7s + var(--i) * .12s); }
+  .ix.play .ix-log { animation:ixUp .6s ease 2.2s both; }
   .ix.play .ix-actions { animation:ixUp .6s ease 2.3s both; }
   .ix.play .ix-go { animation:ixUp .6s ease 2.3s both, ixGlow 2.4s ease-in-out 3s infinite; }
   .ix-coin { animation:ixFall var(--d) cubic-bezier(.45,0,.75,1) var(--w) both; }
@@ -303,6 +314,22 @@ tr.pip-peek > td { background:#1f2a33 !important; transition:background .4s; }
 .pip.reading .pip-arm, .pip.reading .pip-larm { display:none; } .pip.reading .pip-book { display:inline; }
 .pip.reading .pip-head { transform:translateY(1.5px) rotate(4deg); transform-box:view-box; transform-origin:32px 40px; }
 .pip.resting .pip-eyes { display:none; } .pip.resting .pip-sleepy, .pip.resting .pip-zz { display:inline; }
+.pip-say .pip-idea { display:block; margin-top:2px; }
+.pip-say .pip-idea button { border-color:#6a5426; background:none; color:var(--muted); }
+.pip-say .pip-idea button:hover { color:#ffe08a; border-color:var(--accent); }
+.pip-bubble.asking { width:min(290px, 86vw); max-width:none; padding-right:12px; }
+.pip-bubble.asking .pip-x { display:none; }
+.pip-form { margin:0; } .pip-form label { display:block; font-weight:600; margin-bottom:5px; }
+.pip-form textarea, .pip-form input { display:block; box-sizing:border-box; width:100%; font:inherit; font-size:13px; color:var(--fg);
+  background:#12110d; border:1px solid #4a4030; border-radius:7px; padding:6px 8px; margin-top:5px; }
+.pip-form textarea { resize:vertical; min-height:74px; max-height:40vh; }
+.pip-form textarea:focus, .pip-form input:focus { outline:none; border-color:var(--accent); }
+.pip-form .pip-hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+.pip-form .pip-row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.pip-form .pip-row .pip-count { margin-left:auto; font-size:11px; color:var(--muted); }
+.pip-form button[disabled] { opacity:.6; cursor:wait; }
+.pip-form .pip-msg { display:block; font-size:12px; color:#f0b890; margin-top:4px; min-height:0; }
+.pip-form .pip-msg:empty { display:none; }
 .pip-bubble.thinking { border-style:dashed; border-color:#7a6b4c; background:#17150f; font-style:italic; padding-right:12px; }
 .pip-bubble.thinking .pip-x { display:none; } .pip-bubble.thinking::after { border-top-color:#7a6b4c; }
 .pip.below .pip-bubble.thinking::after { border-bottom-color:#7a6b4c; }
@@ -462,7 +489,7 @@ img.wicon { width:18px; height:18px; border-radius:4px; vertical-align:-4px; mar
   <line x1="-10" y1="-2" x2="10" y2="-2" stroke="#3f2b1b" stroke-width="1.5"/>
   <circle cx="0" cy="-12" r="4" fill="#e0b04f"/>
 </g>
-</svg><button type="button" class="whatsnew" data-intro-open aria-haspopup="dialog"><span aria-hidden="true">✦</span> What's new in v2.1</button><div class="hero-text"><h1>The Night Market</h1>
+</svg><button type="button" class="whatsnew" data-intro-open aria-haspopup="dialog"><span aria-hidden="true">✦</span> What's new in v2.2</button><div class="hero-text"><h1>The Night Market</h1>
 <p class="sub">Forever Auction House · EU · ruleset 2 · Horde (house 114) · snapshot <time data-utc="2026-12-15T11:03:00+00:00">15 Dec 2026 11:03 UTC</time></p></div></header>
 
 <div class="whale-alert" role="status" data-whale-key="2026-12-15T09:03:00+00:00|16167|11">
@@ -4770,7 +4797,7 @@ isn't counted as whales. Supply is corrected for the usual day/night cycle first
 <p class="small muted" style="margin-top:40px">Data: Blizzard Battle.net API (undocumented WoW: Forever endpoints), checked every 20 minutes by GitHub Actions. Item names link to Wowhead's WoW: Forever database.</p>
 </main>
 
-<div id="intro" class="ix" role="dialog" aria-modal="true" aria-labelledby="ix-title" hidden data-version="2.1">
+<div id="intro" class="ix" role="dialog" aria-modal="true" aria-labelledby="ix-title" hidden data-version="2.2+requests">
   <div class="ix-backdrop" data-intro-close></div>
   <div class="ix-coins" aria-hidden="true"></div>
   <div class="ix-card">
@@ -4788,13 +4815,14 @@ isn't counted as whales. Supply is corrected for the usual day/night cycle first
         <path d="M100 4v14M100 182v14M4 100h14M182 100h14M32 32l10 10M158 158l10 10M32 168l10-10M158 42l10-10"/>
       </g>
     </svg>
-      <h2 id="ix-title" class="ix-ver" aria-label="Version 2.1"><span class="ix-shine">v2.1</span></h2>
+      <h2 id="ix-title" class="ix-ver" aria-label="Version 2.2"><span class="ix-shine">v2.2</span></h2>
     </div>
-    <p class="ix-title">Meet Pip, and watch out for whales</p>
-    <p class="ix-sub">The Night Market has a new helper and a new lookout.</p>
-    <ul class="ix-feats"><li style="--i:0"><span class="ix-ico" aria-hidden="true">✦</span><b>Meet Pip</b><span>A little fox merchant now wanders the market. Stop scrolling for a moment and Pip will point you to items trading well under their usual weekly price. Click Pip for a tip.</span></li><li style="--i:1"><span class="ix-ico" aria-hidden="true">❖</span><b>Whale watch</b><span>Big buyouts and dumps are spotted automatically. A whale swims into a banner and spouts gold when one happens.</span></li><li style="--i:2"><span class="ix-ico" aria-hidden="true">✧</span><b>Whale badges</b><span>Items a whale just moved get a badge, and the Trends tab lists every sighting from the last 30 days.</span></li><li style="--i:3"><span class="ix-ico" aria-hidden="true">◈</span><b>Pip on or off</b><span>Click the × in Pip&#x27;s speech bubble to send Pip home; the lantern in the corner brings Pip back.</span></li></ul>
+    <p class="ix-title">Pip takes requests</p>
+    <p class="ix-sub">Every item on the auction house now has a price history and its own page.</p>
+    <ul class="ix-feats"><li style="--i:0"><span class="ix-ico" aria-hidden="true">✦</span><b>Suggest a feature</b><span>Click Pip and choose “Suggest a feature”. Write your idea, add your name if you like, and Pip carries it to the market keeper.</span></li><li style="--i:1"><span class="ix-ico" aria-hidden="true">❖</span><b>Search everything</b><span>Press / to search every item on the auction house, about 2 000 of them, not only the ones on the tabs.</span></li><li style="--i:2"><span class="ix-ico" aria-hidden="true">✧</span><b>Item pages</b><span>Click any item name for a big chart, its cheapest and dearest hours, its vendor price and what it&#x27;s used for.</span></li><li style="--i:3"><span class="ix-ico" aria-hidden="true">◈</span><b>BoE gear and books</b><span>Rare and epic armour and weapons, and the Dire Maul books, are priced hourly, with each random-suffix variant listed.</span></li><li style="--i:4"><span class="ix-ico" aria-hidden="true">✦</span><b>Today&#x27;s moves</b><span>The Investments tab now opens with a short list of what to sell, buy or wait on today.</span></li><li style="--i:5"><span class="ix-ico" aria-hidden="true">❖</span><b>Pip keeps busy</b><span>Between tips Pip strolls, checks prices with a magnifying glass, naps and reads. Click a napping Pip to wake him.</span></li></ul>
+    <details class="ix-log"><summary>Everything new since v2.0</summary><h4>v2.2<span>15 Dec</span></h4><ul><li>Pip takes feature requests: click Pip and choose “Suggest a feature”.</li><li>Search box (press /) for every item on the auction house, with arrow keys and Enter.</li><li>Item pages: price, lowest buyout, listings, a large chart, trend and supply, the item&#x27;s cheapest and dearest hours, vendor price (and whether the vendor beats the auction house) and common uses. Ctrl-click a name to open Wowhead instead.</li><li>Every commodity on the auction house is recorded hourly, not just the ones on the tabs.</li><li>Rare, epic and legendary BoE armour and weapons are recorded, with a Variants table on each item page.</li><li>Dire Maul class books, Foror&#x27;s Compendium and the librams are recorded too.</li><li>Item icons next to item names.</li><li>Whale watch and Pip&#x27;s deals cover every material on the auction house.</li><li>Buying rushes are grouped as one row, and the Whale watch table is shorter.</li><li>Investments: a Today&#x27;s moves table at the top, and items changed by the Dec 11 flask hotfix are priced from the hotfix on.</li><li>Crafting: shopping lists priced live, with buy now and wait flags.</li><li>Pip strolls, inspects prices, naps and reads between tips.</li><li>A coin-stack icon for the browser tab and phone home screens.</li><li>Shorter pages: columns without enough history and long lists are folded away, and a misaligned table on phones is fixed.</li></ul><h4>v2.1<span>13 Dec</span></h4><ul><li>Pip the market fox points at deals when you sit idle; click him for a tip.</li><li>Whale watch: big buyouts and dumps, with an alert banner, item badges and a table on the Trends tab.</li><li>Trends tab: switch between 1, 7, 14 and 30-day windows.</li><li>The site is now The Night Market. Investments opens first with Trends beside it, the tab bar scrolls sideways, and trend rows open their price chart.</li><li>Price updates retry when Blizzard&#x27;s servers hiccup.</li></ul></details>
     <div class="ix-actions">
-      <a class="ix-go" href="#trends" data-intro-close>Open the Trends tab</a>
+      <button type="button" class="ix-go" data-intro-close data-pip-idea>Tell Pip an idea</button>
       <button type="button" class="ix-skip" data-intro-close>Close</button>
     </div>
   </div>
@@ -4844,7 +4872,7 @@ isn't counted as whales. Supply is corrected for the usual day/night cycle first
 </svg></span></button>
 </div>
 <button type="button" class="pip-call" hidden aria-label="Call Pip back" title="Call Pip back">🏮</button>
-<script type="application/json" id="pip-data">{"deals":[{"id":13754,"name":"Raw Glossy Mightfish","tab":"fishing","price":"28c","avg":"44c","off":36,"note":""},{"id":248822,"name":"Death Lotus","tab":"raid-prep","price":"3g 10s","avg":"4g 53s","off":32,"note":"It's on your investment watchlist."},{"id":3369,"name":"Grave Moss","tab":"herbs","price":"10s 99c","avg":"15s 40c","off":29,"note":""},{"id":12808,"name":"Essence of Undeath","tab":"enchanting","price":"40s 69c","avg":"56s 52c","off":28,"note":""},{"id":13445,"name":"Elixir of Superior Defense","tab":"raid-prep","price":"13s 96c","avg":"18s 99c","off":26,"note":""},{"id":3357,"name":"Liferoot","tab":"herbs","price":"2s 88c","avg":"3s 82c","off":25,"note":""},{"id":12811,"name":"Righteous Orb","tab":"enchanting","price":"2g 94s","avg":"3g 87s","off":24,"note":""},{"id":18262,"name":"Elemental Sharpening Stone","tab":"blacksmithing","price":"2g 88s","avg":"3g 77s","off":24,"note":""},{"id":3818,"name":"Fadeleaf","tab":"herbs","price":"5s 85c","avg":"7s 63c","off":23,"note":""},{"id":12365,"name":"Dense Stone","tab":"blacksmithing","price":"6s 51c","avg":"8s 26c","off":21,"note":""}],"idle":25,"min":15,"p":{"2447":[51,50],"765":[21,19],"2449":[93,102],"785":[74,92],"2450":[125,154],"2452":[521,654],"2453":[85,70],"3820":[293,266],"3355":[324,98],"3369":[1099,1540],"3356":[388,388],"3357":[288,382],"3818":[585,763],"3821":[681,738],"3358":[585,599],"3819":[3416,3158],"4625":[2413,2245],"8831":[1003,1136],"8836":[4388,4159],"8838":[2237,2352],"8839":[5866,4924],"8845":[7179,7481],"8846":[7677,7311],"13464":[2767,2494],"13463":[7862,6087],"13465":[2304,1531],"13466":[2113,2186],"13467":[1709,1875],"13468":[183230,135920],"2770":[223,213],"2771":[209,215],"2772":[413,434],"2775":[865,866],"2776":[1472,1709],"3858":[1159,1170],"7911":[2185,2219],"10620":[2142,1928],"11370":[5105,3695],"2840":[218,223],"3576":[220,222],"2841":[240,252],"3575":[492,477],"3859":[930,1025],"2842":[486,562],"3577":[1354,1604],"3860":[1289,1274],"6037":[2277,2388],"12359":[2369,2125],"11371":[47389,33400],"12360":[268472,299947],"12363":[127803,139764],"2589":[23,25],"2592":[194,209],"4306":[200,200],"4338":[472,490],"14047":[504,499],"14256":[6924,7350],"2934":[16,16],"2318":[38,46],"2319":[124,133],"4234":[289,290],"4304":[543,582],"8170":[1426,1472],"783":[87,82],"4232":[504,520],"4235":[1202,1297],"8169":[691,522],"8171":[2579,507],"4231":[132,154],"4233":[690,706],"4236":[1419,1616],"8172":[1569,1064],"15407":[120898,143932],"4305":[861,866],"4339":[2585,2566],"14048":[2792,2806],"13422":[277,178],"6359":[51,36],"6358":[98,120],"6522":[337,337],"13759":[131,140],"13760":[324,219],"13889":[697,698],"13754":[28,44],"13893":[1495,1660],"13755":[195,229],"13758":[23,15],"13888":[649,744],"8365":[84,54],"4603":[27,35],"6362":[4,5],"6308":[18,17],"6361":[15,15],"6317":[584,150],"6289":[5,5],"6303":[29,38],"6291":[97,84],"13423":[239,163],"6371":[56,47],"6370":[250,302],"7969":[300,276],"7967":[11300,10127],"7912":[178,160],"7966":[775,730],"13926":[12946,12070],"248822":[31050,45350],"248821":[17417,6169],"248823":[15175,6071],"7068":[2959,3252],"4402":[3797,2764],"7067":[5794,5087],"7080":[37661,39886],"274273":[336084,287948],"274274":[391999,327658],"274275":[316092,300098],"274276":[388990,299971],"13510":[373996,351112],"13511":[380000,350296],"13512":[361186,347426],"13513":[208629,206459],"13457":[11336,12036],"13452":[8128,8834],"13454":[19500,19878],"13444":[18571,19478],"13928":[243,300],"13931":[209,133],"13934":[1300,1375],"14343":[6549,7728],"14344":[19554,21287],"16202":[11483,12546],"16203":[32907,35035],"16204":[1350,1525],"20725":[428317,455098],"12811":[29499,38798],"12803":[57897,56973],"12808":[4069,5652],"7076":[15644,14684],"7078":[4545,4307],"7082":[7580,8594],"13446":[3766,3686],"5634":[740,824],"3387":[16968,17088],"13455":[3505,3442],"13445":[1396,1899],"9206":[11488,11738],"12365":[651,826],"12404":[880,1034],"12643":[811,999],"18262":[28899,37785],"7910":[6274,5530],"7077":[8299,8078]},"ambient":true}</script>
+<script type="application/json" id="pip-data">{"deals":[{"id":13754,"name":"Raw Glossy Mightfish","tab":"fishing","price":"28c","avg":"44c","off":36,"note":""},{"id":248822,"name":"Death Lotus","tab":"raid-prep","price":"3g 10s","avg":"4g 53s","off":32,"note":"It's on your investment watchlist."},{"id":3369,"name":"Grave Moss","tab":"herbs","price":"10s 99c","avg":"15s 40c","off":29,"note":""},{"id":12808,"name":"Essence of Undeath","tab":"enchanting","price":"40s 69c","avg":"56s 52c","off":28,"note":""},{"id":13445,"name":"Elixir of Superior Defense","tab":"raid-prep","price":"13s 96c","avg":"18s 99c","off":26,"note":""},{"id":3357,"name":"Liferoot","tab":"herbs","price":"2s 88c","avg":"3s 82c","off":25,"note":""},{"id":12811,"name":"Righteous Orb","tab":"enchanting","price":"2g 94s","avg":"3g 87s","off":24,"note":""},{"id":18262,"name":"Elemental Sharpening Stone","tab":"blacksmithing","price":"2g 88s","avg":"3g 77s","off":24,"note":""},{"id":3818,"name":"Fadeleaf","tab":"herbs","price":"5s 85c","avg":"7s 63c","off":23,"note":""},{"id":12365,"name":"Dense Stone","tab":"blacksmithing","price":"6s 51c","avg":"8s 26c","off":21,"note":""}],"idle":25,"min":15,"p":{"2447":[51,50],"765":[21,19],"2449":[93,102],"785":[74,92],"2450":[125,154],"2452":[521,654],"2453":[85,70],"3820":[293,266],"3355":[324,98],"3369":[1099,1540],"3356":[388,388],"3357":[288,382],"3818":[585,763],"3821":[681,738],"3358":[585,599],"3819":[3416,3158],"4625":[2413,2245],"8831":[1003,1136],"8836":[4388,4159],"8838":[2237,2352],"8839":[5866,4924],"8845":[7179,7481],"8846":[7677,7311],"13464":[2767,2494],"13463":[7862,6087],"13465":[2304,1531],"13466":[2113,2186],"13467":[1709,1875],"13468":[183230,135920],"2770":[223,213],"2771":[209,215],"2772":[413,434],"2775":[865,866],"2776":[1472,1709],"3858":[1159,1170],"7911":[2185,2219],"10620":[2142,1928],"11370":[5105,3695],"2840":[218,223],"3576":[220,222],"2841":[240,252],"3575":[492,477],"3859":[930,1025],"2842":[486,562],"3577":[1354,1604],"3860":[1289,1274],"6037":[2277,2388],"12359":[2369,2125],"11371":[47389,33400],"12360":[268472,299947],"12363":[127803,139764],"2589":[23,25],"2592":[194,209],"4306":[200,200],"4338":[472,490],"14047":[504,499],"14256":[6924,7350],"2934":[16,16],"2318":[38,46],"2319":[124,133],"4234":[289,290],"4304":[543,582],"8170":[1426,1472],"783":[87,82],"4232":[504,520],"4235":[1202,1297],"8169":[691,522],"8171":[2579,507],"4231":[132,154],"4233":[690,706],"4236":[1419,1616],"8172":[1569,1064],"15407":[120898,143932],"4305":[861,866],"4339":[2585,2566],"14048":[2792,2806],"13422":[277,178],"6359":[51,36],"6358":[98,120],"6522":[337,337],"13759":[131,140],"13760":[324,219],"13889":[697,698],"13754":[28,44],"13893":[1495,1660],"13755":[195,229],"13758":[23,15],"13888":[649,744],"8365":[84,54],"4603":[27,35],"6362":[4,5],"6308":[18,17],"6361":[15,15],"6317":[584,150],"6289":[5,5],"6303":[29,38],"6291":[97,84],"13423":[239,163],"6371":[56,47],"6370":[250,302],"7969":[300,276],"7967":[11300,10127],"7912":[178,160],"7966":[775,730],"13926":[12946,12070],"248822":[31050,45350],"248821":[17417,6169],"248823":[15175,6071],"7068":[2959,3252],"4402":[3797,2764],"7067":[5794,5087],"7080":[37661,39886],"274273":[336084,287948],"274274":[391999,327658],"274275":[316092,300098],"274276":[388990,299971],"13510":[373996,351112],"13511":[380000,350296],"13512":[361186,347426],"13513":[208629,206459],"13457":[11336,12036],"13452":[8128,8834],"13454":[19500,19878],"13444":[18571,19478],"13928":[243,300],"13931":[209,133],"13934":[1300,1375],"14343":[6549,7728],"14344":[19554,21287],"16202":[11483,12546],"16203":[32907,35035],"16204":[1350,1525],"20725":[428317,455098],"12811":[29499,38798],"12803":[57897,56973],"12808":[4069,5652],"7076":[15644,14684],"7078":[4545,4307],"7082":[7580,8594],"13446":[3766,3686],"5634":[740,824],"3387":[16968,17088],"13455":[3505,3442],"13445":[1396,1899],"9206":[11488,11738],"12365":[651,826],"12404":[880,1034],"12643":[811,999],"18262":[28899,37785],"7910":[6274,5530],"7077":[8299,8078]},"ambient":true,"req":"https://night-market-requests.deco-hubs.workers.dev"}</script>
 <div class="ip-back" id="ip" hidden>
   <div class="ip" role="dialog" aria-modal="true" aria-labelledby="ip-title" tabindex="-1">
     <button type="button" class="ip-close" aria-label="Close item page">×</button>
@@ -4994,7 +5022,7 @@ document.querySelectorAll('time[data-utc]').forEach(t => {
     if (box.hidden) return;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     if (e.key === 'Tab') {   // keep focus inside the dialog
-      const f = [...box.querySelectorAll('a, button')]; const i = f.indexOf(document.activeElement);
+      const f = [...box.querySelectorAll('a, button, summary')]; const i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); }
       else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
     }
@@ -5034,6 +5062,7 @@ document.querySelectorAll('time[data-utc]').forEach(t => {
   const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const W = () => root.offsetWidth || 64, H = () => root.offsetHeight || 76;
   let x = 0, y = 0, busy = false, idleT = null, wanderT = null, homeT = null, nth = 0, spot = null, doing = null, actT = null;
+  let asking = false, askedOnce = false;
   const store = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const off = () => { try { return localStorage.getItem('foreverah-pip-off') === '1'; } catch (e) { return false; } };
   const floorY = () => window.innerHeight - H() - 6;
@@ -5049,11 +5078,12 @@ document.querySelectorAll('time[data-utc]').forEach(t => {
     return t;
   }
   function clearSpot() { if (spot) { spot.classList.remove('pip-spot', 'pip-peek'); spot = null; } root.classList.remove('pointing'); }
-  function talk(htmlText, thought) { say.innerHTML = htmlText; bubble.classList.toggle('thinking', !!thought); bubble.hidden = false; }
+  function talk(htmlText, thought) { asking = false; bubble.classList.remove('asking');
+    say.innerHTML = htmlText; bubble.classList.toggle('thinking', !!thought); bubble.hidden = false; }
   function hush() { bubble.hidden = true; }
   const POSES = ['inspecting', 'sitting', 'resting', 'reading'];
   function stopAct() { clearTimeout(actT); doing = null; root.classList.remove(...POSES); }
-  function goHome() { stopAct(); clearSpot(); hush(); busy = false;
+  function goHome() { stopAct(); clearSpot(); hush(); busy = false; asking = false; bubble.classList.remove('asking');
     place(Math.max(8, Math.min(x, window.innerWidth - W() - 8)), floorY(), 160); next(4000 + Math.random() * 4000); }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function dealText(d, withBtn) {
@@ -5067,23 +5097,78 @@ document.querySelectorAll('time[data-utc]').forEach(t => {
     const b = r.getBoundingClientRect();
     return b.top > 60 && b.bottom < window.innerHeight - 40 ? r : null;
   }
-  function pointAt(row, d) {
+  function pointAt(row, d, tail) {
     clearSpot(); spot = row; row.classList.add('pip-spot');
     const b = row.getBoundingClientRect();
     const nx = Math.max(8, Math.min(window.innerWidth - W() - 8, b.left + Math.min(b.width * 0.42, 330)));
     const ny = Math.max(8, Math.min(floorY(), b.top - H() + 6));
     const t = place(nx, ny, 220);
-    setTimeout(() => { root.classList.add('pointing'); talk(dealText(d, false)); }, t * 1000);
+    setTimeout(() => { if (!asking) { root.classList.add('pointing'); talk(dealText(d, false) + (tail || '')); } }, t * 1000);
   }
+  const IDEA = '<span class="pip-idea"><button type="button" data-idea="1">💡 Suggest a feature</button></span>';
   function tip(fromClick) {
-    stopAct(); clearTimeout(wanderT);
-    if (!D.deals.length) { busy = true; talk(fromClick ? 'No bargains right now. Prices look fair tonight, so keep your gold in your pouch.'
-        : 'Quiet night at the market. Nothing ' + D.min + '% under its usual weekly price yet.'); homeT = setTimeout(goHome, 7000); return; }
+    stopAct(); clearTimeout(wanderT); clearTimeout(homeT);
+    const tail = fromClick && D.req ? IDEA : '';
+    if (!D.deals.length) { busy = true; talk((fromClick ? 'No bargains right now. Prices look fair tonight, so keep your gold in your pouch.'
+        : 'Quiet night at the market. Nothing ' + D.min + '% under its usual weekly price yet.') + tail); homeT = setTimeout(goHome, tail ? 10000 : 7000); return; }
     const d = D.deals[nth++ % D.deals.length];
-    busy = true; clearTimeout(homeT);
+    busy = true;
     const row = visibleRow(d.id);
-    if (row) pointAt(row, d); else { clearSpot(); talk(dealText(d, true)); }
+    if (row) pointAt(row, d, tail); else { clearSpot(); talk(dealText(d, true) + tail); }
     homeT = setTimeout(goHome, 11000);
+  }
+  // ---- feature requests: a little form in Pip's speech bubble ----
+  const ideaSent = () => { try { return localStorage.getItem('foreverah-pip-idea-sent') === '1'; } catch (e) { return false; } };
+  const savedName = () => { try { return localStorage.getItem('foreverah-pip-name') || ''; } catch (e) { return ''; } };
+  function openForm() {
+    if (!D.req) return;
+    stopAct(); clearSpot(); clearTimeout(homeT); clearTimeout(wanderT); busy = true;
+    talk(`<form class="pip-form" novalidate>
+      <label for="pip-idea-text">What should the market add or fix?</label>
+      <textarea id="pip-idea-text" name="text" maxlength="1000" placeholder="A new tab, an item to track, something that bugs you…"></textarea>
+      <input name="name" maxlength="40" autocomplete="nickname" placeholder="Your name (optional)" value="${esc(savedName())}">
+      <input name="website" class="pip-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="pip-row"><button type="submit">Give it to Pip</button><button type="button" data-cancel="1">Never mind</button><span class="pip-count">0/1000</span></div>
+      <span class="pip-msg" role="status"></span></form>`);
+    asking = true; bubble.classList.add('asking');
+    const f = say.querySelector('form'), ta = f.elements.text, count = f.querySelector('.pip-count');
+    ta.addEventListener('input', () => { count.textContent = ta.value.length + '/1000'; });
+    f.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeForm(); } });
+    f.addEventListener('submit', e => { e.preventDefault(); send(f); });
+    setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }, calm ? 0 : 120);
+  }
+  function closeForm() { asking = false; bubble.classList.remove('asking'); talk('No worries. My satchel’s always open.'); homeT = setTimeout(goHome, 2500); }
+  async function send(f) {
+    const msg = f.querySelector('.pip-msg'), btn = f.querySelector('button[type=submit]');
+    const text = f.elements.text.value.trim(), name = f.elements.name.value.trim();
+    if (text.length < 5) { msg.textContent = 'A few more words, please? Then I know what to tell the market keeper.'; f.elements.text.focus(); return; }
+    btn.disabled = true; msg.textContent = '';
+    try { localStorage.setItem('foreverah-pip-name', name); } catch (e) {}
+    let url = D.req; while (url.endsWith('/')) url = url.slice(0, -1);
+    if (!url.endsWith('/request')) url += '/request';
+    let res = null, out = {};
+    try {
+      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, name, page: location.hash.slice(1) || 'home', hp: f.elements.website.value }) });
+      out = await res.json().catch(() => ({}));
+    } catch (e) { res = null; }
+    if (!asking) return;
+    if (res && res.ok && out.ok) {
+      store('foreverah-pip-idea-sent', '1');
+      talk('Got it! Tucked into my satchel for the market keeper. Thank you!');
+      homeT = setTimeout(goHome, 4500); return;
+    }
+    btn.disabled = false;
+    const err = out && out.error;
+    msg.textContent = err === 'slow_down' ? 'That’s a lot of ideas at once! Try again in an hour.'
+      : err === 'full' ? 'My satchel is full for today. Try again tomorrow?'
+      : err === 'too_long' ? 'That’s a bit long for my satchel. Can you trim it a little?'
+      : 'Hmm, I couldn’t reach the market keeper. Try again in a bit?';
+  }
+  function askForIdeas() {   // now and then, unprompted
+    askedOnce = true; busy = true;
+    talk('Got an idea for The Night Market? I’m collecting wishes for the market keeper.' + IDEA);
+    homeT = setTimeout(goHome, 9000);
   }
   function show(id) {
     const d = D.deals.find(z => String(z.id) === String(id)); if (!d) return;
@@ -5107,6 +5192,7 @@ document.querySelectorAll('time[data-utc]').forEach(t => {
   function act() {
     if (busy || doing || document.hidden || root.hidden) return next(5000);
     const r = Math.random();
+    if (D.req && !askedOnce && !ideaSent() && Math.random() < 0.06) return askForIdeas();
     if (r < 0.38) stroll(); else if (r < 0.66) inspect(); else if (r < 0.82) nap(); else read();
   }
   function stroll() {
@@ -5147,20 +5233,30 @@ document.querySelectorAll('time[data-utc]').forEach(t => {
     clearTimeout(idleT); idleT = setTimeout(() => { if (!busy && !off() && !document.hidden) tip(false); }, D.idle * 1000);
   }
   function wake() {   // the visitor is back: if Pip is pointing, finish the sentence, then stroll home
-    poke(); if (busy && spot) { clearTimeout(homeT); homeT = setTimeout(goHome, 2500); }
+    poke(); if (busy && spot && !asking) { clearTimeout(homeT); homeT = setTimeout(goHome, 2500); }
   }
   ['mousemove', 'keydown', 'wheel', 'touchstart'].forEach(e => window.addEventListener(e, wake, { passive: true }));
-  window.addEventListener('scroll', () => { poke(); if (spot) goHome(); }, { passive: true });
+  window.addEventListener('scroll', () => { poke(); if (spot && !asking) goHome(); }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden && doing === 'inspect') goHome(); });
   window.addEventListener('resize', () => { if (!busy) place(Math.min(x, window.innerWidth - W() - 8), floorY(), 400); });
-  window.addEventListener('hashchange', () => { if (spot) goHome(); });
+  window.addEventListener('hashchange', () => { if (spot && !asking) goHome(); });
   root.querySelector('.pip-body').addEventListener('click', () => {
+    if (asking) { const ta = say.querySelector('textarea'); if (ta) ta.focus(); return; }
     if (doing === 'nap') { stopAct(); talk('Huh? Oh! I was just… resting my eyes. Here’s a tip:', true);
       setTimeout(() => tip(true), 1300); return; }
     tip(true); });
   root.querySelector('.pip-x').addEventListener('click', () => { goHome(); root.hidden = true; call.hidden = false; store('foreverah-pip-off', '1'); });
   call.addEventListener('click', () => { store('foreverah-pip-off'); call.hidden = true; start(); talk('Back on my rounds!'); busy = true; homeT = setTimeout(goHome, 3000); });
-  say.addEventListener('click', e => { const b = e.target.closest('[data-show]'); if (b) show(b.dataset.show); });
+  document.addEventListener('click', e => {   // "Tell Pip an idea" in the What's new intro
+    if (!D.req || !e.target.closest('[data-pip-idea]')) return;
+    if (root.hidden) { store('foreverah-pip-off'); call.hidden = true; start(); }
+    setTimeout(openForm, root.classList.contains('ready') ? 600 : 1700);   // after the intro has closed and Pip has walked in
+  });
+  say.addEventListener('click', e => {
+    const b = e.target.closest('[data-show]'); if (b) return show(b.dataset.show);
+    if (e.target.closest('[data-idea]')) return openForm();
+    if (e.target.closest('[data-cancel]')) return closeForm();
+  });
   function start() {
     root.hidden = false;
     x = -80; y = floorY(); root.style.transform = `translate(${x}px, ${y}px)`;
