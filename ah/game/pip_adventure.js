@@ -1446,10 +1446,10 @@
     'My Komle-Haters hate everything. Except porridge.', '“Porridge is not real,” say my Deniers. Then they eat it.', 'Burp. Pardon me.', 'Your spoons look tired, fox.',
     'Poke bowls are just porridge for show-offs!', 'More salt! More butter! MORE!', 'I have eaten porridge since the Ice Age.', 'Smoothies? Porridge you drink with a straw!',
     'My Juice Cleansers have not eaten in three days. Watch them go!', 'Avocado toast is just green porridge on bread.', 'Boo! My Gluten Ghosts haunt your oats!',
-    'Oat milk, oat porridge, oat EVERYTHING!', 'Have you smelled my slug? Lovely.', 'Here, fox! Catch some lutefisk! HOHO!'];
+    'Oat milk, oat porridge, oat EVERYTHING!', 'Stone bowls keep porridge cold. I LIKE it cold.', 'Here, fox! Catch some lutefisk! HOHO!'];
   const TROLL_BEHIND = ['Hmph. Lucky spoon.', 'Eat SLOWER, little fox!', 'My Devils are just warming up!', 'Grr… where did you get all those helpers?', 'Release the lutefisk!'];
-  const TROLL_AHEAD = ['You will never catch me now!', 'Hohoho! Is that all?', 'My slug is so FULL!'];
-  const PIP_LINES = ['Nom nom nom…', 'One more spoonful…', 'I can do this!', 'Mama’s porridge is better.', 'Compound interest, but porridge!', 'Our slug looks… happy?', 'Ew. Good slug.'];
+  const TROLL_AHEAD = ['You will never catch me now!', 'Hohoho! Is that all?', 'My bowl is so FULL!'];
+  const PIP_LINES = ['Nom nom nom…', 'One more spoonful…', 'I can do this!', 'Mama’s porridge is better.', 'Compound interest, but porridge!', 'Our bowl is filling up!', 'Enough for the whole village!'];
   const MILES = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 2.5e8, 5e8, 7.5e8, 9e8];
   const nf = n => Math.floor(n).toLocaleString('en-US');
   const big = (n, d, s) => { const v = n / d; return (v >= 100 ? v.toFixed(0) : (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, '')) + s; };
@@ -1518,7 +1518,7 @@
     G.feast = sv ? feastFrom(sv, G.feastFrom) : feastNew(G.feastFrom);
     if (!sv) { feastClear(); feastSave(); }
     G.mode = 'feast'; setFeastLayout(true); buildShop(); AU.sfx('go'); toast(sv ? 'Welcome back!' : 'EAT!', 900);
-    if (!sv) setTimeout(() => { if (G.mode === 'feast') say('troll', 'A BILLION spoonfuls! Devils, to me!', 420, 92, 2600); }, 600);
+    if (!sv) setTimeout(() => { if (G.mode === 'feast') say('troll', 'A BILLION spoonfuls! Devils, to me!', 560, 122, 2600); }, 600);
   }
   function setFeastLayout(on) { if (!root) return; root.classList.toggle('pa-feast', !!on); if (!on) { ctrl.style.cssText = ''; } layout(); }
 
@@ -1575,7 +1575,7 @@
     me.wallet -= c; me.own[i]++; AU.sfx('coin');
     F.news.push({ text: '+1 ' + (h.short || h.name), x: 20 + Math.random() * 90, y: 150, t: 0, col: '#3ee0a0' });
     if (i === H.santa && !F.santaSeen) santaCameo();
-    else if (me.own[i] === 1 && i) say('pip', [`A ${h.name}! Welcome to the team!`, 'More helpers, more porridge!', 'Dig in, friend!'][i % 3], 150, 206, 1800);
+    else if (me.own[i] === 1 && i) say('pip', [`A ${h.name}! Welcome to the team!`, 'More helpers, more porridge!', 'Dig in, friend!'][i % 3], 200, 276, 1800);
     refreshShop(); feastSave();
   }
   function feastBuyUp(i, j) {
@@ -1607,12 +1607,11 @@
   const meMult = F => (F.frenzy > 0 ? 3 : 1) * (F.auroraT > 0 ? 2 : 1) * (F.stinkT > 0 ? 0.5 : 1) * (F.ev && F.ev.kind === 'magpie' && F.ev.ph === 'steal' ? 0.75 : 1)
     * (1 - THIEF_TAKE * thieves(F)) * (1 - 0.5 * grabbed(F));
   const trMult = F => (F.trollRush > 0 ? 2 : 1) * (F.trollStink > 0 ? 0.6 : 1) * (1 + 0.4 * grabbed(F));
-  const THIEF_TAKE = 0.1, GRAB_MAX = 48;   // each sneaky elf takes 10% of your helpers' porridge to the troll; a full bowl grab halves it
+  const THIEF_TAKE = 0.1, GRAB_MAX = 64;   // each sneaky elf takes 10% of your helpers' porridge to the troll; a full bowl grab halves it
   function lump(F, secs, why) { const n = Math.max(25, Math.ceil(fRate(F.me, HELPERS) * secs)); F.me.eaten += n; F.me.wallet += n; toast(`${why} +${nk(n)}`, 1800, true); return n; }
-  function slugBox(side) { const [w, h] = slugDims(Math.min(1, G.feast[side].eaten / FEAST_GOAL)), [x, y] = AR.slug[side], l = side === 'me' ? x - 0.42 * w : x - 0.58 * w; return [l, y - h, l + w, y]; }
   function pickEvent(F) {
     const me = F.me, lead = me.eaten - F.tr.eaten, opts = [['butter', 3], ['sled', 2], ['magpie', 2]];
-    if (me.eaten > 500) opts.push(['burp', 2]);
+    if (me.eaten > 500) opts.push(['stir', 2]);
     if (F.ms > 150000) opts.push(['fisk', lead > 0 ? 3 : 1.5]);
     if (F.ms > 240000) opts.push(['aurora', 1.5]);
     if (F.ms > 90000) opts.push(['raid', lead > 0 ? 3 : 2]);
@@ -1623,58 +1622,58 @@
   }
   function startEvent(F, kind) {
     const ev = { kind, t: 0 };
-    if (kind === 'butter') { Object.assign(ev, { x: 60 + Math.random() * 360, y: -20 }); toast('Butter! Catch it!', 1600, true); }
-    if (kind === 'sled') { const d = Math.random() < 0.5 ? 1 : -1; Object.assign(ev, { d, x: d > 0 ? -30 : FW + 30, y: 56 + Math.random() * 40 }); toast('Elf sled! Click it!', 1600, true); AU.sfx('elf'); }
-    if (kind === 'magpie') { Object.assign(ev, { ph: 'in', x: -20, y: 120 }); toast('A magpie thief! Shoo it!', 1800, true); AU.sfx('whiff'); }
-    if (kind === 'burp') { Object.assign(ev, { hits: 0, need: 10 }); toast('Slug bloat! Click it 10×!', 2000, true); AU.sfx('bite'); }
-    if (kind === 'fisk') { Object.assign(ev, { ph: 'fly', hits: 0, need: 5 }); say('troll', ['Catch, little fox! LUTEFISK!', 'A gift for your slug! HOHO!', 'Smell THIS!'][Math.random() * 3 | 0], 420, 92, 2200); AU.sfx('woosh'); }
+    if (kind === 'butter') { Object.assign(ev, { x: 80 + Math.random() * 480, y: -20 }); toast('Butter! Catch it!', 1600, true); }
+    if (kind === 'sled') { const d = Math.random() < 0.5 ? 1 : -1; Object.assign(ev, { d, x: d > 0 ? -30 : FW + 30, y: 75 + Math.random() * 54 }); toast('Elf sled! Click it!', 1600, true); AU.sfx('elf'); }
+    if (kind === 'magpie') { Object.assign(ev, { ph: 'in', x: -20, y: 160 }); toast('A magpie thief! Shoo it!', 1800, true); AU.sfx('whiff'); }
+    if (kind === 'stir') { Object.assign(ev, { hits: 0, need: 10 }); toast('Lumpy porridge! Stir your bowl 10×!', 2000, true); AU.sfx('bite'); }
+    if (kind === 'fisk') { Object.assign(ev, { ph: 'fly', hits: 0, need: 5 }); say('troll', ['Catch, little fox! LUTEFISK!', 'A gift for your bowl! HOHO!', 'Smell THIS!'][Math.random() * 3 | 0], 560, 122, 2200); AU.sfx('woosh'); }
     if (kind === 'aurora') { F.auroraT = 20; Object.assign(ev, { stars: [], made: 0 }); toast('Northern lights! Catch the stars!', 2000, true); AU.sfx('choir'); }
     if (kind === 'raid') { const n = 3 + (F.ms > 900000) + (F.ms > 1500000); ev.th = Array.from({ length: n }, (_, k) => ({ k, x: FW + 16 + k * 26, ph: 'in', t: 0, fled: false }));
-      say('troll', ['Go, my sneaky elves! Steal the fox’s porridge!', 'Elves! Raid that slug!', 'Psst, elves… bring me HIS porridge!'][Math.random() * 3 | 0], 420, 92, 2400); toast('Elf raid! Click the thieves!', 1800); AU.sfx('elf'); }
-    if (kind === 'grab') { ev.off = 0; ev.pulls = 0; say('troll', ['MINE! The bowl is MINE!', 'Come to papa, porridge!', 'I think the bowl looks better over HERE!'][Math.random() * 3 | 0], 420, 92, 2400); toast('Bowl grab! Click to pull it back!', 2000); AU.sfx('creak'); }
+      say('troll', ['Go, my sneaky elves! Steal the fox’s porridge!', 'Elves! Raid that bowl!', 'Psst, elves… bring me HIS porridge!'][Math.random() * 3 | 0], 560, 122, 2400); toast('Elf raid! Click the thieves!', 1800); AU.sfx('elf'); }
+    if (kind === 'grab') { ev.off = 0; ev.pulls = 0; say('troll', ['MINE! The bowl is MINE!', 'Come to papa, porridge!', 'I think the bowl looks better over HERE!'][Math.random() * 3 | 0], 560, 122, 2400); toast('Bowl grab! Click to pull it back!', 2000); AU.sfx('creak'); }
     F.ev = ev;
   }
   function endEvent(F) { F.ev = null; F.evNext = 20 + Math.random() * 18; }
   function updateEvents(F, dt) {
     ['butter', 'auroraT', 'stinkT', 'trollRush', 'trollStink', 'burpT'].forEach(k => { if (F[k] > 0) F[k] = Math.max(0, F[k] - dt); });
     // the troll gets a second wind when he falls well behind
-    if (!F.trollRush && F.ms > 120000 && F.tr.eaten < F.me.eaten * 0.8 && (F.rushCool -= dt) <= 0) { F.trollRush = 15; F.rushCool = 150; say('troll', 'GRRR! SECOND WIND! Eat, my friends, EAT!', 420, 92, 2400); AU.sfx('tnom'); toast("Troll's second wind!", 1800); }
+    if (!F.trollRush && F.ms > 120000 && F.tr.eaten < F.me.eaten * 0.8 && (F.rushCool -= dt) <= 0) { F.trollRush = 15; F.rushCool = 150; say('troll', 'GRRR! SECOND WIND! Eat, my friends, EAT!', 560, 122, 2400); AU.sfx('tnom'); toast("Troll's second wind!", 1800); }
     const ev = F.ev;
     if (!ev) { F.evNext -= dt; if (F.evNext <= 0) startEvent(F, pickEvent(F)); return; }
     ev.t += dt;
-    if (ev.kind === 'butter') { ev.y += dt * 26; ev.x += Math.sin(ev.t * 1.6) * dt * 14; if (ev.y > 236) { burst(ev.x, 236, 8, ['#f3c94a', '#ffe08a']); endEvent(F); } }
-    if (ev.kind === 'sled') { ev.x += ev.d * dt * 78; if (Math.random() < dt * 30) G.parts.push({ x: ev.x - ev.d * 14, y: ev.y - 4 + Math.random() * 6, vx: 0, vy: 10, g: 0, life: 0.6, col: Math.random() < 0.5 ? '#ffe08a' : '#e8f6fc' }); if (ev.x < -40 || ev.x > FW + 40) endEvent(F); }
+    if (ev.kind === 'butter') { ev.y += dt * 34; ev.x += Math.sin(ev.t * 1.6) * dt * 18; if (ev.y > 316) { burst(ev.x, 316, 8, ['#f3c94a', '#ffe08a']); endEvent(F); } }
+    if (ev.kind === 'sled') { ev.x += ev.d * dt * 104; if (Math.random() < dt * 30) G.parts.push({ x: ev.x - ev.d * 14, y: ev.y - 4 + Math.random() * 6, vx: 0, vy: 10, g: 0, life: 0.6, col: Math.random() < 0.5 ? '#ffe08a' : '#e8f6fc' }); if (ev.x < -40 || ev.x > FW + 40) endEvent(F); }
     if (ev.kind === 'magpie') {
-      if (ev.ph === 'in') { ev.x += dt * 120; ev.y = 120 + (ev.x / 190) * 92 - Math.sin(ev.x / 190 * Math.PI) * 30; if (ev.x >= 188) { ev.ph = 'steal'; ev.t = 0; } }
-      else if (ev.ph === 'steal') { ev.x = 188 + Math.round(Math.sin(ev.t * 3) * 4); ev.y = 212; if (ev.t > 20) { ev.ph = 'off'; ev.loot = false; } }
-      else { ev.x -= dt * 130; ev.y -= dt * 70; if (ev.x < -30) endEvent(F); }
+      if (ev.ph === 'in') { ev.x += dt * 160; ev.y = 160 + (ev.x / 254) * 124 - Math.sin(ev.x / 254 * Math.PI) * 40; if (ev.x >= 252) { ev.ph = 'steal'; ev.t = 0; } }
+      else if (ev.ph === 'steal') { ev.x = 252 + Math.round(Math.sin(ev.t * 3) * 4); ev.y = 284; if (ev.t > 20) { ev.ph = 'off'; ev.loot = false; } }
+      else { ev.x -= dt * 173; ev.y -= dt * 93; if (ev.x < -30) endEvent(F); }
     }
-    if (ev.kind === 'burp' && ev.t > 9) { if (ev.done) endEvent(F); else { toast('The bloat passed…', 1200); endEvent(F); } }
-    if (ev.kind === 'burp' && ev.done && ev.t > 1.2) endEvent(F);
+    if (ev.kind === 'stir' && ev.t > 9) { if (ev.done) endEvent(F); else { toast('The lumps settled…', 1200); endEvent(F); } }
+    if (ev.kind === 'stir' && ev.done && ev.t > 1.2) endEvent(F);
     if (ev.kind === 'fisk') {
       if (ev.ph === 'fly' && ev.t > 1.1) { ev.ph = 'stuck'; ev.t = 0; F.stinkT = 25; AU.sfx('creak'); toast('Lutefisk! Click it 5×!', 2200); }
       else if (ev.ph === 'stuck' && (ev.t > 25 || ev.hits >= ev.need)) { if (ev.hits >= ev.need) { ev.ph = 'back'; ev.t = 0; F.stinkT = 0; AU.sfx('woosh'); } else { F.stinkT = 0; endEvent(F); } }
-      else if (ev.ph === 'back' && ev.t > 1.1) { F.trollStink = 12; say('troll', ['BLEURGH! My slug!', 'Not the lutefisk! NOT THE LUTEFISK!', 'Ugh, the smell! Who did this?!'][Math.random() * 3 | 0], 420, 92, 2400); toast('Flung back at the troll!', 1800, true); AU.sfx('fanfare'); endEvent(F); }
+      else if (ev.ph === 'back' && ev.t > 1.1) { F.trollStink = 12; say('troll', ['BLEURGH! My porridge!', 'Not the lutefisk! NOT THE LUTEFISK!', 'Ugh, the smell! Who did this?!'][Math.random() * 3 | 0], 560, 122, 2400); toast('Flung back at the troll!', 1800, true); AU.sfx('fanfare'); endEvent(F); }
     }
     if (ev.kind === 'raid') {
-      const [mx] = slugMouth('me', Math.min(1, F.me.eaten / FEAST_GOAL)), [tx] = slugMouth('tr', Math.min(1, F.tr.eaten / FEAST_GOAL));
+      const [mx] = homeTop('me', Math.min(1, F.me.eaten / FEAST_GOAL)), [tx] = homeTop('tr', Math.min(1, F.tr.eaten / FEAST_GOAL));
       ev.th.forEach(h => {
-        h.t += dt; const goal = mx + 12 + h.k * 10;
-        if (h.fled) { h.x += dt * 160; return; }
-        if (h.ph === 'in') { h.x -= dt * 80; if (h.x <= goal) { h.x = goal; h.ph = 'scoop'; h.t = 0; } }
+        h.t += dt; const goal = mx + 14 + h.k * 12;
+        if (h.fled) { h.x += dt * 210; return; }
+        if (h.ph === 'in') { h.x -= dt * 105; if (h.x <= goal) { h.x = goal; h.ph = 'scoop'; h.t = 0; } }
         else if (h.ph === 'scoop' && h.t > 0.9) { h.ph = 'out'; AU.sfx('bite'); }
-        else if (h.ph === 'out') { h.x += dt * 70; if (h.x >= tx - 10) { h.ph = 'in'; } }
+        else if (h.ph === 'out') { h.x += dt * 92; if (h.x >= tx - 10) { h.ph = 'in'; } }
       });
       const n = thieves(F), take = fRate(F.me, HELPERS) * THIEF_TAKE * n * dt; F.tr.eaten += take; F.tr.wallet += take;
-      if (ev.th.every(h => h.fled && h.x > FW + 20) || ev.t > 30) { if (ev.t > 30 && !ev.th.every(h => h.fled)) say('troll', 'HOHO! Thank you for the porridge, fox!', 420, 92, 2000); endEvent(F); }
+      if (ev.th.every(h => h.fled && h.x > FW + 20) || ev.t > 30) { if (ev.t > 30 && !ev.th.every(h => h.fled)) say('troll', 'HOHO! Thank you for the porridge, fox!', 560, 122, 2000); endEvent(F); }
     }
     if (ev.kind === 'grab') {
-      ev.off = Math.min(GRAB_MAX, ev.off + dt * 7);
-      if (ev.t > 22) { say('troll', 'Fine, take your silly bowl back. HOHO!', 420, 92, 2000); endEvent(F); }
+      ev.off = Math.min(GRAB_MAX, ev.off + dt * 9);
+      if (ev.t > 22) { say('troll', 'Fine, take your silly bowl back. HOHO!', 560, 122, 2000); endEvent(F); }
     }
     if (ev.kind === 'aurora') {
-      if (ev.made < 8 && ev.t > ev.made * 2.2) { ev.made++; ev.stars.push({ x: 40 + Math.random() * 400, y: 20, vx: (Math.random() - 0.5) * 30, vy: 24 + Math.random() * 14, hit: false }); }
-      ev.stars.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; }); ev.stars = ev.stars.filter(s => !s.hit && s.y < 250);
+      if (ev.made < 8 && ev.t > ev.made * 2.2) { ev.made++; ev.stars.push({ x: 54 + Math.random() * 532, y: 26, vx: (Math.random() - 0.5) * 40, vy: 32 + Math.random() * 18, hit: false }); }
+      ev.stars.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; }); ev.stars = ev.stars.filter(s => !s.hit && s.y < 334);
       if (F.auroraT <= 0 && !ev.stars.length) endEvent(F);
     }
   }
@@ -1693,45 +1692,47 @@
     if (ev && ev.kind === 'magpie' && ev.ph !== 'off' && near(ev.x, ev.y - 6, 16)) { ev.ph = 'off'; lump(F, 20, 'Shoo! It dropped its loot:'); AU.sfx('whiff'); burst(ev.x, ev.y, 10, ['#1a1410', '#f6efe2']); return true; }
     if (ev && ev.kind === 'aurora') { const s = ev.stars.find(s => near(s.x, s.y, 12)); if (s) { s.hit = true; lump(F, 6, 'Star caught!'); AU.sfx('coin'); burst(s.x, s.y, 10, ['#3ee0a0', '#ffe08a', '#ffffff']); return true; } }
     if (ev && ev.kind === 'raid') { const h = ev.th.find(h => !h.fled && near(h.x, raidY(h) - 12, 13)); if (h) { h.fled = true; AU.sfx('bonk'); burst(h.x, raidY(h) - 12, 10, ['#c8352e', '#e6d8b0']); lump(F, 4, 'Caught a thief!'); if (ev.th.every(h => h.fled)) toast('Raid stopped!', 1400, true); return true; } }
-    if (ev && ev.kind === 'grab' && x > AR.bowl[0] + ev.off - 72 && x < AR.bowl[0] + ev.off + 72 && y > 196 && y < 266) {
-      ev.off = Math.max(0, ev.off - 7); ev.pulls++; AU.sfx('whiff');
-      if (ev.off <= 0 && ev.pulls >= 3) { AU.sfx('fanfare'); lump(F, 10, 'Bowl back! Steady:'); say('troll', ['Ow! My fingers!', 'Strong little fox…', 'Grr! Butter fingers!'][Math.random() * 3 | 0], 420, 92, 1800); endEvent(F); }
+    if (ev && ev.kind === 'grab' && x > AR.bowl[0] + ev.off - 86 && x < AR.bowl[0] + ev.off + 86 && y > 262 && y < 356) {
+      ev.off = Math.max(0, ev.off - 9); ev.pulls++; AU.sfx('whiff');
+      if (ev.off <= 0 && ev.pulls >= 3) { AU.sfx('fanfare'); lump(F, 10, 'Bowl back! Steady:'); say('troll', ['Ow! My fingers!', 'Strong little fox…', 'Grr! Butter fingers!'][Math.random() * 3 | 0], 560, 122, 1800); endEvent(F); }
       return true;
     }
-    const [l, t, r, b] = slugBox('me'), onSlug = x > l && x < r && y > t && y < b;
-    if (ev && ev.kind === 'fisk' && ev.ph === 'stuck' && (onSlug || near(fiskPos(F)[0], fiskPos(F)[1], 16))) { ev.hits++; ev.wob = 0.2; AU.sfx('bite'); if (ev.hits >= ev.need) toast('Fling it back!', 900, true); return true; }
-    if (ev && ev.kind === 'burp' && !ev.done && onSlug) {
+    const [l, t, r, b] = homeBox('me'), onBowl = x > l && x < r && y > t && y < b;
+    if (ev && ev.kind === 'fisk' && ev.ph === 'stuck' && (onBowl || near(fiskPos(F)[0], fiskPos(F)[1], 16))) { ev.hits++; ev.wob = 0.2; AU.sfx('bite'); if (ev.hits >= ev.need) toast('Fling it back!', 900, true); return true; }
+    if (ev && ev.kind === 'stir' && !ev.done && onBowl) {
       ev.hits++; ev.wob = 0.15; AU.sfx('nom');
-      if (ev.hits >= ev.need) { ev.done = true; ev.t = 0; G.shake = 0.5; AU.sfx('tnom'); lump(F, 45, 'BUUURP! The burp shook loose'); burst(x, y, 30, ['#e6d8b0', '#f6efe2', '#3ee0a0']); }
+      if (ev.hits >= ev.need) { ev.done = true; ev.t = 0; G.shake = 0.5; AU.sfx('tnom'); lump(F, 45, 'Smooth as silk! Seconds for all:'); burst(x, y, 30, ['#e6d8b0', '#f6efe2', '#ffe08a']); }
       return true;
     }
     const g = F.gold; if (g && Math.abs(x - g.x) < 20 && y > g.y - 26 && y < g.y + 10) { grabGold(); return true; }
-    const [tl, tt, tr2, tb] = slugBox('tr'); if (x > tl && x < tr2 && y > tt && y < tb && Math.random() < 0.3) say('troll', ['Hey! Do not poke my slug!', 'Paws off, fox!', 'She bites, you know.'][Math.random() * 3 | 0], 420, 92, 1400);
+    const [tl, tt, tr2, tb] = homeBox('tr'); if (x > tl && x < tr2 && y > tt && y < tb && Math.random() < 0.3) say('troll', ['Hey! Paws off my bowl!', 'Paws off, fox!', 'That bowl was my granny’s!'][Math.random() * 3 | 0], 560, 122, 1400);
     return false;
   }
-  function raidY(h) { return 236 + (h.k % 2) * 8; }
-  function fiskPos(F) { const [l, t, r] = slugBox('me'); return [l + (r - l) * 0.45, t + 10]; }
+  function raidY(h) { return 318 + (h.k % 2) * 10; }
+  function fiskPos(F) { const [x, y] = homeTop('me', Math.min(1, F.me.eaten / FEAST_GOAL)); return [x + 6, y + 2]; }
   function drawEvents(sp, F, t, mouth) {
     const ev = F.ev, es = sp.feast.ev;
     if (F.auroraT > 0 || (ev && ev.kind === 'aurora')) drawAurora(Math.min(1, F.auroraT / 3 + 0.2), t, 1);
-    if (F.trollRush > 0) { const [l, tp, r] = slugBox('tr'); txt('SECOND WIND', 330, 100, Math.floor(t * 6) % 2 ? '#f0918a' : '#ffffff'); for (let k = 0; k < 3; k++) rect(l + (r - l) * Math.random(), tp - 4 - Math.random() * 8, 1, 3, '#f0918a'); }
+    if (F.trollRush > 0) { const [l, tp, r] = homeBox('tr'); txt('SECOND WIND', 440, 132, Math.floor(t * 6) % 2 ? '#f0918a' : '#ffffff'); for (let k = 0; k < 3; k++) rect(l + (r - l) * Math.random(), tp - 4 - Math.random() * 8, 1, 3, '#f0918a'); }
     const stink = (box, on) => { if (!on) return; const [l, tp, r] = box; for (let k = 0; k < 4; k++) { const x = l + (r - l) * (0.2 + k * 0.2), y = tp - 4 - ((t * 14 + k * 5) % 16); rect(x + Math.round(Math.sin(t * 5 + k) * 2), y, 1, 3, '#6fa23a'); rect(x + 1 + Math.round(Math.sin(t * 5 + k + 1) * 2), y - 3, 1, 2, '#5e8f2e'); } };
-    stink(slugBox('me'), F.stinkT > 0); stink(slugBox('tr'), F.trollStink > 0);
+    stink(homeBox('me'), F.stinkT > 0); stink(homeBox('tr'), F.trollStink > 0);
     if (!ev) return;
     if (ev.kind === 'butter') spr(cx, es.butter, ev.x, ev.y);
     if (ev.kind === 'sled') { const f = es.sled[Math.floor(t * 6) % 2]; spr(cx, ev.d > 0 ? f : flipCache(f), ev.x, ev.y + Math.round(Math.sin(t * 4) * 2)); }
     if (ev.kind === 'magpie') { const f = es.magpie[Math.floor(t * (ev.ph === 'steal' ? 4 : 10)) % 2]; spr(cx, ev.ph === 'off' ? flipCache(f) : f, ev.x, ev.y); if (ev.ph === 'steal') { blob(ev.x + 9, ev.y - 6); if (Math.floor(t * 2) % 2) txt('SHOO!', ev.x - 10, ev.y - 26, '#ffe08a'); } }
     if (ev.kind === 'fisk') {
       const [fx, fy] = fiskPos(F), f = es.fisk[Math.floor(t * 4) % 2];
-      if (ev.ph === 'fly') { const [x, y] = tossArc(AR.troll[0] - 34, 146, fx, fy, Math.min(1, ev.t / 1.1), 60); spr(cx, flipCache(f), x, y); }
+      if (ev.ph === 'fly') { const [x, y] = tossArc(AR.troll[0] - 34, AR.troll[1] - 52, fx, fy, Math.min(1, ev.t / 1.1), 60); spr(cx, flipCache(f), x, y); }
       else if (ev.ph === 'stuck') { ev.wob = Math.max(0, (ev.wob || 0) - 1 / 60); spr(cx, f, fx + (ev.wob > 0 ? Math.round(Math.sin(t * 60) * 2) : 0), fy); txt(`${ev.hits}/${ev.need}`, fx - 6, fy - 26, '#ffe08a'); }
-      else { const [l, tp, r] = slugBox('tr'), [x, y] = tossArc(fx, fy, (l + r) / 2, tp + 10, Math.min(1, ev.t / 1.1), 70); spr(cx, f, x, y); }
+      else { const [l, tp, r] = homeBox('tr'), [x, y] = tossArc(fx, fy, (l + r) / 2, tp + 10, Math.min(1, ev.t / 1.1), 70); spr(cx, f, x, y); }
     }
-    if (ev.kind === 'burp') {
-      const [l, tp, r, b] = slugBox('me'), cxm = (l + r) / 2, cym = (tp + b) / 2 + 8;
-      if (!ev.done) { const rr = 10 + Math.sin(t * 8) * 3 + ev.hits; cx.globalAlpha = 0.35; for (let dy = -rr; dy <= rr; dy++) { const hw = Math.round(Math.sqrt(rr * rr - dy * dy)); rect(cxm - hw, cym + dy, hw * 2, 1, '#3ee0a0'); } cx.globalAlpha = 1;
-        txt('!', cxm - 1, tp - 12 + Math.round(Math.sin(t * 10) * 2), '#ffe14a', 2); txt(`RUB ${ev.hits}/${ev.need}`, cxm - 18, tp - 22, '#ffe08a'); }
-      else { const rr = ev.t * 120; cx.strokeStyle = '#f6efe2'; cx.lineWidth = 2; cx.beginPath(); cx.arc(Math.round(mouth.me[0]), Math.round(mouth.me[1]), rr, 0, TAU); cx.stroke(); txt('BUUURP!', mouth.me[0] + 6, mouth.me[1] - 20, '#ffe08a', 2); }
+    if (ev.kind === 'stir') {   // lumps bob up in Pip's bowl; each click stirs some smooth, a swirl when done
+      const [l, tp, r] = homeBox('me'), [sx, sy] = mouth.me, n = Math.max(0, ev.need - ev.hits);
+      if (!ev.done) {
+        for (let k = 0; k < n; k++) { const lx = sx - 30 + ((k * 23) % 60), ly = sy + ((k * 7) % 5) - Math.abs(Math.round(Math.sin(t * 5 + k) * 2)); rect(lx - 2, ly - 2, 5, 3, '#a8946a'); rect(lx - 1, ly - 3, 3, 1, '#c4ae80'); }
+        const a = t * 6; rect(sx + Math.round(Math.cos(a) * 20), sy - 14 + Math.round(Math.sin(a) * 3), 2, 10, '#a0522d');   // the spoon, waiting to stir
+        txt('!', (l + r) / 2 - 1, tp - 12 + Math.round(Math.sin(t * 10) * 2), '#ffe14a', 2); txt(`STIR ${ev.hits}/${ev.need}`, (l + r) / 2 - 20, tp - 22, '#ffe08a');
+      } else { for (let k = 0; k < 10; k++) { const a = ev.t * 9 + k * TAU / 10, rr = 8 + ev.t * 30; rect(sx + Math.round(Math.cos(a) * rr), sy - 2 + Math.round(Math.sin(a) * rr * 0.25), 2, 1, k % 2 ? '#ffe08a' : '#f6efe2'); } txt('SMOOTH!', sx - 14, sy - 26, '#ffe08a', 2); }
     }
     if (ev.kind === 'raid') ev.th.forEach(h => {
       const y = raidY(h), run = h.ph === 'scoop' ? sp.elf.rfish : Math.floor(t * 8 + h.k) % 2 ? sp.elf.rskateA : sp.elf.rskateB, toLeft = !h.fled && h.ph === 'in';
@@ -1740,10 +1741,10 @@
       if (!h.fled && Math.floor(t * 3 + h.k) % 3 === 0) txt('!', h.x - 1, y - 34, '#f0918a');
     });
     if (ev.kind === 'grab') {   // the troll's big hairy hand clamped on the bowl's rim
-      const hx = AR.bowl[0] + ev.off + 62, hy = 214;
-      cx.strokeStyle = '#6c5a44'; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(AR.troll[0] - 30, 160); cx.quadraticCurveTo(hx + 40, 170, hx + 6, hy - 2); cx.stroke();
+      const hx = AR.bowl[0] + ev.off + 74, hy = 290;
+      cx.strokeStyle = '#6c5a44'; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(AR.troll[0] - 30, AR.troll[1] - 38); cx.quadraticCurveTo(hx + 40, AR.troll[1] - 28, hx + 6, hy - 2); cx.stroke();
       rect(hx - 4, hy - 6, 14, 10, '#8a7d60'); rect(hx - 6, hy - 2, 4, 8, '#8a7d60'); rect(hx - 4, hy - 6, 14, 2, '#a89a7c');
-      txt('PULL!', AR.bowl[0] + ev.off - 22, 186, Math.floor(t * 5) % 2 ? '#ffe08a' : '#ffffff', 2); txt('<<', AR.bowl[0] + ev.off - 50, 190, '#ffe08a');
+      txt('PULL!', AR.bowl[0] + ev.off - 22, 256, Math.floor(t * 5) % 2 ? '#ffe08a' : '#ffffff', 2); txt('<<', AR.bowl[0] + ev.off - 56, 260, '#ffe08a');
     }
     if (ev.kind === 'aurora') ev.stars.forEach(s => { rect(s.x - 1, s.y - 3, 3, 7, '#ffe08a'); rect(s.x - 3, s.y - 1, 7, 3, '#ffe08a'); rect(s.x, s.y, 1, 1, '#ffffff'); rect(s.x - s.vx * 0.15, s.y - 8, 1, 4, '#fff3b8'); });
   }
@@ -1751,7 +1752,7 @@
     const cols = ['#3ee0a0', '#2f8a4a', '#7a5cd6'];
     cx.globalAlpha = 0.35 * a;
     for (let band = 0; band < 3; band++) for (let x = 0; x < FW * wide; x += 2) {
-      const y = 36 + band * 9 + Math.sin(x * 0.02 + t * 0.8 + band) * 8 + Math.sin(x * 0.051 - t * 0.5) * 4, h = 6 + Math.sin(x * 0.03 + t + band * 2) * 4;
+      const y = 48 + band * 12 + Math.sin(x * 0.015 + t * 0.8 + band) * 11 + Math.sin(x * 0.038 - t * 0.5) * 5, h = 8 + Math.sin(x * 0.022 + t + band * 2) * 5;
       rect(x, y, 2, h, cols[band]);
     }
     cx.globalAlpha = 1;
@@ -1766,8 +1767,8 @@
     F.flings.forEach(f => { f.t += dt; }); F.flings = F.flings.filter(f => f.t < f.T);
     if (F.cameo) {   // God Santa descends; the feast waits (for both sides) while he talks
       const c = F.cameo;
-      if (Math.random() < dt * 20) G.parts.push({ x: 186 + Math.random() * 44, y: 30 + Math.random() * 80, vx: (Math.random() - 0.5) * 8, vy: -8, g: 0, life: 0.8, col: Math.random() < 0.5 ? '#ffe08a' : '#ffffff' });
-      if (c.ph === 'down') { c.y = Math.min(102, c.y + dt * 70); if (c.y >= 102) { c.ph = 'talk'; AU.sfx('secret');
+      if (Math.random() < dt * 20) G.parts.push({ x: 254 + Math.random() * 44, y: 50 + Math.random() * 100, vx: (Math.random() - 0.5) * 8, vy: -8, g: 0, life: 0.8, col: Math.random() < 0.5 ? '#ffe08a' : '#ffffff' });
+      if (c.ph === 'down') { c.y = Math.min(136, c.y + dt * 80); if (c.y >= 136) { c.ph = 'talk'; AU.sfx('secret');
         talk([{ who: 'God Santa', text: 'HO HO HO! Little fox, a wise investor never feasts alone.' },
           { who: 'God Santa', text: 'I shall spoon beside you. Remember: porridge, like gold, compounds!' },
           { who: 'Troll', text: 'WHAT?! Nobody told me gods were allowed!' },
@@ -1782,22 +1783,22 @@
     F.acc += dt;
     while (F.acc >= 0.5) {
       F.acc -= 0.5; const ev = trollStep(F);
-      if (ev && ev.j !== undefined) { say('troll', `${TROLL_HELPERS[ev.i].ups[ev.j]}! My ${TROLL_HELPERS[ev.i].many} eat twice as fast!`, 420, 92, 2400); AU.sfx('tnom'); }
-      else if (ev) { F.news.push({ text: '+1 ' + TROLL_HELPERS[ev.i].name, x: 300 + Math.random() * 70, y: 150, t: 0, col: '#f0918a' }); if (ev.first) say('troll', `HOHO! A ${TROLL_HELPERS[ev.i].name} joins my feast!`, 420, 92, 2400); }
+      if (ev && ev.j !== undefined) { say('troll', `${TROLL_HELPERS[ev.i].ups[ev.j]}! My ${TROLL_HELPERS[ev.i].many} eat twice as fast!`, 560, 122, 2400); AU.sfx('tnom'); }
+      else if (ev) { F.news.push({ text: '+1 ' + TROLL_HELPERS[ev.i].name, x: 400 + Math.random() * 90, y: 200, t: 0, col: '#f0918a' }); if (ev.first) say('troll', `HOHO! A ${TROLL_HELPERS[ev.i].name} joins my feast!`, 560, 122, 2400); }
     }
     // the troll munches faster as his team grows
     F.trollT += dt; if (F.trollT > Math.max(0.12, 0.3 - fRate(F.tr, TROLL_HELPERS) / 4000)) { F.trollT = 0; F.trollFrame ^= 1; if (F.trollFrame && F.flings.length < 12) F.flings.push({ side: 'tr', t: 0, T: 0.5 }); }
     // golden bowl
     if (F.gold) { F.gold.t += dt; if (F.gold.t > 10) { F.gold = null; F.goldNext = 85 + Math.random() * 60; } }
-    else { F.goldNext -= dt; if (F.goldNext <= 0) { F.gold = { x: [40 + Math.random() * 150, 290 + Math.random() * 150][Math.random() * 2 | 0], y: 72 + Math.random() * 60, t: 0 }; AU.sfx('bite'); } }
+    else { F.goldNext -= dt; if (F.goldNext <= 0) { F.gold = { x: [54 + Math.random() * 200, 386 + Math.random() * 200][Math.random() * 2 | 0], y: 96 + Math.random() * 80, t: 0 }; AU.sfx('bite'); } }
     // milestones and chatter
     if (F.mile < MILES.length && me.eaten >= MILES[F.mile]) { toast(`${nk(MILES[F.mile])} spoonfuls!`, 1500, true); F.mile++; AU.sfx('elf'); }
-    if (F.tmile < 3 && F.tr.eaten >= [5e8, 7.5e8, 9e8][F.tmile]) { say('troll', ['Halfway there! HOHO!', 'Three quarters! Hurry, fox!', 'Ninety percent! My slug is nearly full!'][F.tmile], 420, 92, 2600); F.tmile++; }
+    if (F.tmile < 3 && F.tr.eaten >= [5e8, 7.5e8, 9e8][F.tmile]) { say('troll', ['Halfway there! HOHO!', 'Three quarters! Hurry, fox!', 'Ninety percent! My bowl is nearly full!'][F.tmile], 560, 122, 2600); F.tmile++; }
     F.chatT -= dt;
     if (F.chatT <= 0) {
       F.chatT = 18 + Math.random() * 12; const lead = me.eaten - F.tr.eaten;
-      if (Math.random() < 0.3) say('pip', PIP_LINES[Math.random() * PIP_LINES.length | 0], 150, 206, 1800);
-      else { const L2 = lead > F.tr.eaten * 0.15 ? TROLL_BEHIND : lead < -me.eaten * 0.15 ? TROLL_AHEAD : TROLL_TAUNTS; say('troll', L2[Math.random() * L2.length | 0], 420, 92, 2600); }
+      if (Math.random() < 0.3) say('pip', PIP_LINES[Math.random() * PIP_LINES.length | 0], 200, 276, 1800);
+      else { const L2 = lead > F.tr.eaten * 0.15 ? TROLL_BEHIND : lead < -me.eaten * 0.15 ? TROLL_AHEAD : TROLL_TAUNTS; say('troll', L2[Math.random() * L2.length | 0], 560, 122, 2600); }
     }
     F.saveT -= dt; if (F.saveT <= 0) { F.saveT = 5; feastSave(); }
     F.shopT -= dt; if (F.shopT <= 0) { F.shopT = 0.15; refreshShop(); }
@@ -1811,10 +1812,10 @@
     if (won) {
       AU.sfx('win'); toast('A BILLION SPOONFULS!', 2200); burst(AR.pip[0], AR.pip[1] - 40, 40, ['#ffe08a', '#f3c94a', '#3ee0a0']);
       if (F.from === 'adv') { G.splits[0] = F.ms; G.total += F.ms; } else { G.total = F.ms; G.splits = [F.ms, 0, 0]; }
-      setTimeout(() => { hideToast(); talk([{ who: 'Troll', text: 'BUUURP. A whole BILLION? My Devils are stuffed, my slug is sulking and my Deniers deny everything.' }, { who: 'Troll', text: 'Fine, fine. You win, little fox. Off you go. Mind the ice!' }], feastResults); }, 2000);
+      setTimeout(() => { hideToast(); talk([{ who: 'Troll', text: 'BUUURP. A whole BILLION? My Devils are stuffed, my bowl is overflowing and my Deniers deny everything.' }, { who: 'Troll', text: 'Fine, fine. You win, little fox. Off you go. Mind the ice!' }], feastResults); }, 2000);
     } else {
       AU.sfx('lose');
-      setTimeout(() => showPanel(`<h3>Oh no!</h3><p>The troll’s slug is stuffed first!</p><p style="font-size:.9em">You ate <span style="color:#ffe08a">${nf(F.me.eaten)}</span> spoonfuls in ${fmt(F.ms)}.</p>
+      setTimeout(() => showPanel(`<h3>Oh no!</h3><p>The troll’s bowl is full first!</p><p style="font-size:.9em">You ate <span style="color:#ffe08a">${nf(F.me.eaten)}</span> spoonfuls in ${fmt(F.ms)}.</p>
         <div class="pa-row"><button type="button" class="pa-btn big" data-go="feast-new">Rematch</button><button type="button" class="pa-btn ghost" data-go="title">Title</button></div>`), 1200);
     }
   }
@@ -1853,16 +1854,16 @@
 
   // ------------------------------------------------------------------ the feast arena (480x270: half again as roomy as the levels)
   // A night clearing strung with lanterns. One giant shared bowl of porridge in the middle: Pip (left) and the troll (right)
-  // race to feed it to their giant porridge slugs, and every helper they hire runs, flies or floats back and forth with scoops.
-  // How full each slug is shows the race.
-  const FW = 480, FH = 270;
-  const AR = { pip: [160, 256], troll: [430, 198], bowl: [240, 262], slug: { me: [30, 258], tr: [448, 260] },
-    rimL: 176, rimR: 304 };   // the bowl's outer edges, where ground helpers dip their scoops
-  const LANTERNS = Array.from({ length: 15 }, (_, i) => { const x = 16 + i * 32, u = x / FW; return [x, 30 + Math.sin(u * Math.PI) * 24]; });
+  // race to move it into their own community bowls, and every helper they hire runs, flies or floats back and forth with scoops.
+  const FW = 640, FH = 360, FZ = 4 / 3;   // the feast arena; the background is painted at 480x270 and scaled by FZ
+  const AR = { pip: [206, 342], troll: [584, 266], bowl: [322, 350], home: { me: [86, 346], tr: [552, 348] },
+    rimL: 246, rimR: 398 };   // the bowl's outer edges, where ground helpers dip their scoops
+  const LANTERNS = Array.from({ length: 15 }, (_, i) => { const x = 16 + i * 32, u = x / 480; return [Math.round(x * FZ), Math.round((30 + Math.sin(u * Math.PI) * 24) * FZ)]; });
   function buildArena() {
     if (BG.arena) return BG.arena;
     const r = rng(77);
     const img = pixelize(FW, FH, c => {
+      const FW = 480, FH = 270; c.save(); c.scale(FZ, FZ);
       [[0, 44, '#2a2350'], [44, 34, '#3b2d5c'], [78, 30, '#6a3f7a'], [108, 22, '#b05a6e'], [130, 20, '#e08a6a']].forEach(([y, h, col]) => { c.fillStyle = col; c.fillRect(0, y, FW, h); });
       c.fillStyle = '#f6efe2'; for (let i = 0; i < 46; i++) c.fillRect(r() * FW, r() * 80, 1, 1);
       E(c, 300, 58, 15, 15, '#f6efe2'); E(c, 294, 54, 3, 3, '#d9e2e8'); E(c, 305, 63, 4, 3, '#d9e2e8'); E(c, 307, 51, 2, 2, '#d9e2e8');
@@ -1874,109 +1875,56 @@
       }
       c.fillStyle = '#3f8a3a'; c.fillRect(0, 148, FW, FH - 148); c.fillStyle = '#5aa84a'; c.fillRect(0, 148, FW, 2);
       c.fillStyle = '#4f7d2a'; c.fillRect(0, 176, FW, 3);
-      E(c, 240, 246, 238, 34, '#6b4a2a'); E(c, 240, 249, 224, 27, '#8a5c34');   // the trodden clearing where the helpers run
-      for (let i = 0; i < 26; i++) { c.fillStyle = r() < 0.5 ? '#6b4a2a' : '#a0522d'; c.fillRect(30 + r() * 420, 222 + r() * 44, 3, 1); }
+      E(c, 240, 238, 238, 44, '#6b4a2a'); E(c, 240, 242, 224, 36, '#8a5c34');   // the trodden clearing where the helpers run
+      for (let i = 0; i < 26; i++) { c.fillStyle = r() < 0.5 ? '#6b4a2a' : '#a0522d'; c.fillRect(30 + r() * 420, 204 + r() * 62, 3, 1); }
       for (let i = 0; i < 60; i++) { c.fillStyle = r() < 0.5 ? '#5aa84a' : '#2c3a14'; c.fillRect(r() * FW, 152 + r() * 60, 2, 1.4); }
       for (let i = 0; i < 24; i++) { const x = r() * FW, y = 152 + r() * 50; c.fillStyle = '#5aa84a'; c.fillRect(x, y, 1, 3); c.fillStyle = ['#f5d04a', '#e85a8a', '#f6efe2'][i % 3]; c.fillRect(x - 0.5, y - 1, 2, 1.6); }
-      c.strokeStyle = '#3a2a1e'; c.lineWidth = 0.8; c.beginPath(); LANTERNS.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+      c.restore(); c.strokeStyle = '#3a2a1e'; c.lineWidth = 0.8; c.beginPath(); LANTERNS.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
     }, { opaque: true, outline: false, ax: 0, ay: 0 }).img;
     return (BG.arena = { img });
   }
-  // A giant porridge slug, facing right: a bloated body with a see-through belly that fills with porridge, a raised head with a
-  // drooling mouth, and two eye stalks. `fill` 0..1 makes it huge, and the fuller it gets the more it bulges, cracks and oozes.
-  const SLUG_COL = { me: ['#5aa84a', '#2f8a4a', '#3ee0a0', '#24503a', '#6fa23a'], tr: ['#6a4f8a', '#3b2d5c', '#7a5cd6', '#2e2236', '#b05a6e'] };
-  const SLUG_STEPS = 20, SLUG_W = 172, SLUG_H = 122;
-  function slugDims(fill) { const s = 0.44 + 0.56 * fill; return [Math.round(SLUG_W * s), Math.round(SLUG_H * s)]; }
-  // where porridge drips from, as fractions of the slug's size (facing right)
-  const SLUG_SEEPS = [[0.36, 0.33, 0.18], [0.52, 0.36, 0.14], [0.24, 0.45, 0.2], [0.62, 0.48, 0.12], [0.44, 0.31, 0.22], [0.16, 0.6, 0.12], [0.3, 0.38, 0.16], [0.56, 0.42, 0.1], [0.68, 0.62, 0.1], [0.84, 0.56, 0.1], [0.46, 0.5, 0.15], [0.2, 0.52, 0.14]];   // [x, y, run length] as fractions
-  const SLUG_DRIPS = [[0.2, 0.9], [0.34, 0.93], [0.5, 0.92], [0.62, 0.86], [0.27, 0.74], [0.56, 0.78], [0.42, 0.85], [0.12, 0.93], [0.68, 0.7], [0.38, 0.7]];
-  function slugSprite(side, step, open) {
-    const fill = step / SLUG_STEPS, [w, h] = slugDims(fill), [body, dark, light, deep, sick] = SLUG_COL[side], r = rng(side === 'me' ? 11 : 23);
-    return pixelize(w, h, c => {
-      E(c, w * 0.42, h * 0.91, w * 0.43, h * 0.09, dark);   // the foot
-      c.fillStyle = body; c.beginPath(); c.moveTo(w * 0.0, h * 0.97); c.quadraticCurveTo(w * 0.07, h * 0.68, w * 0.3, h * 0.64); c.lineTo(w * 0.3, h * 0.98); c.fill();   // tail
-      E(c, w * 0.43, h * 0.61, w * (0.33 + 0.03 * fill), h * (0.3 + 0.08 * fill), body);   // body, bloating as it fills
-      E(c, w * 0.75, h * 0.43, w * 0.17, h * 0.24, body);   // head
-      E(c, w * 0.7, h * 0.66, w * 0.1, h * 0.2, body);   // neck
-      E(c, w * 0.46, h * 0.86, w * 0.36, h * 0.05, deep);   // underside shadow
-      // warts and sores, more of them the fuller it is
-      const nw = 4 + Math.round(fill * 10);
-      for (let i = 0; i < nw; i++) { const a = r() * Math.PI, x = w * (0.43 + Math.cos(a) * 0.28 * (0.6 + r() * 0.35)), y = h * (0.61 - Math.sin(a) * 0.3 * (0.5 + r() * 0.45)), s = w * (0.012 + r() * 0.018);
-        E(c, x, y, s * 1.4, s, i % 3 ? dark : sick); E(c, x - s * 0.3, y - s * 0.3, s * 0.5, s * 0.4, light); }
-      // veins bulge out as it stretches
-      if (fill > 0.3) { c.strokeStyle = sick; c.lineWidth = Math.max(0.8, w * 0.007);
-        for (let i = 0; i < Math.round(fill * 7); i++) { let x = w * (0.2 + r() * 0.45), y = h * (0.42 + r() * 0.3); c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (r() - 0.5) * w * 0.07; y += (r() - 0.3) * h * 0.06; c.lineTo(x, y); } c.stroke(); } }
-      // porridge caked on its back, thicker the fuller it is (the runs drawn live start from these)
-      if (fill > 0.15) SLUG_SEEPS.slice(0, Math.round(fill * SLUG_SEEPS.length)).forEach(([fx, fy], k) => { const x = w * fx, y = h * fy, s = w * (0.02 + fill * 0.015);
-        E(c, x, y, s * 1.6, s * 0.8, '#d2c294'); E(c, x - s * 0.8, y + s * 0.2, s, s * 0.6, '#d2c294'); E(c, x + s * 0.9, y - s * 0.1, s * 0.9, s * 0.55, '#d2c294'); E(c, x - s * 0.3, y - s * 0.15, s * 1.1, s * 0.4, '#e6d8b0'); });
-      E(c, w * 0.34, h * 0.38, w * 0.09, h * 0.035, light); E(c, w * 0.29, h * 0.42, w * 0.03, h * 0.015, '#ffffff');   // slimy shine
-      // the belly window, porridge up to `fill`, cracked and leaking once it's past half
-      const bx = w * 0.44, by = h * 0.68, brx = w * (0.22 + 0.04 * fill), bry = h * (0.17 + 0.04 * fill);
-      E(c, bx, by, brx + 1.4, bry + 1.4, light); E(c, bx, by, brx, bry, deep);
-      c.save(); c.beginPath(); c.ellipse(bx, by, brx, bry, 0, 0, TAU); c.clip();
-      const top = by + bry - fill * bry * 2; c.fillStyle = '#d2c294'; c.fillRect(bx - brx, top, brx * 2, by + bry - top); c.fillStyle = '#e6d8b0'; c.fillRect(bx - brx, top, brx * 2, Math.max(1, (by + bry - top) * 0.4)); c.fillStyle = '#f6efe2'; c.fillRect(bx - brx, top, brx * 2, 1);
-      for (let i = 0; i < 3 + fill * 6; i++) { const x = bx - brx + r() * brx * 2, y = top + 2 + r() * (by + bry - top); E(c, x, y, 1.2, 1.2, '#f6efe2'); }   // bubbles in the porridge
-      c.restore();
-      if (fill > 0.5) { c.strokeStyle = deep; c.lineWidth = Math.max(1, w * 0.008);   // cracks in the stretched belly, porridge oozing out
-        [[-0.75, -0.55], [0.55, -0.8], [0.85, 0.25]].slice(0, fill > 0.8 ? 3 : 2).forEach(([dx, dy]) => { const x0 = bx + brx * dx, y0 = by + bry * dy, s = w * 0.018;
-          c.beginPath(); c.moveTo(x0 - s * 2, y0 - s); c.lineTo(x0 - s * 0.6, y0 + s * 0.2); c.lineTo(x0 - s * 1.2, y0 + s); c.lineTo(x0 + s * 0.8, y0 + s * 1.6); c.moveTo(x0 - s * 0.6, y0 + s * 0.2); c.lineTo(x0 + s * 1.4, y0 - s * 0.4); c.stroke();
-        }); }
-      // eye stalks: droopier and bloodshot as it gets stuffed
-      c.strokeStyle = body; c.lineWidth = Math.max(1.6, w * 0.035);
-      const droop = fill * 0.06;
-      c.beginPath(); c.moveTo(w * 0.72, h * 0.28); c.lineTo(w * (0.66 - droop), h * (0.07 + droop)); c.moveTo(w * 0.81, h * 0.27); c.lineTo(w * 0.86, h * 0.08); c.stroke();
-      [[0.66 - droop, 0.07 + droop], [0.86, 0.08]].forEach(([x, y], k) => {
-        E(c, w * x, h * y, w * 0.05, w * 0.05, fill > 0.6 ? '#f6efe2' : '#ffffff');
-        if (fill > 0.6) { c.strokeStyle = '#c8352e'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(w * x - w * 0.04, h * y); c.lineTo(w * x - w * 0.015, h * y + 0.5); c.stroke(); }
-        E(c, w * x + w * 0.015, h * y + 0.4 + (k ? 0 : fill), w * 0.024, w * 0.024, '#1a1410'); });
-      E(c, w * 0.8, h * 0.5, w * 0.03, h * 0.025, '#f0918a');   // blush
-      if (open) { E(c, w * 0.9, h * 0.44, w * 0.075, h * 0.11, '#3a1a1a'); E(c, w * 0.9, h * 0.5, w * 0.05, h * 0.04, '#f0918a');
-        c.fillStyle = '#f6efe2'; c.fillRect(w * 0.875, h * 0.34, w * 0.015, h * 0.03); c.fillRect(w * 0.905, h * 0.34, w * 0.015, h * 0.025); }
-      else { c.strokeStyle = '#1a1410'; c.lineWidth = 1; c.beginPath(); c.arc(w * 0.88, h * 0.4, w * 0.06, 0.3, Math.PI - 0.6); c.stroke(); }
-    }, { ax: Math.round(w * 0.42), ay: h - 1 });
+  // Each side's community bowl: the porridge the helpers carry over from the shared bowl, filling up to a heaped mound
+  // with a pat of butter on top. Pip's is a painted Fjordland bowl with flowers, the troll's is rough mossy stone.
+  // Bunting strung over each one. How full each bowl is shows the race.
+  const HOME_W = 128, HOME_D = 34;
+  function commBowl(side) {
+    const w = HOME_W, d = HOME_D, ry = Math.round(w * 0.14), cyy = ry + 1, H = cyy + d + 2, me = side === 'me', r = rng(me ? 5 : 9);
+    const back = pixelize(w, H, c => { E(c, w / 2, cyy, w / 2 - 0.5, ry, me ? '#5a3b24' : '#575b5e'); E(c, w / 2, cyy + 1, w / 2 - 3, ry - 1.4, '#3a2a1e'); }, { ax: w / 2, ay: H, outline: false });
+    const front = pixelize(w, H, c => {
+      c.fillStyle = me ? '#2f8a4a' : '#6c7073'; c.beginPath(); c.moveTo(0.5, cyy); c.bezierCurveTo(1.5, cyy + d * 1.3, w - 1.5, cyy + d * 1.3, w - 0.5, cyy); c.closePath(); c.fill();
+      if (me) {   // rosemaling: a band of red flowers with gold centres and white curls
+        c.fillStyle = '#24503a'; c.fillRect(w / 2 - w * 0.2, cyy + d - 0.5, w * 0.4, 2.5);
+        c.fillStyle = '#c8352e'; c.fillRect(4, cyy + d * 0.18, w - 8, 1.4);
+        for (let x = 12; x < w - 8; x += 15) { const y = cyy + d * 0.5; [[0, -2.6], [2.6, 0], [0, 2.6], [-2.6, 0]].forEach(([dx, dy]) => E(c, x + dx, y + dy, 2, 2, '#c8352e')); E(c, x, y, 1.5, 1.5, '#f3c94a');
+          c.strokeStyle = '#f6efe2'; c.lineWidth = 0.8; c.beginPath(); c.arc(x + 7.5, y + 1, 2.6, Math.PI, TAU * 0.9); c.stroke(); }
+        E(c, w / 2, cyy, w / 2 - 0.5, ry, '#f3c94a');
+      } else {   // rough stone with cracks and moss
+        for (let i = 0; i < 9; i++) E(c, 6 + r() * (w - 12), cyy + 4 + r() * d * 0.7, 2 + r() * 3, 1.4 + r() * 2, '#575b5e');
+        c.strokeStyle = '#463e34'; c.lineWidth = 0.8; for (let i = 0; i < 4; i++) { let x = 10 + r() * (w - 20), y = cyy + 3; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 3; k++) { x += (r() - 0.5) * 6; y += 3 + r() * 3; c.lineTo(x, y); } c.stroke(); }
+        E(c, w / 2, cyy, w / 2 - 0.5, ry, '#9a8f7c');
+        for (let i = 0; i < 7; i++) { const a = r() * Math.PI, x = w / 2 + Math.cos(a) * (w / 2 - 3), y = cyy + Math.sin(a) * ry * 0.9; E(c, x, y + 1, 3 + r() * 3, 1.6, '#5e8f2e'); }
+      }
+      c.globalCompositeOperation = 'destination-out'; E(c, w / 2, cyy, w / 2 - 2.6, ry - 1.6, '#000'); c.globalCompositeOperation = 'source-over';
+    }, { ax: w / 2, ay: H });
+    return { back, front, w, ry, cyy, H };
   }
-  function slugFor(sp, side, fill, open) {
-    const step = Math.max(0, Math.min(SLUG_STEPS, Math.round(fill * SLUG_STEPS))), key = side + step + (open ? 'o' : 'c');
-    sp.slugs = sp.slugs || {};
-    if (!sp.slugs[key]) { const s = slugSprite(side, step, open); sp.slugs[key] = side === 'tr' ? flipCache(s) : s; }
-    return sp.slugs[key];
+  function homeTop(side, fill) {   // where scoops land: the middle of the porridge's surface
+    const [x, y] = AR.home[side], ry = Math.round(HOME_W * 0.14), H = ry + 1 + HOME_D + 2, oy = y - 7 - H + ry + 2, r2 = ry - 1.8;
+    return [x, Math.round(oy - r2 + (1 - fill) * 2 * r2 * 0.92) + 1];
   }
-  function slugPuddle(side, fill) {   // a spreading puddle of porridge around the slug's foot
-    const [w] = slugDims(fill), [x, y] = AR.slug[side], dir = side === 'me' ? 1 : -1, cxp = x + dir * w * 0.1, rx = w * (0.5 + 0.25 * fill), ry = 3 + 7 * fill;
-    for (let dy = -ry; dy <= ry; dy++) { const hw = Math.round(rx * Math.sqrt(1 - (dy / ry) ** 2) * (1 + 0.08 * Math.sin(dy * 1.7))); rect(cxp - hw, y + dy, hw * 2, 1, dy < -ry * 0.4 ? '#e6d8b0' : '#d2c294'); }
-    rect(cxp - rx * 0.4, y - ry * 0.6, rx * 0.5, 1, '#f6efe2');
-    for (let k = 0; k < 2 + fill * 5; k++) { const bx = cxp + Math.sin(k * 2.3) * rx * 0.8, by = y + Math.cos(k * 1.9) * ry * 0.6; E(cx, bx, by, 1.5, 1, '#f6efe2'); }
-  }
-  function slugOoze(side, fill, t, open) {   // porridge seeping out: strands that stretch, drop and splat, and drool from the mouth
-    const [w, h] = slugDims(fill), [x, y] = AR.slug[side], dir = side === 'me' ? 1 : -1, n = 2 + Math.round(fill * (SLUG_DRIPS.length - 2));
-    for (let k = 0; k < n; k++) {
-      const [fx, fy] = SLUG_DRIPS[k], px = x + dir * (fx - 0.42) * w, py = y - h + fy * h, P = 2.2 + (k % 4) * 0.6, u = ((t + k * 0.77) / P) % 1;
-      if (u < 0.65) { const L = Math.round(u / 0.65 * (3 + fill * 6)); rect(px, py, 2, L, '#d2c294'); rect(px - 0.5, py + L, 3, 2, '#e6d8b0'); rect(px, py + L, 1, 1, '#f6efe2'); }
-      else { const v = (u - 0.65) / 0.35, fy2 = py + (3 + fill * 6) + v * v * Math.max(4, y - py); if (fy2 < y) { rect(px, py, 1, 2, '#d2c294'); rect(px, fy2, 2, 3, '#e6d8b0'); } else rect(px - 2, y - 1, 6, 1, '#f6efe2'); }
-    }
-    // porridge seeping out of its skin and running down its sides, more and longer the fuller it is
-    const ns = Math.round(fill * SLUG_SEEPS.length);
-    for (let k = 0; k < ns; k++) {
-      const [fx, fy, fl] = SLUG_SEEPS[k], px = Math.round(x + dir * (fx - 0.42) * w), py = Math.round(y - h + fy * h), P = 3 + (k % 3) * 1.1, u = ((t + k * 1.3) / P) % 1;
-      const full = Math.round(fl * h * (0.4 + 0.6 * fill)), L = Math.round(Math.min(1, u * 1.4) * full), fade = u > 0.85;
-      rect(px - 3, py - 2, 8, 4, '#d2c294'); rect(px - 2, py - 3, 6, 2, '#e6d8b0'); rect(px - 1, py - 3, 2, 1, '#f6efe2');   // the seep
-      if (!fade) {
-        for (let i = 0; i < L; i++) { const wob = Math.round(Math.sin(i * 0.7 + k) * 0.6); rect(px - 1 + wob, py + i, 3, 1, '#e6d8b0'); rect(px - 1 + wob, py + i, 1, 1, '#f6efe2'); rect(px + 2 + wob, py + i, 1, 1, '#d2c294'); }
-        const dy = py + Math.round(((u * 2.2) % 1) * L); rect(px - 2, dy, 5, 3, '#e6d8b0'); rect(px - 1, dy, 2, 1, '#f6efe2');   // a lump sliding down the run
-        rect(px - 2, py + L, 6, 3, '#d2c294'); rect(px - 1, py + L, 4, 2, '#e6d8b0'); rect(px - 1, py + L, 1, 1, '#f6efe2');   // the fat drop at the bottom
-      } else rect(px - 1, py, 3, Math.round(L * 0.4), '#d2c294');
-    }
-    // drool from the mouth, swinging, longer the fuller it is
-    const mx = x + dir * 0.48 * w, my = y - h * 0.44, L = Math.round(4 + fill * 16 + Math.sin(t * 2.3) * 3);
-    for (let i = 0; i < L; i++) rect(mx + Math.round(Math.sin(t * 2 + i * 0.25) * i * 0.12) * dir, my + i, i < L - 2 ? 1 : 3, 1, i < L - 2 ? '#e6d8b0' : '#d2c294');
-    // bubbles of porridge swelling and popping on its skin
-    for (let k = 0; k < 1 + fill * 3; k++) { const u = (t * 0.6 + k * 0.37) % 1, bx = x + dir * (Math.sin(k * 3.1) * 0.25) * w, by = y - h * (0.5 + 0.2 * Math.cos(k * 2.2)), rr = u < 0.85 ? 1 + u * 3 : 0;
-      if (rr) { cx.strokeStyle = '#f6efe2'; cx.lineWidth = 1; cx.beginPath(); cx.arc(Math.round(bx), Math.round(by), rr, 0, TAU); cx.stroke(); }
-      else rect(bx - 3, by, 1, 1, '#f6efe2'), rect(bx + 3, by - 1, 1, 1, '#f6efe2'); }
-  }
-  function slugMouth(side, fill) {   // where a slug's mouth is, for scoops to land in
-    const [w, h] = slugDims(fill), [x, y] = AR.slug[side], dx = (0.9 - 0.42) * w;
-    return [side === 'me' ? x + dx : x - dx, y - h * 0.56];
+  function homeEdge(side) { return AR.home[side][0] + (side === 'me' ? 1 : -1) * (HOME_W / 2 + 6); }
+  function homeBox(side) { const [x, y] = AR.home[side]; return [x - HOME_W / 2, y - 60, x + HOME_W / 2, y]; }
+  function drawHome(sp, side, fill, t, bounce) {
+    const [x, y] = AR.home[side], me = side === 'me', b = sp.homes[side];
+    // bunting: two posts and a string of little flags
+    const top = y - 92, cols = me ? ['#c8352e', '#f3c94a', '#2f8a4a', '#f6efe2'] : ['#6a4f8a', '#9a8f7c', '#5e8f2e', '#3b2d5c'];
+    rect(x - HOME_W / 2 - 4, top, 3, 90, '#5a3b24'); rect(x + HOME_W / 2 + 1, top, 3, 90, '#5a3b24');
+    for (let i = 0; i <= 12; i++) { const u = i / 12, fx = x - HOME_W / 2 - 2 + u * (HOME_W + 4), fy = top + 2 + Math.sin(u * Math.PI) * 10;
+      rect(fx, fy, 1, 1, '#3a2a1e'); if (i < 12 && i % 1 === 0) { const sway = Math.round(Math.sin(t * 2 + i) * 0.6); for (let k = 0; k < 5; k++) rect(fx + 1 + k * 0.5 + sway, fy + 1 + k, Math.max(1, 6 - k * 1.2), 1, cols[i % 4]); } }
+    stump(x, y, HOME_W * 0.6, 8);
+    bigBowl(b, x, y - 7 - bounce, fill);
+    const p = Math.floor(fill * 100) + '%';
+    rect(x - p.length * 4 - 3, y - 33 - bounce, p.length * 8 + 4, 14, '#1a1410'); txt(p, x - p.length * 4, y - 31 - bounce, me ? '#ffe08a' : '#f6efe2', 2);
   }
   function deepBowl(w, d) {   // a big wooden bowl in two layers: the dark inside (back) and the body with its rim (front, open in the middle)
     const ry = Math.round(w * 0.14), cyy = ry + 1, H = cyy + d + 2;
@@ -2009,7 +1957,7 @@
   }
   function renderArena() {
     const sp = buildSprites(), A = buildArena();
-    if (!sp.shared) sp.shared = deepBowl(136, 34);
+    if (!sp.shared) { sp.shared = deepBowl(160, 40); sp.homes = { me: commBowl('me'), tr: commBowl('tr') }; }
     cx.save();
     if (G.shake > 0) cx.translate(Math.round((Math.random() - 0.5) * 3), Math.round((Math.random() - 0.5) * 3));
     cx.drawImage(A.img, 0, 0);
@@ -2024,13 +1972,13 @@
     cx.restore();
     followSays();
   }
-  // Helper trips. Each helper on screen loops: scoop at the bowl, carry to its slug, toss it in, walk back. Stateless: the
+  // Helper trips. Each helper on screen loops: scoop at the bowl, carry to its side’s bowl, toss it in, walk back. Stateless: the
   // position comes from the clock, so nothing needs saving. Which helpers appear, how many, on which lane and how fast:
   //   [side, helper index, most shown, lane foot y (or 'fly'), seconds per trip]
   const TRIPS = [
-    ['me', H.lunch, 3, 210, 5.2], ['me', H.baron, 2, 210, 6.4], ['tr', T.keto, 3, 210, 5.4], ['tr', T.smoothie, 2, 210, 5.0], ['tr', T.oatmilk, 1, 210, 7.0],   // back lane
-    ['me', H.cantina, 3, 226, 4.6], ['me', H.wizard, 2, 226, 5.6], ['tr', T.komle, 2, 226, 4.8], ['tr', T.denier, 2, 226, 5.0], ['tr', T.avocado, 2, 226, 4.4],
-    ['me', H.elf, 5, 244, 3.4], ['me', H.bestemor, 3, 244, 3.8], ['tr', T.devil, 6, 248, 2.2], ['tr', T.juice, 2, 244, 3.0],   // front, quick
+    ['me', H.lunch, 3, 262, 5.8], ['me', H.baron, 2, 262, 7.0], ['tr', T.keto, 3, 262, 6.0], ['tr', T.smoothie, 2, 262, 5.6], ['tr', T.oatmilk, 1, 262, 7.6],   // back lane
+    ['me', H.cantina, 3, 291, 5.0], ['me', H.wizard, 2, 291, 6.0], ['tr', T.komle, 2, 291, 5.2], ['tr', T.denier, 2, 291, 5.4], ['tr', T.avocado, 2, 291, 4.8],
+    ['me', H.elf, 5, 320, 3.8], ['me', H.bestemor, 3, 320, 4.2], ['tr', T.devil, 6, 336, 2.5], ['tr', T.juice, 2, 320, 3.4],   // front, quick
     ['me', H.spoon, 6, 'fly', 2.6], ['tr', T.poke, 3, 'fly', 4.0], ['tr', T.ghost, 2, 'fly', 5.0],   // flyers
   ];
   const lerp = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
@@ -2040,7 +1988,7 @@
     const F = G.feast, fs = sp.feast, t = G.t, me = F ? F.me : newSide(HELPERS.length), tr = F ? F.tr : newSide(TROLL_HELPERS.length);
     const pf = Math.min(1, me.eaten / FEAST_GOAL), tf = Math.min(1, tr.eaten / FEAST_GOAL), live = G.mode === 'feast' && F && !F.cameo && !G.paused;
     const won = G.mode === 'feastwon', lost = G.mode === 'feastlost', bo = F && F.ev && F.ev.kind === 'grab' ? Math.round(F.ev.off) : 0;
-    const mouth = { me: slugMouth('me', pf), tr: slugMouth('tr', tf) }, fills = { me: pf, tr: tf };
+    const mouth = { me: homeTop('me', pf), tr: homeTop('tr', tf) }, fills = { me: pf, tr: tf };
     const sides = { me, tr }, frames = { me: fs.me, tr: fs.tr };
     const fr = (k, f2) => f2[Math.floor(t * 3 + k * 0.37) % 2];
     // trips: collect ground walkers by lane so they can be drawn back to front with the big pieces
@@ -2051,7 +1999,7 @@
       for (let k = 0; k < n; k++) {
         const P = per * (1 + (k % 3) * 0.08), u = live || won || lost ? ((t + k * P / n + i * 0.7) / P) % 1 : 0.95 + k * 0.01;
         if (lane === 'fly') { flyers.push({ side, i, k, u, mx, my, left }); continue; }
-        const rimX = left ? (AR.rimL + bo) + (lane < 220 ? 14 : 0) : (AR.rimR + bo) - (lane < 220 ? 14 : 0), slugX = left ? mx + 8 : mx - 8;
+        const rimX = left ? (AR.rimL + bo) + (lane < 280 ? 20 : lane < 300 ? 8 : 0) : (AR.rimR + bo) - (lane < 280 ? 20 : lane < 300 ? 8 : 0), slugX = homeEdge(side);
         let x, carry = false, toss = -1, fwd;
         if (u < 0.42) { x = lerp(rimX, slugX, ease(u / 0.42)); carry = true; fwd = !left; }
         else if (u < 0.5) { x = slugX; toss = (u - 0.42) / 0.08; fwd = !left; }
@@ -2069,48 +2017,37 @@
     // the big pieces, in depth order with the walkers
     const tFrame = won ? sp.troll.sad : lost ? sp.troll.happy : live && F.trollFrame ? sp.troll.up : sp.troll.down;
     draws.push({ y: AR.troll[1], fn: () => spr(cx, tFrame, AR.troll[0], AR.troll[1]) });
-    const gulp = side => { const r = fRate(sides[side], side === 'me' ? HELPERS : TROLL_HELPERS); return live && Math.floor(t * (1.4 + Math.min(4, r / 150)) + (side === 'tr' ? 0.5 : 0)) % 2 === 0; };
-    for (const side of ['me', 'tr']) {
-      const [sx, sy] = AR.slug[side], open = (side === 'me' ? won : lost) ? false : gulp(side) || (side === 'me' && F && F.eatAnim > 0);
-      draws.push({ y: sy, fn: () => {
-        const bounce = (side === 'me' ? won : lost) ? Math.abs(Math.round(Math.sin(t * 8) * 2)) : 0;
-        slugPuddle(side, fills[side]);
-        spr(cx, slugFor(sp, side, fills[side], open), sx, sy - bounce);
-        slugOoze(side, fills[side], t, open);
-        const p = String(Math.floor(fills[side] * 100)) + '%', [w, h] = slugDims(fills[side]);
-        txt(p, (side === 'me' ? sx + 0.02 * w : sx - 0.02 * w) - p.length * 2, sy - h * 0.32 - 2, side === 'me' ? '#ffffff' : '#ffffff');
-      } });
-    }
+    for (const side of ['me', 'tr']) draws.push({ y: AR.home[side][1], fn: () => drawHome(sp, side, fills[side], t, (side === 'me' ? won : lost) ? Math.abs(Math.round(Math.sin(t * 8) * 2)) : 0) });
     let ps = sp.pipEat[0];
     if (live) ps = F.eatAnim > 0 ? sp.pipEat[1] : sp.pipEat[0]; else if (lost) ps = sp.pipSad; else if (won) ps = sp.pipCheer;
     draws.push({ y: AR.pip[1], fn: () => spr(cx, ps, AR.pip[0], AR.pip[1] - (won ? Math.abs(Math.round(Math.sin(t * 10) * 3)) : 0)) });
-    draws.push({ y: AR.bowl[1], fn: () => { stump(AR.bowl[0] + bo, AR.bowl[1], 70, 8); bigBowl(sp.shared, AR.bowl[0] + bo, AR.bowl[1] - 7, bowlLeft(pf, tf)); } });
-    // the sky and the back: the facility pumps porridge down a pipe to Pip's slug, God Santa ladles from his cloud
+    draws.push({ y: AR.bowl[1], fn: () => { stump(AR.bowl[0] + bo, AR.bowl[1], 84, 8); bigBowl(sp.shared, AR.bowl[0] + bo, AR.bowl[1] - 7, bowlLeft(pf, tf)); } });
+    // the sky and the back: the facility pumps porridge down a pipe to Pip's bowl, God Santa ladles from his cloud
     if (me.own[H.facility]) {
-      spr(cx, fr(0, fs.me[H.facility]), 152, 182);
-      if (Math.random() < 0.08) G.parts.push({ x: 159 + Math.random() * 2, y: 150, vx: (Math.random() - 0.5) * 6, vy: -12, g: -4, life: 1.8, col: '#d9e2e8' });
+      spr(cx, fr(0, fs.me[H.facility]), 200, 248);
+      if (Math.random() < 0.08) G.parts.push({ x: 207 + Math.random() * 2, y: 216, vx: (Math.random() - 0.5) * 6, vy: -12, g: -4, life: 1.8, col: '#d9e2e8' });
     }
-    if (me.own[H.rig]) draws.push({ y: 196, fn: () => spr(cx, fr(0, fs.me[H.rig]), 214, 196) });
-    if (tr.own[T.kraken]) draws.push({ y: 204, fn: () => spr(cx, fr(0, fs.tr[T.kraken]), 330, 204 + Math.round(Math.sin(t * 1.3) * 2)) });
+    if (me.own[H.rig]) draws.push({ y: 262, fn: () => spr(cx, fr(0, fs.me[H.rig]), 290, 262) });
+    if (tr.own[T.kraken]) draws.push({ y: 272, fn: () => spr(cx, fr(0, fs.tr[T.kraken]), 448, 272 + Math.round(Math.sin(t * 1.3) * 2)) });
     if (me.own[H.aurora]) drawAurora(Math.min(1, 0.4 + me.own[H.aurora] * 0.15), t, 0.5);
     draws.sort((a, b) => a.y - b.y).forEach(d => d.fn());
-    if (live && me.own[H.rig]) for (let k = 0; k < 3; k++) { const u = (t * 0.7 + k / 3) % 1, [x, y] = tossArc(214, 150, mouth.me[0], mouth.me[1], u, 40); blob(x, y); }
-    if (live && tr.own[T.kraken]) for (let k = 0; k < 2; k++) { const u = (t * 0.6 + k / 2) % 1, [x, y] = tossArc(318, 176, mouth.tr[0], mouth.tr[1], u, 30); blob(x, y); }
-    if (live && me.own[H.aurora]) for (let k = 0; k < 2 + me.own[H.aurora]; k++) { const u = (t * 0.4 + k * 0.29) % 1; blob(lerp(30 + k * 37 % 200, mouth.me[0], u), lerp(40, mouth.me[1], u * u), false); }
-    if (me.own[H.facility]) for (let k = 0; k < 2; k++) { const u = ((t * 0.8 + k * 0.5) % 1); if (live) { const [x, y] = tossArc(138, 168, mouth.me[0], mouth.me[1], u, 16); blob(x, y); } }
-    for (let k = 0; k < Math.min(me.own[H.cuisine], 3); k++) {   // Destined Cuisine pots float above Pip's slug and pour into it
-      const px = 60 + k * 30, py = 112 + Math.round(Math.sin(t * 2 + k) * 2);
+    if (live && me.own[H.rig]) for (let k = 0; k < 3; k++) { const u = (t * 0.7 + k / 3) % 1, [x, y] = tossArc(290, 216, mouth.me[0], mouth.me[1], u, 40); blob(x, y); }
+    if (live && tr.own[T.kraken]) for (let k = 0; k < 2; k++) { const u = (t * 0.6 + k / 2) % 1, [x, y] = tossArc(436, 244, mouth.tr[0], mouth.tr[1], u, 30); blob(x, y); }
+    if (live && me.own[H.aurora]) for (let k = 0; k < 2 + me.own[H.aurora]; k++) { const u = (t * 0.4 + k * 0.29) % 1; blob(lerp(40 + k * 49 % 266, mouth.me[0], u), lerp(54, mouth.me[1], u * u), false); }
+    if (me.own[H.facility]) for (let k = 0; k < 2; k++) { const u = ((t * 0.8 + k * 0.5) % 1); if (live) { const [x, y] = tossArc(186, 234, mouth.me[0], mouth.me[1], u, 16); blob(x, y); } }
+    for (let k = 0; k < Math.min(me.own[H.cuisine], 3); k++) {   // Destined Cuisine pots float above Pip's bowl and pour into it
+      const px = 70 + k * 40, py = 160 + Math.round(Math.sin(t * 2 + k) * 2);
       spr(cx, fr(k, fs.me[H.cuisine]), px, py);
       if (live) for (let d = 0; d < 3; d++) { const u = (t * 1.5 + d / 3 + k * 0.3) % 1; blob(lerp(px + 8, mouth.me[0], u), lerp(py - 8, mouth.me[1], u) - Math.sin(u * Math.PI) * 10); }
     }
-    const santaY = F && F.cameo ? Math.round(F.cameo.y) : 96 + Math.round(Math.sin(t * 1.4) * 2);
+    const santaY = F && F.cameo ? Math.round(F.cameo.y) : 128 + Math.round(Math.sin(t * 1.4) * 2);
     if (me.own[H.santa] || (F && F.cameo)) {
-      spr(cx, fs.me[H.santa][0], 206, santaY);
-      if (live) for (let d = 0; d < 2; d++) { const u = (t * 0.6 + d * 0.5) % 1; const [x, y] = tossArc(220, santaY - 20, mouth.me[0], mouth.me[1], u, 6); blob(x, y, true); }
+      spr(cx, fs.me[H.santa][0], 276, santaY);
+      if (live) for (let d = 0; d < 2; d++) { const u = (t * 0.6 + d * 0.5) % 1; const [x, y] = tossArc(290, santaY - 20, mouth.me[0], mouth.me[1], u, 6); blob(x, y, true); }
     }
     // flyers: spoons hop scoops over, Poke-Bowl Demons swoop down from the sky
     flyers.forEach(({ side, i, k, u, mx, my, left }) => {
-      const f = fr(k, frames[side][i]), rimX = left ? (AR.rimL + bo) + 18 + k * 6 : (AR.rimR + bo) - 18 - k * 6, rimY = 214, hgt = side === 'me' ? 30 + (k % 3) * 8 : 70 + k * 10;
+      const f = fr(k, frames[side][i]), rimX = left ? (AR.rimL + bo) + 18 + k * 6 : (AR.rimR + bo) - 18 - k * 6, rimY = 288, hgt = side === 'me' ? 40 + (k % 3) * 10 : 90 + k * 12;
       let x, y, carry = u < 0.5;
       if (u < 0.5) [x, y] = tossArc(rimX, rimY, mx + (left ? 4 : -4), my - 6, u / 0.5, hgt);
       else [x, y] = tossArc(mx + (left ? 4 : -4), my - 6, rimX, rimY, (u - 0.5) / 0.5, hgt);
@@ -2118,9 +2055,9 @@
       spr(cx, toward ? f : flipCache(f), x, y);
       if (carry) blob(x, y - (side === 'me' ? 15 : 20));
     });
-    // Pip's own spoonfuls (clicks) and the troll's: flung from the bowl into each slug
-    if (F && F.flings) F.flings.forEach(fl => { const [x0, y0] = fl.side === 'me' ? [AR.pip[0] + 10, 222] : [AR.troll[0] - 34, 146]; const [x, y] = tossArc(x0, y0, mouth[fl.side][0], mouth[fl.side][1], Math.min(1, fl.t / fl.T), fl.side === 'me' ? 26 : 14); blob(x, y); });
-    if (F) drawEvents(sp, F, t, mouth);
+    // Pip's own spoonfuls (clicks) and the troll's: flung from the bowl into each side’s bowl
+    if (F && F.flings) F.flings.forEach(fl => { const [x0, y0] = fl.side === 'me' ? [AR.pip[0] + 10, AR.pip[1] - 34] : [AR.troll[0] - 34, AR.troll[1] - 52]; const [x, y] = tossArc(x0, y0, mouth[fl.side][0], mouth[fl.side][1], Math.min(1, fl.t / fl.T), fl.side === 'me' ? 26 : 14); blob(x, y); });
+    if (F && !won && !lost) drawEvents(sp, F, t, mouth);
     // golden bowl
     if (F && F.gold && (F.gold.t < 7 || Math.floor(t * 8) % 2)) {
       const g = F.gold, gl = 0.3 + Math.sin(t * 6) * 0.15, cy = g.y - 7;
@@ -2129,7 +2066,7 @@
       spr(cx, fs.gold, g.x, g.y + Math.round(Math.sin(t * 4) * 2)); if (Math.random() < 0.2) G.parts.push({ x: g.x + (Math.random() - 0.5) * 20, y: g.y - 6, vx: 0, vy: -10, g: 0, life: 0.5, col: '#fff3b8' });
     }
     if (F) {
-      if (F.frenzy > 0) txt('FRENZY X3', 12, 60, Math.floor(t * 6) % 2 ? '#ffe14a' : '#ffffff');
+      if (F.frenzy > 0) txt('FRENZY X3', 16, 80, Math.floor(t * 6) % 2 ? '#ffe14a' : '#ffffff');
       F.news.forEach(n => { cx.globalAlpha = Math.max(0, 1 - n.t / 1.6); txt(n.text.toUpperCase(), n.x, Math.round(n.y - n.t * 14), n.col); cx.globalAlpha = 1; });
     }
   }
@@ -2468,5 +2405,5 @@
     hideTalk(); hidePanel(); if (G.opts.onClose) G.opts.onClose();
   }
   global.PipAdventure = { open, close };
-  const debugHooks = { _G: G, _W: WORLD, _press: press, _trollStep: trollStep, _feastNew: feastNew, _HELPERS: HELPERS, _TROLL: TROLL_HELPERS, _event: k => startEvent(G.feast, k), _fiskPos: () => fiskPos(G.feast), _slugBox: slugBox, _win: () => { if (G.mode === 'play') endLevel(true); } };
+  const debugHooks = { _G: G, _W: WORLD, _press: press, _trollStep: trollStep, _feastNew: feastNew, _HELPERS: HELPERS, _TROLL: TROLL_HELPERS, _event: k => startEvent(G.feast, k), _fiskPos: () => fiskPos(G.feast), _homeBox: homeBox, _win: () => { if (G.mode === 'play') endLevel(true); } };
 })(window);
