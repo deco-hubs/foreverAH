@@ -76,6 +76,27 @@ RELEASES = [
         (None, "Shared high scores: the fastest time wins. Works with keyboard, mouse and touch."),
         (None, "Pip asks if you want to play when you open the page."),
      ]},
+    {"version": "2.4", "date": "16 Dec",
+     "title": "Troll's Porridge Feast",
+     "subtitle": "The troll is back, and this time he wants a million spoonfuls.",
+     "features": [
+        {"ico": "✦", "t": "A million spoonfuls", "d": "Race the troll to 1,000,000 spoonfuls. Click to eat, then spend porridge on helpers who eat for you."},
+        {"ico": "❖", "t": "Hire a team", "d": "Helpful Spoons, Small elves, Lunch Warriors, Cantina Champions, Destined Cuisine, the Fjordland Production Facility… and maybe God Santa himself."},
+        {"ico": "✧", "t": "The troll's team", "d": "Devils, Keto-Enjoyers, Komle-Haters, Porridge Deniers and Poke-Bowl Demons. Grab the golden bowl for a lucky lump or a frenzy."},
+        {"ico": "◈", "t": "Feast board", "d": "The fastest time to a million wins. Your feast saves itself, so you can come back to it later."},
+     ],
+     "cta_game": True, "cta_label": "Start the feast",
+     "log": [
+        (None, "Troll's Porridge Feast: level 1 is now a race against the troll to eat a million spoonfuls, with helpers to buy and the troll buying his own."),
+        (None, "Seven helpers for Pip and five for the troll, each shown at the table. Every helper costs a bit more than the last one, and spending porridge never sets you back."),
+        (None, "Two upgrades per helper double how fast they eat. Helpful Spoon upgrades make your own spoon bigger too."),
+        (None, "A golden bowl pops up now and then: click it for a lucky lump of porridge or a porridge frenzy."),
+        (None, "Buy God Santa and the God Santa Investor joins the feast in person."),
+        (None, "The feast saves itself and pauses when you leave the game, so it can be finished over several visits."),
+        (None, "A new title screen: play the feast, the full adventure, or jump straight to ice fishing or goblin bonk."),
+        (None, "The feast board ranks the fastest time to a million. The old adventure high scores are retired."),
+        (None, "Keys 1 to 7 buy helpers and G grabs the golden bowl, and on phones the shop sits under the game."),
+     ]},
 ]
 # Earlier releases' changes, for the folded log (the 2.1 cards above stay as they were announced).
 EARLIER_LOG = [

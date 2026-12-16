@@ -373,7 +373,7 @@ JS = """
       if (blocked) { if (n < 80) setTimeout(() => tryOffer(n + 1), 1500); return; }
       try { sessionStorage.setItem('foreverah-pip-game-offered', '1'); } catch (e) {}
       stopAct(); clearSpot(); clearTimeout(wanderT); clearTimeout(homeT); busy = true;
-      talk('Psst! Fancy an adventure? Help me carry my gold home through the forest, over the ice and under the mountain!' + PLAY);
+      talk('Psst! The forest troll challenged me to a porridge feast: a MILLION spoonfuls! Will you help me hire some helpers?' + PLAY);
       homeT = setTimeout(goHome, 15000);
     };
     setTimeout(() => tryOffer(0), 2600);

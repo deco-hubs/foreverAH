@@ -1,12 +1,12 @@
-"""Pip's Adventure on the dashboard (v2.3).
+"""Pip's Adventure on the dashboard (v2.3; v2.4 adds the Troll's Porridge Feast).
 
 The game itself lives in ah/game/pip_adventure.js (original pixel art, chiptune, three levels). On every build
 `write_asset` copies it to docs/game.js (only when it changed, so git stays quiet), and the page gets:
   - a "Play Pip's Adventure" button in the header (`button_html`),
   - a loader that fetches game.js on first use (prefetched when the browser is idle) and opens the game for any
     element with `data-play-game` (Pip's offer, the What's new button) or the link #play,
-  - shared high scores through Pip's request box (the Cloudflare Worker at [mascot] requests_url + /scores);
-    without it the game keeps scores in the browser.
+  - the shared feast board through Pip's request box (the Cloudflare Worker at [mascot] requests_url + /feast);
+    without it the game keeps the board in the browser. (The v2.3 adventure board at /scores is no longer posted to.)
 Pip offers a game when the page opens (mascot.py, once per visit). Never mention settings on the page.
 """
 import hashlib
@@ -43,7 +43,7 @@ CSS = """
 def js(cfg, price_map, version):
     req = str(cfg.get("mascot", {}).get("requests_url") or "").strip().rstrip("/")
     eel = (price_map or {}).get(EEL_ID)
-    data = json.dumps({"src": f"game.js?v={version}", "scores": req + "/scores" if req else "",
+    data = json.dumps({"src": f"game.js?v={version}", "feast": req + "/feast" if req else "",
                        "eel": eel[0] if eel and eel[0] else None}, separators=(",", ":"))
     return """
 (() => {   // Pip's Adventure loader
@@ -56,16 +56,16 @@ def js(cfg, price_map, version):
     return loading;
   }
   const errText = e => ({ slow_down: 'Lots of scores at once. Try again in a little while.', name: 'Pick another name (2 to 16 letters).',
-    odd: 'That run looks odd, so it wasn’t saved.' }[e] || 'Couldn’t save the score. Try again?');
-  const scores = C.scores ? {
-    async get() { const r = await fetch(C.scores, { cache: 'no-store' }); const j = await r.json(); if (!r.ok) throw new Error('get'); return j.top || []; },
-    async submit(name, ms, splits, extra) {
-      const r = await fetch(C.scores, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ name, ms, splits }, extra || {})) });
+    odd: 'That feast looks odd, so it wasn’t saved.' }[e] || 'Couldn’t save the score. Try again?');
+  const feast = C.feast ? {
+    async get() { const r = await fetch(C.feast, { cache: 'no-store' }); const j = await r.json(); if (!r.ok) throw new Error('get'); return j.top || []; },
+    async submit(name, ms, extra) {
+      const r = await fetch(C.feast, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ name, ms }, extra || {})) });
       const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(errText(j.error)); return j;
     },
   } : undefined;
   window.openPipGame = function () {
-    load().then(() => window.PipAdventure.open({ scores, eelPrice: C.eel || undefined }))
+    load().then(() => window.PipAdventure.open({ feast, eelPrice: C.eel || undefined }))
       .catch(() => { const b = document.querySelector('.play-game'); if (b) b.textContent = 'Couldn’t load the game. Reload and try again?'; });
   };
   document.addEventListener('click', e => { if (e.target.closest('[data-play-game]')) { e.preventDefault(); window.openPipGame(); } });
