@@ -1393,7 +1393,7 @@
     G.feast = sv ? feastFrom(sv, G.feastFrom) : feastNew(G.feastFrom);
     if (!sv) { feastClear(); feastSave(); }
     G.mode = 'feast'; setFeastLayout(true); buildShop(); AU.sfx('go'); toast(sv ? 'Welcome back!' : 'EAT!', 900);
-    if (!sv) setTimeout(() => { if (G.mode === 'feast') say('troll', 'A MILLION spoonfuls! Devils, to me!', 420, 112, 2600); }, 600);
+    if (!sv) setTimeout(() => { if (G.mode === 'feast') say('troll', 'A MILLION spoonfuls! Devils, to me!', 420, 92, 2600); }, 600);
   }
   function setFeastLayout(on) { if (!root) return; root.classList.toggle('pa-feast', !!on); if (!on) { ctrl.style.cssText = ''; } layout(); }
 
@@ -1482,7 +1482,7 @@
     F.flings.forEach(f => { f.t += dt; }); F.flings = F.flings.filter(f => f.t < f.T);
     if (F.cameo) {   // God Santa descends; the feast waits (for both sides) while he talks
       const c = F.cameo;
-      if (Math.random() < dt * 20) G.parts.push({ x: 106 + Math.random() * 44, y: 30 + Math.random() * 80, vx: (Math.random() - 0.5) * 8, vy: -8, g: 0, life: 0.8, col: Math.random() < 0.5 ? '#ffe08a' : '#ffffff' });
+      if (Math.random() < dt * 20) G.parts.push({ x: 186 + Math.random() * 44, y: 30 + Math.random() * 80, vx: (Math.random() - 0.5) * 8, vy: -8, g: 0, life: 0.8, col: Math.random() < 0.5 ? '#ffe08a' : '#ffffff' });
       if (c.ph === 'down') { c.y = Math.min(102, c.y + dt * 70); if (c.y >= 102) { c.ph = 'talk'; AU.sfx('secret');
         talk([{ who: 'God Santa', text: 'HO HO HO! Little fox, a wise investor never feasts alone.' },
           { who: 'God Santa', text: 'I shall spoon beside you. Remember: porridge, like gold, compounds!' },
@@ -1497,8 +1497,8 @@
     F.acc += dt;
     while (F.acc >= 0.5) {
       F.acc -= 0.5; const ev = trollStep(F);
-      if (ev && ev.j !== undefined) { say('troll', `${TROLL_HELPERS[ev.i].ups[ev.j]}! My ${TROLL_HELPERS[ev.i].many} eat twice as fast!`, 420, 112, 2400); AU.sfx('tnom'); }
-      else if (ev) { F.news.push({ text: '+1 ' + TROLL_HELPERS[ev.i].name, x: 300 + Math.random() * 70, y: 150, t: 0, col: '#f0918a' }); if (ev.first) say('troll', `HOHO! A ${TROLL_HELPERS[ev.i].name} joins my feast!`, 420, 112, 2400); }
+      if (ev && ev.j !== undefined) { say('troll', `${TROLL_HELPERS[ev.i].ups[ev.j]}! My ${TROLL_HELPERS[ev.i].many} eat twice as fast!`, 420, 92, 2400); AU.sfx('tnom'); }
+      else if (ev) { F.news.push({ text: '+1 ' + TROLL_HELPERS[ev.i].name, x: 300 + Math.random() * 70, y: 150, t: 0, col: '#f0918a' }); if (ev.first) say('troll', `HOHO! A ${TROLL_HELPERS[ev.i].name} joins my feast!`, 420, 92, 2400); }
     }
     // the troll munches faster as his team grows
     F.trollT += dt; if (F.trollT > Math.max(0.12, 0.3 - fRate(F.tr, TROLL_HELPERS) / 4000)) { F.trollT = 0; F.trollFrame ^= 1; if (F.trollFrame && F.flings.length < 12) F.flings.push({ side: 'tr', t: 0, T: 0.5 }); }
@@ -1507,12 +1507,12 @@
     else { F.goldNext -= dt; if (F.goldNext <= 0) { F.gold = { x: [40 + Math.random() * 150, 290 + Math.random() * 150][Math.random() * 2 | 0], y: 72 + Math.random() * 60, t: 0 }; AU.sfx('bite'); } }
     // milestones and chatter
     if (F.mile < MILES.length && me.eaten >= MILES[F.mile]) { toast(`${nk(MILES[F.mile])} spoonfuls!`, 1500, true); F.mile++; AU.sfx('elf'); }
-    if (F.tmile < 3 && F.tr.eaten >= [5e5, 7.5e5, 9e5][F.tmile]) { say('troll', ['Halfway there! HOHO!', 'Three quarters! Hurry, fox!', 'Ninety percent! My pot is nearly empty!'][F.tmile], 420, 112, 2600); F.tmile++; }
+    if (F.tmile < 3 && F.tr.eaten >= [5e5, 7.5e5, 9e5][F.tmile]) { say('troll', ['Halfway there! HOHO!', 'Three quarters! Hurry, fox!', 'Ninety percent! My pot is nearly empty!'][F.tmile], 420, 92, 2600); F.tmile++; }
     F.chatT -= dt;
     if (F.chatT <= 0) {
       F.chatT = 18 + Math.random() * 12; const lead = me.eaten - F.tr.eaten;
       if (Math.random() < 0.3) say('pip', PIP_LINES[Math.random() * PIP_LINES.length | 0], 150, 206, 1800);
-      else { const L2 = lead > F.tr.eaten * 0.15 ? TROLL_BEHIND : lead < -me.eaten * 0.15 ? TROLL_AHEAD : TROLL_TAUNTS; say('troll', L2[Math.random() * L2.length | 0], 420, 112, 2600); }
+      else { const L2 = lead > F.tr.eaten * 0.15 ? TROLL_BEHIND : lead < -me.eaten * 0.15 ? TROLL_AHEAD : TROLL_TAUNTS; say('troll', L2[Math.random() * L2.length | 0], 420, 92, 2600); }
     }
     F.saveT -= dt; if (F.saveT <= 0) { F.saveT = 5; feastSave(); }
     F.shopT -= dt; if (F.shopT <= 0) { F.shopT = 0.15; refreshShop(); }
@@ -1571,7 +1571,7 @@
   // race to feed it to their giant porridge slugs, and every helper they hire runs, flies or floats back and forth with scoops.
   // How full each slug is shows the race.
   const FW = 480, FH = 270;
-  const AR = { pip: [160, 256], troll: [436, 222], bowl: [240, 262], slug: { me: [52, 256], tr: [416, 258] },
+  const AR = { pip: [160, 256], troll: [430, 198], bowl: [240, 262], slug: { me: [30, 258], tr: [448, 260] },
     rimL: 176, rimR: 304 };   // the bowl's outer edges, where ground helpers dip their scoops
   const LANTERNS = Array.from({ length: 15 }, (_, i) => { const x = 16 + i * 32, u = x / FW; return [x, 30 + Math.sin(u * Math.PI) * 24]; });
   function buildArena() {
@@ -1597,33 +1597,56 @@
     }, { opaque: true, outline: false, ax: 0, ay: 0 }).img;
     return (BG.arena = { img });
   }
-  // A giant porridge slug, facing right: a round body with a see-through belly that fills with porridge, a raised head with a
-  // wide mouth, and two eye stalks. `fill` 0..1 also makes it bigger and rounder.
-  const SLUG_COL = { me: ['#5aa84a', '#2f8a4a', '#3ee0a0', '#24503a'], tr: ['#6a4f8a', '#3b2d5c', '#7a5cd6', '#2e2236'] };
-  const SLUG_STEPS = 20, SLUG_W = 112, SLUG_H = 78;
-  function slugDims(fill) { const s = 0.5 + 0.5 * fill; return [Math.round(SLUG_W * s), Math.round(SLUG_H * s)]; }
+  // A giant porridge slug, facing right: a bloated body with a see-through belly that fills with porridge, a raised head with a
+  // drooling mouth, and two eye stalks. `fill` 0..1 makes it huge, and the fuller it gets the more it bulges, cracks and oozes.
+  const SLUG_COL = { me: ['#5aa84a', '#2f8a4a', '#3ee0a0', '#24503a', '#6fa23a'], tr: ['#6a4f8a', '#3b2d5c', '#7a5cd6', '#2e2236', '#b05a6e'] };
+  const SLUG_STEPS = 20, SLUG_W = 172, SLUG_H = 122;
+  function slugDims(fill) { const s = 0.44 + 0.56 * fill; return [Math.round(SLUG_W * s), Math.round(SLUG_H * s)]; }
+  // where porridge drips from, as fractions of the slug's size (facing right)
+  const SLUG_SEEPS = [[0.36, 0.33, 0.18], [0.52, 0.36, 0.14], [0.24, 0.45, 0.2], [0.62, 0.48, 0.12], [0.44, 0.31, 0.22], [0.16, 0.6, 0.12], [0.3, 0.38, 0.16], [0.56, 0.42, 0.1], [0.68, 0.62, 0.1], [0.84, 0.56, 0.1], [0.46, 0.5, 0.15], [0.2, 0.52, 0.14]];   // [x, y, run length] as fractions
+  const SLUG_DRIPS = [[0.2, 0.9], [0.34, 0.93], [0.5, 0.92], [0.62, 0.86], [0.27, 0.74], [0.56, 0.78], [0.42, 0.85], [0.12, 0.93], [0.68, 0.7], [0.38, 0.7]];
   function slugSprite(side, step, open) {
-    const fill = step / SLUG_STEPS, [w, h] = slugDims(fill), [body, dark, light, deep] = SLUG_COL[side];
+    const fill = step / SLUG_STEPS, [w, h] = slugDims(fill), [body, dark, light, deep, sick] = SLUG_COL[side], r = rng(side === 'me' ? 11 : 23);
     return pixelize(w, h, c => {
-      E(c, w * 0.42, h * 0.9, w * 0.42, h * 0.1, dark);   // the foot
-      c.fillStyle = body; c.beginPath(); c.moveTo(w * 0.01, h * 0.96); c.quadraticCurveTo(w * 0.08, h * 0.7, w * 0.3, h * 0.66); c.lineTo(w * 0.3, h * 0.97); c.fill();   // tail
-      E(c, w * 0.43, h * 0.62, w * 0.33, h * (0.3 + 0.06 * fill), body);   // body
-      E(c, w * 0.75, h * 0.44, w * 0.17, h * 0.24, body);   // head
+      E(c, w * 0.42, h * 0.91, w * 0.43, h * 0.09, dark);   // the foot
+      c.fillStyle = body; c.beginPath(); c.moveTo(w * 0.0, h * 0.97); c.quadraticCurveTo(w * 0.07, h * 0.68, w * 0.3, h * 0.64); c.lineTo(w * 0.3, h * 0.98); c.fill();   // tail
+      E(c, w * 0.43, h * 0.61, w * (0.33 + 0.03 * fill), h * (0.3 + 0.08 * fill), body);   // body, bloating as it fills
+      E(c, w * 0.75, h * 0.43, w * 0.17, h * 0.24, body);   // head
       E(c, w * 0.7, h * 0.66, w * 0.1, h * 0.2, body);   // neck
-      [[0.3, 0.42, 0.05], [0.47, 0.36, 0.04], [0.2, 0.62, 0.035]].forEach(([x, y, rr]) => E(c, w * x, h * y, w * rr, w * rr * 0.8, dark));
-      E(c, w * 0.36, h * 0.38, w * 0.08, h * 0.04, light);   // shine
-      // the belly window, porridge up to `fill`
-      const bx = w * 0.44, by = h * 0.68, brx = w * 0.22, bry = h * 0.17;
-      E(c, bx, by, brx + 1.2, bry + 1.2, light); E(c, bx, by, brx, bry, deep);
+      E(c, w * 0.46, h * 0.86, w * 0.36, h * 0.05, deep);   // underside shadow
+      // warts and sores, more of them the fuller it is
+      const nw = 4 + Math.round(fill * 10);
+      for (let i = 0; i < nw; i++) { const a = r() * Math.PI, x = w * (0.43 + Math.cos(a) * 0.28 * (0.6 + r() * 0.35)), y = h * (0.61 - Math.sin(a) * 0.3 * (0.5 + r() * 0.45)), s = w * (0.012 + r() * 0.018);
+        E(c, x, y, s * 1.4, s, i % 3 ? dark : sick); E(c, x - s * 0.3, y - s * 0.3, s * 0.5, s * 0.4, light); }
+      // veins bulge out as it stretches
+      if (fill > 0.3) { c.strokeStyle = sick; c.lineWidth = Math.max(0.8, w * 0.007);
+        for (let i = 0; i < Math.round(fill * 7); i++) { let x = w * (0.2 + r() * 0.45), y = h * (0.42 + r() * 0.3); c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (r() - 0.5) * w * 0.07; y += (r() - 0.3) * h * 0.06; c.lineTo(x, y); } c.stroke(); } }
+      // porridge caked on its back, thicker the fuller it is (the runs drawn live start from these)
+      if (fill > 0.15) SLUG_SEEPS.slice(0, Math.round(fill * SLUG_SEEPS.length)).forEach(([fx, fy], k) => { const x = w * fx, y = h * fy, s = w * (0.02 + fill * 0.015);
+        E(c, x, y, s * 1.6, s * 0.8, '#d2c294'); E(c, x - s * 0.8, y + s * 0.2, s, s * 0.6, '#d2c294'); E(c, x + s * 0.9, y - s * 0.1, s * 0.9, s * 0.55, '#d2c294'); E(c, x - s * 0.3, y - s * 0.15, s * 1.1, s * 0.4, '#e6d8b0'); });
+      E(c, w * 0.34, h * 0.38, w * 0.09, h * 0.035, light); E(c, w * 0.29, h * 0.42, w * 0.03, h * 0.015, '#ffffff');   // slimy shine
+      // the belly window, porridge up to `fill`, cracked and leaking once it's past half
+      const bx = w * 0.44, by = h * 0.68, brx = w * (0.22 + 0.04 * fill), bry = h * (0.17 + 0.04 * fill);
+      E(c, bx, by, brx + 1.4, bry + 1.4, light); E(c, bx, by, brx, bry, deep);
       c.save(); c.beginPath(); c.ellipse(bx, by, brx, bry, 0, 0, TAU); c.clip();
-      const top = by + bry - fill * bry * 2; c.fillStyle = '#e6d8b0'; c.fillRect(bx - brx, top, brx * 2, by + bry - top); c.fillStyle = '#f6efe2'; c.fillRect(bx - brx, top, brx * 2, 1);
+      const top = by + bry - fill * bry * 2; c.fillStyle = '#d2c294'; c.fillRect(bx - brx, top, brx * 2, by + bry - top); c.fillStyle = '#e6d8b0'; c.fillRect(bx - brx, top, brx * 2, Math.max(1, (by + bry - top) * 0.4)); c.fillStyle = '#f6efe2'; c.fillRect(bx - brx, top, brx * 2, 1);
+      for (let i = 0; i < 3 + fill * 6; i++) { const x = bx - brx + r() * brx * 2, y = top + 2 + r() * (by + bry - top); E(c, x, y, 1.2, 1.2, '#f6efe2'); }   // bubbles in the porridge
       c.restore();
-      // eye stalks
+      if (fill > 0.5) { c.strokeStyle = deep; c.lineWidth = Math.max(1, w * 0.008);   // cracks in the stretched belly, porridge oozing out
+        [[-0.75, -0.55], [0.55, -0.8], [0.85, 0.25]].slice(0, fill > 0.8 ? 3 : 2).forEach(([dx, dy]) => { const x0 = bx + brx * dx, y0 = by + bry * dy, s = w * 0.018;
+          c.beginPath(); c.moveTo(x0 - s * 2, y0 - s); c.lineTo(x0 - s * 0.6, y0 + s * 0.2); c.lineTo(x0 - s * 1.2, y0 + s); c.lineTo(x0 + s * 0.8, y0 + s * 1.6); c.moveTo(x0 - s * 0.6, y0 + s * 0.2); c.lineTo(x0 + s * 1.4, y0 - s * 0.4); c.stroke();
+        }); }
+      // eye stalks: droopier and bloodshot as it gets stuffed
       c.strokeStyle = body; c.lineWidth = Math.max(1.6, w * 0.035);
-      c.beginPath(); c.moveTo(w * 0.72, h * 0.28); c.lineTo(w * 0.67, h * 0.07); c.moveTo(w * 0.81, h * 0.27); c.lineTo(w * 0.86, h * 0.08); c.stroke();
-      [[0.67, 0.07], [0.86, 0.08]].forEach(([x, y]) => { E(c, w * x, h * y, w * 0.05, w * 0.05, '#ffffff'); E(c, w * x + w * 0.015, h * y + 0.4, w * 0.024, w * 0.024, '#1a1410'); });
+      const droop = fill * 0.06;
+      c.beginPath(); c.moveTo(w * 0.72, h * 0.28); c.lineTo(w * (0.66 - droop), h * (0.07 + droop)); c.moveTo(w * 0.81, h * 0.27); c.lineTo(w * 0.86, h * 0.08); c.stroke();
+      [[0.66 - droop, 0.07 + droop], [0.86, 0.08]].forEach(([x, y], k) => {
+        E(c, w * x, h * y, w * 0.05, w * 0.05, fill > 0.6 ? '#f6efe2' : '#ffffff');
+        if (fill > 0.6) { c.strokeStyle = '#c8352e'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(w * x - w * 0.04, h * y); c.lineTo(w * x - w * 0.015, h * y + 0.5); c.stroke(); }
+        E(c, w * x + w * 0.015, h * y + 0.4 + (k ? 0 : fill), w * 0.024, w * 0.024, '#1a1410'); });
       E(c, w * 0.8, h * 0.5, w * 0.03, h * 0.025, '#f0918a');   // blush
-      if (open) { E(c, w * 0.9, h * 0.44, w * 0.075, h * 0.11, '#3a1a1a'); E(c, w * 0.9, h * 0.5, w * 0.05, h * 0.04, '#f0918a'); }
+      if (open) { E(c, w * 0.9, h * 0.44, w * 0.075, h * 0.11, '#3a1a1a'); E(c, w * 0.9, h * 0.5, w * 0.05, h * 0.04, '#f0918a');
+        c.fillStyle = '#f6efe2'; c.fillRect(w * 0.875, h * 0.34, w * 0.015, h * 0.03); c.fillRect(w * 0.905, h * 0.34, w * 0.015, h * 0.025); }
       else { c.strokeStyle = '#1a1410'; c.lineWidth = 1; c.beginPath(); c.arc(w * 0.88, h * 0.4, w * 0.06, 0.3, Math.PI - 0.6); c.stroke(); }
     }, { ax: Math.round(w * 0.42), ay: h - 1 });
   }
@@ -1632,6 +1655,39 @@
     sp.slugs = sp.slugs || {};
     if (!sp.slugs[key]) { const s = slugSprite(side, step, open); sp.slugs[key] = side === 'tr' ? flipCache(s) : s; }
     return sp.slugs[key];
+  }
+  function slugPuddle(side, fill) {   // a spreading puddle of porridge around the slug's foot
+    const [w] = slugDims(fill), [x, y] = AR.slug[side], dir = side === 'me' ? 1 : -1, cxp = x + dir * w * 0.1, rx = w * (0.5 + 0.25 * fill), ry = 3 + 7 * fill;
+    for (let dy = -ry; dy <= ry; dy++) { const hw = Math.round(rx * Math.sqrt(1 - (dy / ry) ** 2) * (1 + 0.08 * Math.sin(dy * 1.7))); rect(cxp - hw, y + dy, hw * 2, 1, dy < -ry * 0.4 ? '#e6d8b0' : '#d2c294'); }
+    rect(cxp - rx * 0.4, y - ry * 0.6, rx * 0.5, 1, '#f6efe2');
+    for (let k = 0; k < 2 + fill * 5; k++) { const bx = cxp + Math.sin(k * 2.3) * rx * 0.8, by = y + Math.cos(k * 1.9) * ry * 0.6; E(cx, bx, by, 1.5, 1, '#f6efe2'); }
+  }
+  function slugOoze(side, fill, t, open) {   // porridge seeping out: strands that stretch, drop and splat, and drool from the mouth
+    const [w, h] = slugDims(fill), [x, y] = AR.slug[side], dir = side === 'me' ? 1 : -1, n = 2 + Math.round(fill * (SLUG_DRIPS.length - 2));
+    for (let k = 0; k < n; k++) {
+      const [fx, fy] = SLUG_DRIPS[k], px = x + dir * (fx - 0.42) * w, py = y - h + fy * h, P = 2.2 + (k % 4) * 0.6, u = ((t + k * 0.77) / P) % 1;
+      if (u < 0.65) { const L = Math.round(u / 0.65 * (3 + fill * 6)); rect(px, py, 2, L, '#d2c294'); rect(px - 0.5, py + L, 3, 2, '#e6d8b0'); rect(px, py + L, 1, 1, '#f6efe2'); }
+      else { const v = (u - 0.65) / 0.35, fy2 = py + (3 + fill * 6) + v * v * Math.max(4, y - py); if (fy2 < y) { rect(px, py, 1, 2, '#d2c294'); rect(px, fy2, 2, 3, '#e6d8b0'); } else rect(px - 2, y - 1, 6, 1, '#f6efe2'); }
+    }
+    // porridge seeping out of its skin and running down its sides, more and longer the fuller it is
+    const ns = Math.round(fill * SLUG_SEEPS.length);
+    for (let k = 0; k < ns; k++) {
+      const [fx, fy, fl] = SLUG_SEEPS[k], px = Math.round(x + dir * (fx - 0.42) * w), py = Math.round(y - h + fy * h), P = 3 + (k % 3) * 1.1, u = ((t + k * 1.3) / P) % 1;
+      const full = Math.round(fl * h * (0.4 + 0.6 * fill)), L = Math.round(Math.min(1, u * 1.4) * full), fade = u > 0.85;
+      rect(px - 3, py - 2, 8, 4, '#d2c294'); rect(px - 2, py - 3, 6, 2, '#e6d8b0'); rect(px - 1, py - 3, 2, 1, '#f6efe2');   // the seep
+      if (!fade) {
+        for (let i = 0; i < L; i++) { const wob = Math.round(Math.sin(i * 0.7 + k) * 0.6); rect(px - 1 + wob, py + i, 3, 1, '#e6d8b0'); rect(px - 1 + wob, py + i, 1, 1, '#f6efe2'); rect(px + 2 + wob, py + i, 1, 1, '#d2c294'); }
+        const dy = py + Math.round(((u * 2.2) % 1) * L); rect(px - 2, dy, 5, 3, '#e6d8b0'); rect(px - 1, dy, 2, 1, '#f6efe2');   // a lump sliding down the run
+        rect(px - 2, py + L, 6, 3, '#d2c294'); rect(px - 1, py + L, 4, 2, '#e6d8b0'); rect(px - 1, py + L, 1, 1, '#f6efe2');   // the fat drop at the bottom
+      } else rect(px - 1, py, 3, Math.round(L * 0.4), '#d2c294');
+    }
+    // drool from the mouth, swinging, longer the fuller it is
+    const mx = x + dir * 0.48 * w, my = y - h * 0.44, L = Math.round(4 + fill * 16 + Math.sin(t * 2.3) * 3);
+    for (let i = 0; i < L; i++) rect(mx + Math.round(Math.sin(t * 2 + i * 0.25) * i * 0.12) * dir, my + i, i < L - 2 ? 1 : 3, 1, i < L - 2 ? '#e6d8b0' : '#d2c294');
+    // bubbles of porridge swelling and popping on its skin
+    for (let k = 0; k < 1 + fill * 3; k++) { const u = (t * 0.6 + k * 0.37) % 1, bx = x + dir * (Math.sin(k * 3.1) * 0.25) * w, by = y - h * (0.5 + 0.2 * Math.cos(k * 2.2)), rr = u < 0.85 ? 1 + u * 3 : 0;
+      if (rr) { cx.strokeStyle = '#f6efe2'; cx.lineWidth = 1; cx.beginPath(); cx.arc(Math.round(bx), Math.round(by), rr, 0, TAU); cx.stroke(); }
+      else rect(bx - 3, by, 1, 1, '#f6efe2'), rect(bx + 3, by - 1, 1, 1, '#f6efe2'); }
   }
   function slugMouth(side, fill) {   // where a slug's mouth is, for scoops to land in
     const [w, h] = slugDims(fill), [x, y] = AR.slug[side], dx = (0.9 - 0.42) * w;
@@ -1733,7 +1789,9 @@
       const [sx, sy] = AR.slug[side], open = (side === 'me' ? won : lost) ? false : gulp(side) || (side === 'me' && F && F.eatAnim > 0);
       draws.push({ y: sy, fn: () => {
         const bounce = (side === 'me' ? won : lost) ? Math.abs(Math.round(Math.sin(t * 8) * 2)) : 0;
+        slugPuddle(side, fills[side]);
         spr(cx, slugFor(sp, side, fills[side], open), sx, sy - bounce);
+        slugOoze(side, fills[side], t, open);
         const p = String(Math.floor(fills[side] * 100)) + '%', [w, h] = slugDims(fills[side]);
         txt(p, (side === 'me' ? sx + 0.02 * w : sx - 0.02 * w) - p.length * 2, sy - h * 0.32 - 2, side === 'me' ? '#ffffff' : '#ffffff');
       } });
@@ -1744,20 +1802,20 @@
     draws.push({ y: AR.bowl[1], fn: () => { stump(AR.bowl[0], AR.bowl[1], 70, 8); bigBowl(sp.shared, AR.bowl[0], AR.bowl[1] - 7, bowlLeft(pf, tf)); } });
     // the sky and the back: the facility pumps porridge down a pipe to Pip's slug, God Santa ladles from his cloud
     if (me.own[5]) {
-      spr(cx, fr(0, fs.me[5]), 126, 184);
-      if (Math.random() < 0.08) G.parts.push({ x: 133 + Math.random() * 2, y: 152, vx: (Math.random() - 0.5) * 6, vy: -12, g: -4, life: 1.8, col: '#d9e2e8' });
+      spr(cx, fr(0, fs.me[5]), 152, 182);
+      if (Math.random() < 0.08) G.parts.push({ x: 159 + Math.random() * 2, y: 150, vx: (Math.random() - 0.5) * 6, vy: -12, g: -4, life: 1.8, col: '#d9e2e8' });
     }
     draws.sort((a, b) => a.y - b.y).forEach(d => d.fn());
-    if (me.own[5]) for (let k = 0; k < 2; k++) { const u = ((t * 0.8 + k * 0.5) % 1); if (live) { const [x, y] = tossArc(112, 172, mouth.me[0], mouth.me[1], u, 16); blob(x, y); } }
+    if (me.own[5]) for (let k = 0; k < 2; k++) { const u = ((t * 0.8 + k * 0.5) % 1); if (live) { const [x, y] = tossArc(138, 168, mouth.me[0], mouth.me[1], u, 16); blob(x, y); } }
     for (let k = 0; k < Math.min(me.own[4], 3); k++) {   // Destined Cuisine pots float above Pip's slug and pour into it
-      const px = AR.slug.me[0] + 6 + k * 26, py = 132 + Math.round(Math.sin(t * 2 + k) * 2);
+      const px = 60 + k * 30, py = 112 + Math.round(Math.sin(t * 2 + k) * 2);
       spr(cx, fr(k, fs.me[4]), px, py);
       if (live) for (let d = 0; d < 3; d++) { const u = (t * 1.5 + d / 3 + k * 0.3) % 1; blob(lerp(px + 8, mouth.me[0], u), lerp(py - 8, mouth.me[1], u) - Math.sin(u * Math.PI) * 10); }
     }
     const santaY = F && F.cameo ? Math.round(F.cameo.y) : 96 + Math.round(Math.sin(t * 1.4) * 2);
     if (me.own[6] || (F && F.cameo)) {
-      spr(cx, fs.me[6][0], 118, santaY);
-      if (live) for (let d = 0; d < 2; d++) { const u = (t * 0.6 + d * 0.5) % 1; const [x, y] = tossArc(132, santaY - 20, mouth.me[0], mouth.me[1], u, 6); blob(x, y, true); }
+      spr(cx, fs.me[6][0], 206, santaY);
+      if (live) for (let d = 0; d < 2; d++) { const u = (t * 0.6 + d * 0.5) % 1; const [x, y] = tossArc(220, santaY - 20, mouth.me[0], mouth.me[1], u, 6); blob(x, y, true); }
     }
     // flyers: spoons hop scoops over, Poke-Bowl Demons swoop down from the sky
     flyers.forEach(({ side, i, k, u, mx, my, left }) => {
@@ -1770,7 +1828,7 @@
       if (carry) blob(x, y - (side === 'me' ? 15 : 20));
     });
     // Pip's own spoonfuls (clicks) and the troll's: flung from the bowl into each slug
-    if (F && F.flings) F.flings.forEach(fl => { const [x0, y0] = fl.side === 'me' ? [AR.pip[0] + 10, 222] : [AR.troll[0] - 34, 170]; const [x, y] = tossArc(x0, y0, mouth[fl.side][0], mouth[fl.side][1], Math.min(1, fl.t / fl.T), fl.side === 'me' ? 26 : 14); blob(x, y); });
+    if (F && F.flings) F.flings.forEach(fl => { const [x0, y0] = fl.side === 'me' ? [AR.pip[0] + 10, 222] : [AR.troll[0] - 34, 146]; const [x, y] = tossArc(x0, y0, mouth[fl.side][0], mouth[fl.side][1], Math.min(1, fl.t / fl.T), fl.side === 'me' ? 26 : 14); blob(x, y); });
     // golden bowl
     if (F && F.gold && (F.gold.t < 7 || Math.floor(t * 8) % 2)) {
       const g = F.gold, gl = 0.3 + Math.sin(t * 6) * 0.15, cy = g.y - 7;

@@ -89,7 +89,7 @@ RELEASES = [
      "log": [
         (None, "Troll's Porridge Feast: level 1 is now a race against the troll to eat a million spoonfuls, with helpers to buy and the troll buying his own."),
         (None, "Seven helpers for Pip and five for the troll, each shown running, flying or floating scoops from the shared bowl to their slug. Every helper costs a bit more than the last one, and spending porridge never sets you back."),
-        (None, "The slugs swell up as their side eats, and the shared bowl runs dry as the race ends."),
+        (None, "The slugs swell up to enormous as their side eats, bulging, cracking and oozing porridge everywhere, and the shared bowl runs dry as the race ends."),
         (None, "Two upgrades per helper double how fast they eat. Helpful Spoon upgrades make your own spoon bigger too."),
         (None, "A golden bowl pops up now and then: click it for a lucky lump of porridge or a porridge frenzy."),
         (None, "Buy God Santa and the God Santa Investor joins the feast in person."),
