@@ -161,6 +161,7 @@ items = [
   { id = 4236,  name = "Cured Heavy Hide",    category = "Cloth and leather" },
   { id = 8172,  name = "Cured Thick Hide",    category = "Cloth and leather" },
   { id = 15407, name = "Cured Rugged Hide",   category = "Cloth and leather" },
+  { id = 248824, name = "Fel Hide",           category = "Cloth and leather" },  # Forever-only (requested via Pip, 2026-12-16)
 
   # Bolts (shown in their own table at the bottom of the Cloth/Leather tab, with crafting cost)
   { id = 4305,  name = "Bolt of Silk Cloth",  category = "Cloth and leather", group = "Bolts" },
