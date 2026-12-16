@@ -1416,7 +1416,7 @@
   // The troll is a fixed, deterministic buyer (0.5 s steps), tuned to reach a billion in about 30 minutes of play
   // (a simulated sharp player finishes in ~20, a typical one in ~28, a lazy one in ~35 and loses). The difference is the arena
   // events: the troll's tricks (thieves, grabbing the bowl, lutefisk) cost you unless you click them away, and bonuses help.
-  const FEAST_GOAL = 1e9, FEAST_GROW = 1.15, FEAST_UPS = [[5, 20], [15, 120]], FEAST_KEY = 'pip-feast-save', FEAST_V = 2, TROLL_SELF = 2, CLICKS_PER_S = 15;
+  const FEAST_GOAL = 1e9, FEAST_GROW = 1.15, FEAST_UPS = [[5, 20], [15, 120]], FEAST_KEY = 'pip-feast-save', FEAST_V = 2, TROLL_SELF = 2 * 1.43, CLICKS_PER_S = 15;
   const CLICK_SHARE = 0.02;   // every spoonful you eat by hand also eats 2% of what your helpers make per second
   // Pip's helpers, cheapest first. Rates come from a payback ladder (cost / rate grows from 10 s to about 220 s up the tiers),
   // checked in a simulation of the same greedy buying the troll does.
@@ -1434,6 +1434,10 @@
     { name: 'Xtreme Cinnamon Shaker', cost: 1.4e8, rate: 560000, ups: ['Turbo Shake', 'MAXIMUM CINNAMON'], d: 'Shakes so hard that porridge rains from the sky. With cinnamon. XTREME.' },
     { name: 'God Santa', cost: 2e8, rate: 760000, ups: ['Holy Ladle', 'Christmas Miracle'], d: 'The God Santa Investor himself joins the feast. Porridge compounds!' },
   ];
+  // FEAST_SPEED: every helper (both sides) eats this much faster than its listed rate, so the whole race runs ~30% quicker
+  // (user, 2026-12-16); EV_SPEED makes events and the golden bowl come round as often in the shorter race.
+  const FEAST_SPEED = 1.43, EV_SPEED = 0.7;
+  HELPERS.forEach(h => { h.rate *= FEAST_SPEED; });
   const H = { spoon: 0, elf: 1, lunch: 2, cantina: 3, baron: 4, cuisine: 5, wizard: 6, facility: 7, bestemor: 8, excavator: 9, shaker: 10, santa: 11 };
   // The troll's helpers cost 20% more than Pip's of the same rank but eat 1.4× as fast (T_RATE); he has no answer to God Santa.
   const T_RATE = 1.4;
@@ -1496,7 +1500,7 @@
   function feastClear() { try { localStorage.removeItem(FEAST_KEY); } catch (e) { /* private mode */ } }
   function feastNew(from) {
     return { from, me: newSide(HELPERS.length), tr: newSide(TROLL_HELPERS.length), acc: 0, ms: 0, clicks: 0, santaSeen: false, mile: 0, tmile: 0,
-      eatAnim: 0, trollT: 0, trollFrame: 0, goldNext: 50 + Math.random() * 30, gold: null, frenzy: 0, news: [], flings: [], ev: null, evNext: 24, butter: 0, auroraT: 0, stinkT: 0, trollRush: 0, trollStink: 0, rushCool: 60, chatT: 14, saveT: 5, shopT: 0, taps: [], cameo: null, over: false };
+      eatAnim: 0, trollT: 0, trollFrame: 0, goldNext: (50 + Math.random() * 30) * EV_SPEED, gold: null, frenzy: 0, news: [], flings: [], ev: null, evNext: 24 * EV_SPEED, butter: 0, auroraT: 0, stinkT: 0, trollRush: 0, trollStink: 0, rushCool: 60, chatT: 14, saveT: 5, shopT: 0, taps: [], cameo: null, over: false };
   }
   function feastFrom(o, from) { const F = feastNew(from); Object.assign(F, { me: o.me, tr: o.tr, acc: o.acc || 0, ms: o.ms || 0, clicks: o.clicks || 0, santaSeen: !!o.santa, mile: o.mile || 0, tmile: o.tmile || 0 }); return F; }
   const pct = x => Math.min(100, Math.floor(x / FEAST_GOAL * 100));
@@ -1601,7 +1605,7 @@
     if (F.flings.length < 12) F.flings.push({ side: 'me', t: 0, T: 0.45 });
   }
   function grabGold() {
-    const F = G.feast, g = F.gold; if (!g) return; F.gold = null; F.goldNext = 85 + Math.random() * 60;
+    const F = G.feast, g = F.gold; if (!g) return; F.gold = null; F.goldNext = (85 + Math.random() * 60) * EV_SPEED;
     const r = fRate(F.me, HELPERS);
     if (Math.random() < 0.55 || r < 3) lump(F, 30, 'Lucky lump!');
     else { F.frenzy = 15; toast('Porridge frenzy! Helpers ×3', 1800, true); }
@@ -1621,10 +1625,10 @@
   function pickEvent(F) {
     const me = F.me, lead = me.eaten - F.tr.eaten, opts = [['butter', 3], ['sled', 2], ['magpie', 2]];
     if (me.eaten > 500) opts.push(['stir', 2]);
-    if (F.ms > 150000) opts.push(['fisk', lead > 0 ? 3 : 1.5]);
-    if (F.ms > 240000) opts.push(['aurora', 1.5]);
-    if (F.ms > 90000) opts.push(['raid', lead > 0 ? 3 : 2]);
-    if (F.ms > 180000) opts.push(['grab', lead > 0 ? 2.5 : 1.5]);
+    if (F.ms > 105000) opts.push(['fisk', lead > 0 ? 3 : 1.5]);
+    if (F.ms > 168000) opts.push(['aurora', 1.5]);
+    if (F.ms > 63000) opts.push(['raid', lead > 0 ? 3 : 2]);
+    if (F.ms > 126000) opts.push(['grab', lead > 0 ? 2.5 : 1.5]);
     let r = Math.random() * opts.reduce((a, o) => a + o[1], 0);
     for (const [k, w] of opts) { r -= w; if (r <= 0) return k; }
     return 'butter';
@@ -1637,16 +1641,16 @@
     if (kind === 'stir') { Object.assign(ev, { hits: 0, need: 10 }); toast('Lumpy porridge! Stir your bowl 10×!', 2000, true); AU.sfx('bite'); }
     if (kind === 'fisk') { Object.assign(ev, { ph: 'fly', hits: 0, need: 5 }); say('troll', ['Catch, little fox! LUTEFISK!', 'A gift for your bowl! HOHO!', 'Smell THIS!'][Math.random() * 3 | 0], 560, 122, 2200); AU.sfx('woosh'); }
     if (kind === 'aurora') { F.auroraT = 20; Object.assign(ev, { stars: [], made: 0 }); toast('Northern lights! Catch the stars!', 2000, true); AU.sfx('choir'); }
-    if (kind === 'raid') { const n = 3 + (F.ms > 900000) + (F.ms > 1500000); ev.th = Array.from({ length: n }, (_, k) => ({ k, x: FW + 16 + k * 26, ph: 'in', t: 0, fled: false }));
+    if (kind === 'raid') { const n = 3 + (F.ms > 630000) + (F.ms > 1050000); ev.th = Array.from({ length: n }, (_, k) => ({ k, x: FW + 16 + k * 26, ph: 'in', t: 0, fled: false }));
       say('troll', ['Go, my sneaky elves! Steal the fox’s porridge!', 'Elves! Raid that bowl!', 'Psst, elves… bring me HIS porridge!'][Math.random() * 3 | 0], 560, 122, 2400); toast('Elf raid! Click the thieves!', 1800); AU.sfx('elf'); }
     if (kind === 'grab') { ev.off = 0; ev.pulls = 0; say('troll', ['MINE! The bowl is MINE!', 'Come to papa, porridge!', 'I think the bowl looks better over HERE!'][Math.random() * 3 | 0], 560, 122, 2400); toast('Bowl grab! Click to pull it back!', 2000); AU.sfx('creak'); }
     F.ev = ev;
   }
-  function endEvent(F) { F.ev = null; F.evNext = 20 + Math.random() * 18; }
+  function endEvent(F) { F.ev = null; F.evNext = (20 + Math.random() * 18) * EV_SPEED; }
   function updateEvents(F, dt) {
     ['butter', 'auroraT', 'stinkT', 'trollRush', 'trollStink', 'burpT'].forEach(k => { if (F[k] > 0) F[k] = Math.max(0, F[k] - dt); });
     // the troll gets a second wind when he falls well behind
-    if (!F.trollRush && F.ms > 120000 && F.tr.eaten < F.me.eaten * 0.8 && (F.rushCool -= dt) <= 0) { F.trollRush = 15; F.rushCool = 150; say('troll', 'GRRR! SECOND WIND! Eat, my friends, EAT!', 560, 122, 2400); AU.sfx('tnom'); toast("Troll's second wind!", 1800); }
+    if (!F.trollRush && F.ms > 84000 && F.tr.eaten < F.me.eaten * 0.8 && (F.rushCool -= dt) <= 0) { F.trollRush = 15; F.rushCool = 105; say('troll', 'GRRR! SECOND WIND! Eat, my friends, EAT!', 560, 122, 2400); AU.sfx('tnom'); toast("Troll's second wind!", 1800); }
     const ev = F.ev;
     if (!ev) { F.evNext -= dt; if (F.evNext <= 0) startEvent(F, pickEvent(F)); return; }
     ev.t += dt;
@@ -1798,7 +1802,7 @@
     // the troll munches faster as his team grows
     F.trollT += dt; if (F.trollT > Math.max(0.12, 0.3 - fRate(F.tr, TROLL_HELPERS) / 4000)) { F.trollT = 0; F.trollFrame ^= 1; if (F.trollFrame && F.flings.length < 12) F.flings.push({ side: 'tr', t: 0, T: 0.5 }); }
     // golden bowl
-    if (F.gold) { F.gold.t += dt; if (F.gold.t > 10) { F.gold = null; F.goldNext = 85 + Math.random() * 60; } }
+    if (F.gold) { F.gold.t += dt; if (F.gold.t > 10) { F.gold = null; F.goldNext = (85 + Math.random() * 60) * EV_SPEED; } }
     else { F.goldNext -= dt; if (F.goldNext <= 0) { F.gold = { x: [54 + Math.random() * 200, 386 + Math.random() * 200][Math.random() * 2 | 0], y: 96 + Math.random() * 80, t: 0 }; AU.sfx('bite'); } }
     // milestones and chatter
     if (F.mile < MILES.length && me.eaten >= MILES[F.mile]) { toast(`${nk(MILES[F.mile])} spoonfuls!`, 1500, true); F.mile++; AU.sfx('elf'); }
