@@ -326,12 +326,22 @@
     if (o.hat === 'band') { c.fillStyle = o.hatCol || '#c8352e'; c.fillRect(6.1, 4.6, 7.8, 1.7); L(c, 6.4, 5.4, 4.2, 7.6, o.hatCol || '#c8352e', 1); }
     if (o.hat === 'foil') { c.fillStyle = '#d9e2e8'; c.beginPath(); c.moveTo(5.8, 6); c.lineTo(10.4, 0.4); c.lineTo(14.2, 6); c.fill(); c.fillStyle = '#9a8f7c'; c.fillRect(7.6, 3.6, 1, 1); c.fillRect(11, 2.6, 1, 1); }
     if (o.hat === 'cap') { c.fillStyle = o.hatCol || '#245a8a'; c.beginPath(); c.ellipse(10, 5.6, 4, 2.6, 0, Math.PI, TAU); c.fill(); c.fillRect(10, 4.8, 5.6, 1.3); }
+    if (o.hat === 'crown') { c.fillStyle = '#f3c94a'; c.beginPath(); c.moveTo(6.4, 5.6); c.lineTo(6.4, 2); c.lineTo(8.2, 3.8); c.lineTo(10, 1.4); c.lineTo(11.8, 3.8); c.lineTo(13.6, 2); c.lineTo(13.6, 5.6); c.fill(); E(c, 10, 3.8, 0.8, 0.8, '#c8352e'); }
+    if (o.hat === 'wizard') { c.fillStyle = o.hatCol || '#245a8a'; c.beginPath(); c.moveTo(5, 5.6); c.lineTo(10.6, -3); c.lineTo(15, 5.6); c.fill(); c.fillRect(4.4, 4.8, 11.2, 1.4); c.fillStyle = '#ffe08a'; c.fillRect(9, 1.4, 1.2, 1.2); c.fillRect(11.4, 3.2, 1, 1); }
+    if (o.hat === 'bun') { c.fillStyle = '#d9e2e8'; c.beginPath(); c.ellipse(10, 5.4, 4.1, 2.6, 0, Math.PI, TAU); c.fill(); E(c, 10, 2.2, 2.2, 1.8, '#d9e2e8'); c.fillStyle = '#c8352e'; c.fillRect(6, 5.2, 8, 0.9); }
+    if (o.hat === 'hood') { c.fillStyle = o.hatCol || '#e0782c'; c.beginPath(); c.ellipse(10, 6.4, 4.8, 4.6, 0, Math.PI * 0.95, Math.PI * 2.05); c.fill(); c.fillRect(5.2, 6, 1.4, 5); c.fillRect(13.4, 6, 1.4, 5); }
     if (o.hat === 'hair') { c.fillStyle = o.hatCol || '#5a3b24'; c.beginPath(); c.ellipse(10, 5.4, 4, 2.4, 0, Math.PI, TAU); c.fill(); }
     const it = o.item, sign = it === 'sign', hx = sign ? 15 : f ? 13.4 : 15.6, hy = sign ? (f ? 12 : 13) : f ? 9.4 : 16;
     L(c, 10 + 3.6 * b, 12.5, hx, hy, o.body, 2.4);
     if (it === 'spoon') { L(c, hx, hy, hx + 2.6, hy - 4.2, '#8a5c34', 1); E(c, hx + 3.1, hy - 5, 1.5, 1.1, '#8a5c34', -0.9); }
     if (it === 'bigspoon') { L(c, hx, hy, hx + 4, hy - 6.6, '#d9e2e8', 1.2); E(c, hx + 4.6, hy - 7.6, 1.9, 1.4, '#d9e2e8', -0.9); }
     if (it === 'mug') { c.fillStyle = '#8a5c34'; c.fillRect(hx - 0.6, hy - 3.6, 3.6, 4.2); c.fillStyle = '#f6f2ea'; c.fillRect(hx - 0.8, hy - 4.4, 4, 1.4); L(c, hx + 3, hy - 2.6, hx + 4, hy - 1.4, '#8a5c34', 0.8); }
+    if (it === 'cheese') { c.fillStyle = '#a0522d'; c.fillRect(hx - 1.4, hy - 4.4, 5, 4); c.fillStyle = '#e0782c'; c.fillRect(hx - 1.4, hy - 4.4, 5, 1.2); L(c, hx + 3.8, hy - 5, hx + 5.6, hy - 7.4, '#d9e2e8', 0.9); }
+    if (it === 'waffle') { c.fillStyle = '#e2b048'; c.beginPath(); c.moveTo(hx + 1.6, hy + 1); c.lineTo(hx - 1.6, hy - 2.6); c.arc(hx, hy - 3.2, 1.6, Math.PI, TAU); c.arc(hx + 3.2, hy - 3.2, 1.6, Math.PI, TAU); c.lineTo(hx + 1.6, hy + 1); c.fill(); c.fillStyle = '#9c6d16'; c.fillRect(hx, hy - 3, 0.6, 2.6); c.fillRect(hx + 2.2, hy - 3, 0.6, 2.6); }
+    if (it === 'ladle') { L(c, hx, hy, hx + 1, hy - 6, '#9a8f7c', 0.9); E(c, hx + 1.6, hy - 6.6, 2, 1.4, '#9a8f7c'); E(c, hx + 1.6, hy - 7, 1.4, 0.7, '#e6d8b0'); }
+    if (it === 'cup') { c.fillStyle = '#e85a8a'; c.fillRect(hx - 0.8, hy - 5, 3.4, 5); c.fillStyle = '#5e8f2e'; c.fillRect(hx - 0.8, hy - 5, 3.4, 1.2); L(c, hx + 1.4, hy - 5, hx + 2.4, hy - 8, '#f6efe2', 0.8); }
+    if (it === 'toast') { c.fillStyle = '#e2b048'; c.fillRect(hx - 1.6, hy - 5, 5, 4.6); E(c, hx + 0.9, hy - 5, 2.6, 1.2, '#e2b048'); E(c, hx + 0.9, hy - 2.8, 1.8, 1.4, '#6fa23a'); }
+    if (it === 'bottle') { c.fillStyle = '#e0782c'; c.fillRect(hx - 0.6, hy - 5.4, 2.6, 5); c.fillRect(hx, hy - 6.8, 1.4, 1.6); c.fillStyle = '#5e8f2e'; c.fillRect(hx - 0.6, hy - 3.6, 2.6, 1); }
     if (it === 'drum') { L(c, hx, hy, hx + 1.8, hy - 2.4, '#f6efe2', 1); E(c, hx + 2.8, hy - 3.6, 2.2, 1.7, '#a0522d', -0.7); }
     if (sign) { L(c, hx, hy, hx, hy - 10, '#6b4a2a', 1); c.fillStyle = '#d2c294'; c.fillRect(hx - 4, hy - 15.5, 8.4, 6.4);
       if (o.sign === 'komle') E(c, hx + 0.2, hy - 12.3, 2.2, 2.1, '#9a8f7c'); else { c.fillStyle = '#8a5c34'; c.beginPath(); c.moveTo(hx - 2.8, hy - 13.4); c.quadraticCurveTo(hx + 0.2, hy - 9.6, hx + 3.2, hy - 13.4); c.fill(); E(c, hx + 0.2, hy - 13.4, 3, 0.8, '#e6d8b0'); }
@@ -393,6 +403,82 @@
   function goldBowl() {
     return pixelize(27, 15, c => { c.scale(1.5, 1.5); c.fillStyle = '#e2b048'; c.beginPath(); c.ellipse(9, 3, 8.4, 2.2, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(0.6, 3); c.quadraticCurveTo(9, 15, 17.4, 3); c.fill();
       E(c, 9, 2.8, 7, 1.5, '#ffe08a'); E(c, 9, 1.6, 3.4, 1.6, '#fff3b8'); c.fillStyle = '#9c6d16'; c.fillRect(2, 5, 14, 0.9); }, { post: c => { px(c, 8, 10, '#ffffff'); px(c, 9, 10, '#ffffff'); }, ax: 13.5, ay: 14 });
+  }
+
+  function rigSprite(f) {   // Oat Oil Rig: a little drilling derrick that gushes porridge out of the top
+    return pixelize(30, 46, c => {
+      c.strokeStyle = '#575b5e'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(5, 44); c.lineTo(13, 8); c.lineTo(17, 8); c.lineTo(25, 44); c.stroke();
+      c.lineWidth = 0.9; for (let y = 14; y < 44; y += 7) { const k = (y - 8) / 36; c.beginPath(); c.moveTo(13 - k * 8, y); c.lineTo(17 + k * 8, y + 6); c.moveTo(17 + k * 8, y); c.lineTo(13 - k * 8, y + 6); c.stroke(); }
+      c.fillStyle = '#c8352e'; c.fillRect(11, 5, 8, 3.4); c.fillStyle = '#f6efe2'; c.fillRect(11, 6.2, 8, 1);
+      c.fillStyle = '#e6d8b0'; E(c, 15, f ? 1.8 : 3, 4.6, f ? 3 : 2.2, '#e6d8b0'); E(c, 15, f ? 0.8 : 2.2, 2.4, 1.4, '#f6efe2');
+      c.fillStyle = '#6c7073'; c.fillRect(2, 42, 26, 4); c.fillStyle = '#8a5c34'; c.fillRect(20, 34, 8, 8); c.fillStyle = '#f3c94a'; c.fillRect(22, 36, 2, 2);
+    }, { ax: 15, ay: 45 });
+  }
+  function auroraIcon(f) {   // Northern Lights Kitchen: a pot under a ribbon of aurora
+    return pixelize(20, 20, c => {
+      c.lineWidth = 2.4; c.strokeStyle = '#3ee0a0'; c.beginPath(); c.moveTo(1, 6 + f); c.quadraticCurveTo(7, 0, 11, 5); c.quadraticCurveTo(15, 9 - f, 19, 3); c.stroke();
+      c.lineWidth = 1.2; c.strokeStyle = '#7a5cd6'; c.beginPath(); c.moveTo(2, 9); c.quadraticCurveTo(8, 3 + f, 12, 8); c.quadraticCurveTo(16, 11, 19, 7); c.stroke();
+      c.fillStyle = '#3a4a70'; c.beginPath(); c.moveTo(3, 12); c.quadraticCurveTo(10, 22, 17, 12); c.fill(); c.fillRect(3, 11.4, 14, 1.8); E(c, 10, 12, 6, 1.4, '#e6d8b0');
+    }, { ax: 10, ay: 19 });
+  }
+  function ghostHelper(f) {   // Gluten Ghost: a pale floating sheet hugging a baguette
+    return pixelize(18, 20, c => {
+      c.fillStyle = '#e8f6fc'; c.beginPath(); c.moveTo(2, 18); c.quadraticCurveTo(1, 2, 9, 1.6); c.quadraticCurveTo(17, 2, 16, 18);
+      for (let x = 16; x > 2; x -= 3.5) c.quadraticCurveTo(x - 0.9, f ? 15 : 16.5, x - 1.75, 18); c.fill();
+      L(c, 3, 13, 15, 8, '#e0782c', 2.6); L(c, 4, 12.6, 14, 8.2, '#f3c94a', 0.8);
+      E(c, 6.6, 7, 1.4, 1.8, '#1a1410'); E(c, 11.4, 7, 1.4, 1.8, '#1a1410'); E(c, 9, 10.6, 1.4, f ? 1.6 : 1, '#1a1410');
+    }, { ax: 9, ay: 19 });
+  }
+  function cartonHelper(f) {   // Oat-Milk Overlord: a big oat-milk carton with a crown, a cape and a straw sceptre
+    return pixelize(22, 30, c => {
+      c.fillStyle = '#c8352e'; c.beginPath(); c.moveTo(3, 10); c.lineTo(0.6, 26); c.lineTo(21.4, 26); c.lineTo(19, 10); c.fill();
+      c.fillStyle = '#f6efe2'; c.fillRect(4, 9, 14, 17); c.beginPath(); c.moveTo(4, 9); c.lineTo(11, 3.6); c.lineTo(18, 9); c.fill();
+      c.fillStyle = '#8fc6e0'; c.fillRect(4, 15, 14, 5); c.fillStyle = '#d2c294'; E(c, 11, 17.4, 4, 1.6, '#d2c294');
+      c.fillStyle = '#f3c94a'; c.beginPath(); c.moveTo(6.5, 4); c.lineTo(6.5, 0.6); c.lineTo(8.6, 2.4); c.lineTo(11, 0.2); c.lineTo(13.4, 2.4); c.lineTo(15.5, 0.6); c.lineTo(15.5, 4); c.fill();
+      L(c, 18, 18, 21, f ? 8 : 10, '#e85a8a', 1.2);
+      c.fillStyle = '#3a2a1e'; c.fillRect(6.4, 26, 2.6, 3.4); c.fillRect(13, 26, 2.6, 3.4);
+    }, { post: c => { px(c, 9, 11, '#1a1410'); px(c, 13, 11, '#1a1410'); px(c, 9, 10, '#1a1410', 2, 1); px(c, 12, 10, '#1a1410', 2, 1); px(c, 10, 13, '#1a1410', 3, 1); }, ax: 11, ay: 29 });
+  }
+  function krakenHelper(f) {   // Lutefisk Kraken: a wobbly, pale, jelly-like squid rising out of the ground with tentacles up
+    return pixelize(46, 40, c => {
+      for (let k = 0; k < 4; k++) { const x = 6 + k * 11; c.strokeStyle = k % 2 ? '#d9e2e8' : '#c9e3f0'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(x, 38);
+        c.bezierCurveTo(x + (k < 2 ? -6 : 6), 30, x + (f ? 6 : -6) * (k % 2 ? 1 : -1), 18, x + (k < 2 ? -3 : 3), 10 + (k % 2) * 4); c.stroke(); }
+      E(c, 23, 26, 11, 12, '#dfe9f2'); E(c, 23, 22, 8, 8, '#e8f6fc'); E(c, 19, 24, 2.6, 2.6, '#ffffff'); E(c, 27, 24, 2.6, 2.6, '#ffffff');
+      c.fillStyle = '#5a3d2a'; c.fillRect(0, 36, 46, 4); E(c, 23, 36.4, 22, 2.6, '#3a2a1e');
+    }, { post: c => { px(c, 19, 24, '#1a1410'); px(c, 27, 24, '#1a1410'); px(c, 21, 29, '#1a1410', 5, 1); }, ax: 23, ay: 39 });
+  }
+  // event props
+  function butterSprite() {   // a pat of butter on a little parachute
+    return pixelize(20, 24, c => {
+      c.fillStyle = '#c8352e'; c.beginPath(); c.arc(10, 8, 8.4, Math.PI, TAU); c.fill(); c.fillStyle = '#f6efe2'; c.beginPath(); c.arc(10, 8, 8.4, Math.PI * 1.33, Math.PI * 1.66); c.lineTo(10, 8); c.fill();
+      c.strokeStyle = '#3a2a1e'; c.lineWidth = 0.5; c.beginPath(); c.moveTo(2, 8); c.lineTo(7, 17); c.moveTo(18, 8); c.lineTo(13, 17); c.moveTo(10, 8); c.lineTo(10, 17); c.stroke();
+      c.fillStyle = '#f3c94a'; c.fillRect(5.6, 16.6, 8.8, 5.6); c.fillStyle = '#ffe08a'; c.fillRect(5.6, 16.6, 8.8, 1.6);
+    }, { ax: 10, ay: 23 });
+  }
+  function sledSprite(f) {   // an elf on a flying sled with a sack of presents
+    return pixelize(34, 18, c => {
+      c.strokeStyle = '#e2b048'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(2, 16); c.lineTo(26, 16); c.quadraticCurveTo(31, 16, 31, 11); c.stroke();
+      c.fillStyle = '#c8352e'; c.beginPath(); c.moveTo(4, 9); c.lineTo(26, 9); c.lineTo(24, 15); c.lineTo(6, 15); c.fill(); c.fillStyle = '#f3c94a'; c.fillRect(5, 12, 20, 1);
+      E(c, 9, 6, 5, 5, '#8a5c34'); c.fillStyle = '#e8f6fc'; c.fillRect(5.6, 3.4, 3, 2.4); c.fillStyle = '#3ee0a0'; c.fillRect(10, 3, 2.4, 2.4);
+      E(c, 20, 5.6, 2.6, 2.6, '#f2c6a0'); c.fillStyle = '#2f8a4a'; c.beginPath(); c.moveTo(17, 4.4); c.lineTo(23, 4.4); c.lineTo(f ? 25 : 21, 0); c.fill();
+      L(c, 22, 7, 25, f ? 4 : 6, '#2f8a4a', 1.2);
+    }, { post: c => { px(c, 21, 5, '#1a1410'); }, ax: 17, ay: 17 });
+  }
+  function magpieSprite(f) {   // a sneaky magpie with a stolen spoon
+    return pixelize(22, 16, c => {
+      L(c, 2, 9, 8, 8, '#1a1410', 3); E(c, 11, 8.6, 5.4, 3.6, '#1a1410'); E(c, 11.6, 9.6, 3.4, 2, '#f6efe2');
+      c.fillStyle = '#1c3f63'; c.beginPath(); c.moveTo(8, 7); c.lineTo(f ? 4 : 13, f ? 1 : 3); c.lineTo(14, 8); c.fill();
+      E(c, 16.4, 6.4, 2.8, 2.6, '#1a1410'); c.fillStyle = '#575b5e'; c.beginPath(); c.moveTo(18.8, 6); c.lineTo(21.6, 7); c.lineTo(18.8, 7.6); c.fill();
+      L(c, 19.6, 8.6, 20.6, 13.6, '#d9e2e8', 0.9); E(c, 20.8, 14.4, 1.2, 1, '#d9e2e8');
+      L(c, 10, 12, 10, 15, '#575b5e', 0.7); L(c, 12.6, 12, 12.6, 15, '#575b5e', 0.7);
+    }, { post: c => { px(c, 17, 6, '#ffffff'); }, ax: 11, ay: 15 });
+  }
+  function lutefiskSprite(f) {   // a wobbly, translucent slab of lutefisk with stink lines
+    return pixelize(22, 18, c => {
+      c.fillStyle = '#dfe9f2'; c.beginPath(); c.moveTo(2, 12); c.quadraticCurveTo(8, f ? 5 : 7, 16, 9); c.lineTo(21, 5); c.lineTo(20, 14); c.lineTo(16, 12); c.quadraticCurveTo(8, 17, 2, 12); c.fill();
+      E(c, 8, 11, 4, 1.4, '#e8f6fc'); E(c, 4.6, 10.6, 1, 1, '#1a1410');
+      c.strokeStyle = '#6fa23a'; c.lineWidth = 0.8; for (let k = 0; k < 3; k++) { const x = 6 + k * 4; c.beginPath(); c.moveTo(x, 6); c.quadraticCurveTo(x + (f ? 1.6 : -1.6), 3.6, x, 1); c.stroke(); }
+    }, { ax: 11, ay: 15 });
   }
 
   // ------------------------------------------------------------------ backgrounds (320x180, tiling)
@@ -569,14 +655,25 @@
     S.holeBack = gobHole(false); S.holeFront = gobHole(true);
     S.bowl = bowlSprite(false); S.bigBowl = bowlSprite(true);
     const two = fn => [fn(0), fn(1)], folk = o => [folkSprite(o, 0), folkSprite(o, 1)];
-    S.feast = {   // Pip's helpers, then the troll's, each with two frames (eating / resting)
+    S.feast = {   // Pip's helpers, then the troll's, each with two frames (eating / resting), in HELPERS / TROLL_HELPERS order
       me: [two(spoonHelper), [elfSprite({ pose: 'stand', hat: '#2f8a4a' }), elfSprite({ pose: 'cheer', hat: '#2f8a4a' })],
         folk({ body: '#575b5e', bib: '#f6efe2', hat: 'horns', item: 'bigspoon', shield: true }),
         folk({ body: '#c8352e', belt: '#f3c94a', big: true, hat: 'band', hatCol: '#f6f2ea', item: 'mug', skin: '#e08a6a' }),
-        two(cuisinePot), two(factory), [miniSanta(), miniSanta()]],
+        folk({ body: '#7a3412', belt: '#f3c94a', big: true, hat: 'crown', item: 'cheese' }),
+        two(cuisinePot),
+        folk({ body: '#3a4a70', stripe: '#ffe08a', hat: 'wizard', hatCol: '#245a8a', item: 'waffle' }),
+        two(factory),
+        folk({ body: '#c8352e', bib: '#f6f2ea', hat: 'bun', item: 'ladle' }),
+        two(rigSprite), two(auroraIcon), [miniSanta(), miniSanta()]],
       tr: [two(devilHelper), folk({ body: '#245a8a', stripe: '#f6f2ea', hat: 'band', hatCol: '#e85a8a', item: 'drum' }),
         folk({ body: '#6a4f8a', hat: 'hair', hatCol: '#3a2a1e', item: 'sign', sign: 'komle', grumpy: true }),
-        folk({ body: '#8a7d60', coat: '#5a3b24', hat: 'foil', item: 'sign', sign: 'bowl', shades: true }), two(pokeDemon)],
+        folk({ body: '#8a7d60', coat: '#5a3b24', hat: 'foil', item: 'sign', sign: 'bowl', shades: true }),
+        folk({ body: '#f6efe2', stripe: '#e85a8a', hat: 'cap', hatCol: '#e85a8a', item: 'cup', shades: true }),
+        two(pokeDemon),
+        folk({ body: '#5e8f2e', hat: 'hair', hatCol: '#e0782c', item: 'toast' }),
+        folk({ body: '#e0782c', hat: 'hood', hatCol: '#e0782c', item: 'bottle', grumpy: true }),
+        two(ghostHelper), two(cartonHelper), two(krakenHelper)],
+      ev: { butter: butterSprite(), sled: two(sledSprite), magpie: two(magpieSprite), fisk: two(lutefiskSprite) },
       gold: goldBowl(),
     };
     return S;
@@ -739,6 +836,7 @@
 .pa-turn{display:none;width:100%;color:#8a7d60;font-size:10px;margin-top:6px}
 @media (orientation:portrait) and (max-width:640px){.pa-turn{display:block}}
 .pa-toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:clamp(12px,calc(var(--u)*9),32px);color:#ffe08a;text-shadow:3px 3px 0 #1a1410,0 0 12px #e2b04888;pointer-events:none;white-space:nowrap}
+.pa.pa-feast .pa-toast{white-space:normal;width:max-content;max-width:94%;text-align:center;line-height:1.5}
 .pa-toast.small{font-size:clamp(9px,calc(var(--u)*5),16px)}
 .pa-tcard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;text-align:center}
 .pa-tcard small{font-size:clamp(9px,calc(var(--u)*5),16px);color:#e2b048;letter-spacing:.2em}.pa-tcard b{font-weight:400;font-size:clamp(14px,calc(var(--u)*10),34px);color:#ffe08a;text-shadow:3px 3px 0 #9c6d16}
@@ -920,7 +1018,7 @@
     const sv = feastLoad();
     showPanel(`<h2 class="pa-logo">Pip's<br>Adventure</h2>
       <div class="pa-row"><button type="button" class="pa-btn big pa-head" data-go="feast">🥣 Troll's Porridge Feast</button></div>
-      <p class="pa-sub">${sv ? `Your feast is waiting: ${pct(sv.me.eaten)}% eaten, ${fmt(sv.ms || 0)} played.` : 'Eat a million spoonfuls before the troll does. Hire helpers!'}</p>
+      <p class="pa-sub">${sv ? `Your feast is waiting: ${pct(sv.me.eaten)}% eaten, ${fmt(sv.ms || 0)} played.` : 'Eat a billion spoonfuls before the troll does. Hire helpers!'}</p>
       <div class="pa-row"><button type="button" class="pa-btn" data-go="play">▶ Full adventure</button><button type="button" class="pa-btn" data-go="lv1">Ice fishing</button><button type="button" class="pa-btn" data-go="lv2">Goblin bonk</button></div>
       <div class="pa-row"><button type="button" class="pa-btn small ghost" data-go="feast-board">Feast board</button></div>
       <p style="margin:12px 0 0;color:#8a7d60;font-size:.85em">${isTouch() ? 'Works with the buttons on screen' : 'Keyboard or mouse'}</p>`);
@@ -947,7 +1045,7 @@
   function arrive() {
     G.mode = 'talk'; controls(''); G.face = 1; G.pipY = G.bg.ground; G.vy = 0;
     const lines = [
-      [{ who: 'Troll', text: 'HOHO! A little fox in MY forest! Nobody passes without a porridge feast.' }, { who: 'Troll', text: 'A MILLION spoonfuls each! First to a million wins. My friends will help me, and you can hire your own.' }, { who: 'Pip', text: 'A million? I’ll need a bigger spoon.' }],
+      [{ who: 'Troll', text: 'HOHO! A little fox in MY forest! Nobody passes without a porridge feast.' }, { who: 'Troll', text: 'A BILLION spoonfuls each! First to a billion wins. My friends will help me, and you can hire your own.' }, { who: 'Pip', text: 'A billion? I’ll need a bigger spoon.' }],
       [{ who: 'Elf', text: 'Ho ho! A visitor! We are having a fishing contest on the ice.' }, { who: 'Elf', text: 'First to catch 10 Stonescale Eels wins. Dare to join, fox?' }, { who: 'Pip', text: 'I know a thing or two about eels.' }],
       [{ who: 'Goblins', text: 'Shiny! Shiny coins! Give us the shiny coins!' }, { who: 'Pip', text: 'Not a chance. Back, you greedy goblins!' }, { who: 'Goblins', text: 'Hee hee. Some of us are made of wood. Bonk the wrong one and we take a coin!' }],
       [{ who: 'Pip', text: 'Home at last, with every coin. What an adventure!' }],
@@ -1303,66 +1401,93 @@
     levelHud();
   }
 
-  // ------------------------------------------------------------------ Troll's Porridge Feast (v2.4): an idle/clicker race to a million spoonfuls
-  // Pip and the troll each eat toward 1 000 000. Porridge eaten is also porridge to spend; spending never sets you back.
+  // ------------------------------------------------------------------ Troll's Porridge Feast (v2.4): an idle/clicker race to a billion spoonfuls
+  // Pip and the troll each eat toward 1 000 000 000. Porridge eaten is also porridge to spend; spending never sets you back.
   // Each helper costs FEAST_GROW× more than the one before it. Two ×2 upgrades per helper (at 5 and 15 owned).
-  // The troll is a fixed, deterministic buyer (0.5 s steps), tuned to reach a million in about 40 minutes of play.
-  const FEAST_GOAL = 1e6, FEAST_GROW = 1.3, FEAST_UPS = [[5, 30], [15, 150]], FEAST_KEY = 'pip-feast-save', TROLL_SELF = 2, T_K = 0.72, CLICKS_PER_S = 15;
+  // The troll is a fixed, deterministic buyer (0.5 s steps), tuned to reach a billion in about 30 minutes of play
+  // (a simulated sharp player finishes in ~20, a typical one in ~28, a lazy one in ~35 and loses). The difference is the arena
+  // events: the troll's tricks (thieves, grabbing the bowl, lutefisk) cost you unless you click them away, and bonuses help.
+  const FEAST_GOAL = 1e9, FEAST_GROW = 1.15, FEAST_UPS = [[5, 20], [15, 120]], FEAST_KEY = 'pip-feast-save', FEAST_V = 2, TROLL_SELF = 2, CLICKS_PER_S = 15;
+  const CLICK_SHARE = 0.02;   // every spoonful you eat by hand also eats 2% of what your helpers make per second
+  // Pip's helpers, cheapest first. Rates come from a payback ladder (cost / rate grows from 10 s to about 220 s up the tiers),
+  // checked in a simulation of the same greedy buying the troll does.
   const HELPERS = [
     { name: 'Helpful Spoon', cost: 10, rate: 1, ups: ['Deeper Spoons', 'Silver Spoons'], d: 'A wooden spoon that feeds Pip all by itself. Its upgrades make your own spoon twice as big too.' },
     { name: 'Small elf', cost: 100, rate: 3, ups: ['Elf Mittens', 'Candy-Cane Spoons'], d: 'Borrowed from the ice lake. Eats tiny bites, very often.' },
-    { name: 'Lunch Warrior', cost: 1500, rate: 12, ups: ['Battle Bibs', 'Second Breakfast'], d: 'Has never lost a lunch.' },
-    { name: 'Cantina Champion', cost: 15000, rate: 50, ups: ['Belt of Gravy', 'Happy Hour'], d: 'Undefeated at every tavern table in Fjordland.' },
-    { name: 'Destined Cuisine', cost: 75000, rate: 180, ups: ['Prophecy Recipes', 'Fated Seasoning'], d: 'A pot of porridge that was always meant to be eaten.' },
-    { name: 'Fjordland Production Facility', short: 'Fjordland Facility', cost: 200000, rate: 450, ups: ['Night Shift', 'Fjord Conveyor'], d: 'Porridge by the barrel, straight from the fjord.' },
-    { name: 'God Santa', cost: 400000, rate: 1000, ups: ['Holy Ladle', 'Christmas Miracle'], d: 'The God Santa Investor himself joins the feast. Porridge compounds!' },
+    { name: 'Lunch Warrior', cost: 1000, rate: 16, ups: ['Battle Bibs', 'Second Breakfast'], d: 'Has never lost a lunch.' },
+    { name: 'Cantina Champion', cost: 9000, rate: 120, ups: ['Belt of Gravy', 'Happy Hour'], d: 'Undefeated at every tavern table in Fjordland.' },
+    { name: 'Brunost Baron', cost: 70000, rate: 720, ups: ['Cheese Slicer of Destiny', 'Golden Brunost'], d: 'Owns half the brown cheese in the north, and a slicer for every occasion.' },
+    { name: 'Destined Cuisine', cost: 500000, rate: 4200, ups: ['Prophecy Recipes', 'Fated Seasoning'], d: 'A pot of porridge that was always meant to be eaten.' },
+    { name: 'Waffle Wizard', cost: 3e6, rate: 20500, ups: ['Heart-Shaped Irons', 'Sour Cream Sorcery'], d: 'Conjures heart-shaped waffles and very, very much porridge.' },
+    { name: 'Fjordland Production Facility', short: 'Fjordland Facility', cost: 1.5e7, rate: 85000, ups: ['Night Shift', 'Fjord Conveyor'], d: 'Porridge by the barrel, straight from the fjord.' },
+    { name: 'Bestemor Brigade', cost: 4.5e7, rate: 215000, ups: ['“You Look Thin”', 'Knitted Bibs'], d: 'A squad of grandmothers who will not stop until everyone has had seconds.' },
+    { name: 'Oat Oil Rig', cost: 9e7, rate: 385000, ups: ['Deep-Sea Drills', 'Porridge Pipeline'], d: 'Drills for porridge under the North Sea. It gushes.' },
+    { name: 'Northern Lights Kitchen', short: 'Aurora Kitchen', cost: 1.4e8, rate: 560000, ups: ['Aurora Burners', 'Polar Night Shift'], d: 'Cooks porridge on the northern lights. It falls from the sky.' },
+    { name: 'God Santa', cost: 2e8, rate: 760000, ups: ['Holy Ladle', 'Christmas Miracle'], d: 'The God Santa Investor himself joins the feast. Porridge compounds!' },
   ];
+  const H = { spoon: 0, elf: 1, lunch: 2, cantina: 3, baron: 4, cuisine: 5, wizard: 6, facility: 7, bestemor: 8, rig: 9, aurora: 10, santa: 11 };
+  // The troll's helpers cost 20% more than Pip's of the same rank but eat 1.4× as fast (T_RATE); he has no answer to God Santa.
+  const T_RATE = 1.4;
   const TROLL_HELPERS = [
-    { name: 'Devil', many: 'Devils', cost: 12, rate: 1 * T_K, ups: ['Pitchfork Spoons', 'Hot Porridge'] },
-    { name: 'Keto-Enjoyer', many: 'Keto-Enjoyers', cost: 120, rate: 3 * T_K, ups: ['Cheat Day', 'Butter in Everything'] },
-    { name: 'Komle-Hater', many: 'Komle-Haters', cost: 1800, rate: 12 * T_K, ups: ['Hate-Eating', 'Spite Spoons'] },
-    { name: 'Porridge Denier', many: 'Porridge Deniers', cost: 17000, rate: 50 * T_K, ups: ["It's Just Oatmeal", 'Denial Is a River'] },
-    { name: 'Poke-Bowl Demon', many: 'Poke-Bowl Demons', cost: 85000, rate: 180 * T_K, ups: ['Extra Rice', 'Secret Sauce'] },
-  ];
-  const TROLL_TAUNTS = ['HOHO! My Devils never stop chewing!', 'Keto? For porridge? It is free, so who cares!', 'A MILLION spoonfuls, little fox. A MILLION!',
+    { name: 'Devil', many: 'Devils', ups: ['Pitchfork Spoons', 'Hot Porridge'] },
+    { name: 'Keto-Enjoyer', many: 'Keto-Enjoyers', ups: ['Cheat Day', 'Butter in Everything'] },
+    { name: 'Komle-Hater', many: 'Komle-Haters', ups: ['Hate-Eating', 'Spite Spoons'] },
+    { name: 'Porridge Denier', many: 'Porridge Deniers', ups: ["It's Just Oatmeal", 'Denial Is a River'] },
+    { name: 'Smoothie Snob', many: 'Smoothie Snobs', ups: ['Kale Boost', 'Ironic Oat Smoothies'] },
+    { name: 'Poke-Bowl Demon', many: 'Poke-Bowl Demons', ups: ['Extra Rice', 'Secret Sauce'] },
+    { name: 'Avocado Toaster', many: 'Avocado Toasters', ups: ['Smashed Harder', 'Sourdough Starter'] },
+    { name: 'Juice Cleanser', many: 'Juice Cleansers', ups: ['Day Three Hunger', 'Detox Retox'] },
+    { name: 'Gluten Ghost', many: 'Gluten Ghosts', ups: ['Haunted Oats', 'Phantom Appetite'] },
+    { name: 'Oat-Milk Overlord', many: 'Oat-Milk Overlords', ups: ['Barista Edition', 'Oat Empire'] },
+    { name: 'Lutefisk Kraken', many: 'Lutefisk Krakens', ups: ['Lye Tentacles', 'Fjord-Deep Hunger'] },
+  ].map((d, i) => Object.assign(d, { cost: Math.round(HELPERS[i].cost * 1.2), rate: HELPERS[i].rate * T_RATE }));
+  const T = { devil: 0, keto: 1, komle: 2, denier: 3, smoothie: 4, poke: 5, avocado: 6, juice: 7, ghost: 8, oatmilk: 9, kraken: 10 };
+  const TROLL_TAUNTS = ['HOHO! My Devils never stop chewing!', 'Keto? For porridge? It is free, so who cares!', 'A BILLION spoonfuls, little fox. A BILLION!',
     'My Komle-Haters hate everything. Except porridge.', '“Porridge is not real,” say my Deniers. Then they eat it.', 'Burp. Pardon me.', 'Your spoons look tired, fox.',
-    'Poke bowls are just porridge for show-offs!', 'More salt! More butter! MORE!', 'I have eaten porridge since the Ice Age.'];
-  const TROLL_BEHIND = ['Hmph. Lucky spoon.', 'Eat SLOWER, little fox!', 'My Devils are just warming up!', 'Grr… where did you get all those helpers?'];
-  const TROLL_AHEAD = ['You will never catch me now!', 'Hohoho! Is that all?', 'I can see the bottom of my pot!'];
-  const PIP_LINES = ['Nom nom nom…', 'One more spoonful…', 'I can do this!', 'Mama’s porridge is better.', 'Compound interest, but porridge!'];
-  const MILES = [1e3, 1e4, 1e5, 2.5e5, 5e5, 7.5e5, 9e5];
+    'Poke bowls are just porridge for show-offs!', 'More salt! More butter! MORE!', 'I have eaten porridge since the Ice Age.', 'Smoothies? Porridge you drink with a straw!',
+    'My Juice Cleansers have not eaten in three days. Watch them go!', 'Avocado toast is just green porridge on bread.', 'Boo! My Gluten Ghosts haunt your oats!',
+    'Oat milk, oat porridge, oat EVERYTHING!', 'Have you smelled my slug? Lovely.', 'Here, fox! Catch some lutefisk! HOHO!'];
+  const TROLL_BEHIND = ['Hmph. Lucky spoon.', 'Eat SLOWER, little fox!', 'My Devils are just warming up!', 'Grr… where did you get all those helpers?', 'Release the lutefisk!'];
+  const TROLL_AHEAD = ['You will never catch me now!', 'Hohoho! Is that all?', 'My slug is so FULL!'];
+  const PIP_LINES = ['Nom nom nom…', 'One more spoonful…', 'I can do this!', 'Mama’s porridge is better.', 'Compound interest, but porridge!', 'Our slug looks… happy?', 'Ew. Good slug.'];
+  const MILES = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 2.5e8, 5e8, 7.5e8, 9e8];
   const nf = n => Math.floor(n).toLocaleString('en-US');
-  const nk = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M' : n >= 1e4 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'k' : nf(n);
+  const big = (n, d, s) => { const v = n / d; return (v >= 100 ? v.toFixed(0) : (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, '')) + s; };
+  const nk = n => n >= 1e9 ? big(n, 1e9, 'B') : n >= 1e6 ? big(n, 1e6, 'M') : n >= 1e4 ? big(n, 1e3, 'k') : nf(n);
   const nr = r => r < 10 ? (Math.round(r * 10) / 10).toString() : nk(r);
   const newSide = n => ({ eaten: 0, wallet: 0, own: Array(n).fill(0), ups: Array.from({ length: n }, () => [false, false]) });
   const fMult = (s, i) => (s.ups[i][0] ? 2 : 1) * (s.ups[i][1] ? 2 : 1);
   const fRate = (s, D) => D.reduce((r, d, i) => r + s.own[i] * d.rate * fMult(s, i), 0);
   const hCost = (d, n) => Math.ceil(d.cost * Math.pow(FEAST_GROW, n));
   const uCost = (d, j) => d.cost * FEAST_UPS[j][1];
-  const clickPow = s => fMult(s, 0);
-  function trollStep(F) {   // one 0.5 s step of the troll: eat, then buy whatever pays back soonest once he can afford it
-    const s = F.tr, D = TROLL_HELPERS, r = fRate(s, D), cur = r + TROLL_SELF, gain = cur * 0.5;
+  const clickPow = (s, boost) => Math.max(1, Math.round(fMult(s, 0) * (1 + CLICK_SHARE * fRate(s, HELPERS)) * (boost || 1)));
+  function trollStep(F) {   // one 0.5 s step of the troll: eat, then buy whatever pays back soonest, as many as he can afford
+    const s = F.tr, D = TROLL_HELPERS, r = fRate(s, D) * trMult(F), cur = r + TROLL_SELF, gain = cur * 0.5;
     s.eaten += gain; s.wallet += gain;
-    let best = null;
-    D.forEach((d, i) => { const c = hCost(d, s.own[i]), sc = c / (d.rate * fMult(s, i)) + Math.max(0, c - s.wallet) / cur; if (!best || sc < best.sc) best = { sc, c, i }; });
-    D.forEach((d, i) => FEAST_UPS.forEach(([need], j) => { if (s.own[i] >= need && !s.ups[i][j]) { const c = uCost(d, j), sc = c / Math.max(1e-9, s.own[i] * d.rate * fMult(s, i)) + Math.max(0, c - s.wallet) / cur; if (sc < best.sc) best = { sc, c, i, j }; } }));
-    if (s.wallet < best.c) return null;
-    s.wallet -= best.c;
-    if (best.j === undefined) { s.own[best.i]++; return { i: best.i, first: s.own[best.i] === 1 }; }
-    s.ups[best.i][best.j] = true; return { i: best.i, j: best.j };
+    let ev = null;
+    for (let n = 0; n < 8; n++) {
+      let best = null;
+      D.forEach((d, i) => { const c = hCost(d, s.own[i]), sc = c / (d.rate * fMult(s, i)) + Math.max(0, c - s.wallet) / cur; if (!best || sc < best.sc) best = { sc, c, i }; });
+      D.forEach((d, i) => FEAST_UPS.forEach(([need], j) => { if (s.own[i] >= need && !s.ups[i][j]) { const c = uCost(d, j), sc = c / Math.max(1e-9, s.own[i] * d.rate * fMult(s, i)) + Math.max(0, c - s.wallet) / cur; if (sc < best.sc) best = { sc, c, i, j }; } }));
+      if (s.wallet < best.c) break;
+      s.wallet -= best.c;
+      if (best.j === undefined) { s.own[best.i]++; if (!ev || s.own[best.i] === 1) ev = { i: best.i, first: s.own[best.i] === 1 }; }
+      else { s.ups[best.i][best.j] = true; ev = { i: best.i, j: best.j }; }
+    }
+    return ev;
   }
   function feastLoad() {
-    try { const o = JSON.parse(load(FEAST_KEY, '') || 'null'); if (o && o.v === 1 && o.me && o.tr && o.me.own.length === HELPERS.length && o.tr.own.length === TROLL_HELPERS.length) return o; } catch (e) { /* ignore */ }
+    try { const o = JSON.parse(load(FEAST_KEY, '') || 'null'); if (o && o.v === FEAST_V && o.me && o.tr && o.me.own.length === HELPERS.length && o.tr.own.length === TROLL_HELPERS.length) return o; } catch (e) { /* ignore */ }
     return null;
   }
   function feastSave() {
     const F = G.feast; if (!F || F.over) return;
-    save(FEAST_KEY, JSON.stringify({ v: 1, me: F.me, tr: F.tr, acc: F.acc, ms: Math.round(F.ms), clicks: F.clicks, santa: F.santaSeen, mile: F.mile, tmile: F.tmile }));
+    save(FEAST_KEY, JSON.stringify({ v: FEAST_V, me: F.me, tr: F.tr, acc: F.acc, ms: Math.round(F.ms), clicks: F.clicks, santa: F.santaSeen, mile: F.mile, tmile: F.tmile }));
   }
   function feastClear() { try { localStorage.removeItem(FEAST_KEY); } catch (e) { /* private mode */ } }
   function feastNew(from) {
     return { from, me: newSide(HELPERS.length), tr: newSide(TROLL_HELPERS.length), acc: 0, ms: 0, clicks: 0, santaSeen: false, mile: 0, tmile: 0,
-      eatAnim: 0, trollT: 0, trollFrame: 0, goldNext: 50 + Math.random() * 30, gold: null, frenzy: 0, news: [], flings: [], chatT: 14, saveT: 5, shopT: 0, taps: [], cameo: null, over: false };
+      eatAnim: 0, trollT: 0, trollFrame: 0, goldNext: 50 + Math.random() * 30, gold: null, frenzy: 0, news: [], flings: [], ev: null, evNext: 24, butter: 0, auroraT: 0, stinkT: 0, trollRush: 0, trollStink: 0, rushCool: 60, chatT: 14, saveT: 5, shopT: 0, taps: [], cameo: null, over: false };
   }
   function feastFrom(o, from) { const F = feastNew(from); Object.assign(F, { me: o.me, tr: o.tr, acc: o.acc || 0, ms: o.ms || 0, clicks: o.clicks || 0, santaSeen: !!o.santa, mile: o.mile || 0, tmile: o.tmile || 0 }); return F; }
   const pct = x => Math.min(100, Math.floor(x / FEAST_GOAL * 100));
@@ -1381,8 +1506,8 @@
     const sv = feastLoad(), t = isTouch();
     G.feast = sv ? feastFrom(sv, from) : null;
     const k = t ? 'Tap <b>EAT</b>' : 'Click <b>EAT</b> or press <span class="pa-keys">X</span> / <span class="pa-keys">Space</span>';
-    showPanel(`<h3>Troll's Porridge Feast</h3><p>Eat <b style="color:#ffe08a">1,000,000</b> spoonfuls before the troll does.</p>
-      <p style="font-size:.9em">${k} to eat. Spend porridge on helpers who eat for you${t ? '' : ' (keys <span class="pa-keys">1</span>–<span class="pa-keys">7</span>)'}. Each one costs more than the last, and spending never sets you back. Grab the <span style="color:#ffe08a">golden bowl</span> when it shows up!</p>
+    showPanel(`<h3>Troll's Porridge Feast</h3><p>Eat <b style="color:#ffe08a">1,000,000,000</b> spoonfuls before the troll does.</p>
+      <p style="font-size:.9em">${k} to eat. Spend porridge on helpers who eat for you${t ? '' : ' (keys <span class="pa-keys">1</span>–<span class="pa-keys">=</span>)'}. Each one costs more than the last, and spending never sets you back. Click the things that happen in the arena, and stop the troll’s tricks!</p>
       <p style="font-size:.85em;color:#8a7d60">The troll has helpers too. The feast saves itself and pauses when you leave.</p>
       <div class="pa-foot"><div class="pa-row">${sv ? `<button type="button" class="pa-btn big" data-go="feast-resume">Resume · ${pct(sv.me.eaten)}% · ${fmt(sv.ms || 0)}</button><button type="button" class="pa-btn ghost" data-go="feast-new">Start over</button>` : '<button type="button" class="pa-btn big" data-go="feast-new">Start the feast!</button>'}</div>
       <div class="pa-row"><button type="button" class="pa-btn small" data-go="feast-board">Feast board</button>${from === 'menu' ? '<button type="button" class="pa-btn small ghost" data-go="title">Title</button>' : ''}</div></div>`);
@@ -1393,7 +1518,7 @@
     G.feast = sv ? feastFrom(sv, G.feastFrom) : feastNew(G.feastFrom);
     if (!sv) { feastClear(); feastSave(); }
     G.mode = 'feast'; setFeastLayout(true); buildShop(); AU.sfx('go'); toast(sv ? 'Welcome back!' : 'EAT!', 900);
-    if (!sv) setTimeout(() => { if (G.mode === 'feast') say('troll', 'A MILLION spoonfuls! Devils, to me!', 420, 92, 2600); }, 600);
+    if (!sv) setTimeout(() => { if (G.mode === 'feast') say('troll', 'A BILLION spoonfuls! Devils, to me!', 420, 92, 2600); }, 600);
   }
   function setFeastLayout(on) { if (!root) return; root.classList.toggle('pa-feast', !!on); if (!on) { ctrl.style.cssText = ''; } layout(); }
 
@@ -1406,7 +1531,7 @@
       <div class="pa-shop-top"><button type="button" class="pa-btn big pa-eat" data-tap="eat">EAT!</button>
         <div class="pa-wallet"><small>Porridge to spend</small><b></b><small class="r"></small></div></div>
       <div class="pa-ups" hidden></div>
-      <h4>Your helpers${t ? '' : ' <span>(keys 1–7)</span>'}</h4>
+      <h4>Your helpers${t ? '' : ' <span>(keys 1–9, 0, -, =)</span>'}</h4>
       <div class="pa-list">${HELPERS.map((h, i) => `<button type="button" class="pa-buy" data-buy="${i}" title="${esc(h.d)}"><img alt="" src="${iconUrl(fs.me[i][0])}"><span class="nm">${esc(h.short || h.name)}</span><span class="ow"></span><span class="ct"></span></button>`).join('')}</div>
       <h4 class="rv">The troll's team</h4><div class="pa-rival"></div></div>`);
     const q = s => ctrl.querySelector(s);
@@ -1415,9 +1540,9 @@
   }
   function refreshShop() {
     const F = G.feast; if (!F || !shopRefs || !shopRefs.buys[0].isConnected) return;
-    const me = F.me, R = shopRefs, r = fRate(me, HELPERS) * (F.frenzy > 0 ? 3 : 1);
-    R.wallet.textContent = nf(me.wallet) + ' 🥣';
-    R.rate.textContent = `+${nr(r)}/s · spoon ${clickPow(me)} per bite${F.frenzy > 0 ? ' · FRENZY ×3' : ''}`;
+    const me = F.me, R = shopRefs, r = fRate(me, HELPERS) * meMult(F);
+    R.wallet.textContent = (me.wallet >= 1e7 ? nk(me.wallet) : nf(me.wallet)) + ' 🥣';
+    R.rate.textContent = `+${nr(r)}/s · spoon ${nk(clickPow(me, F.butter > 0 ? BUTTER_X : 1))} per bite${F.frenzy > 0 ? ' · FRENZY ×3' : ''}${F.auroraT > 0 ? ' · AURORA ×2' : ''}${F.stinkT > 0 ? ' · STINK ×½' : ''}${F.butter > 0 ? ' · BUTTER' : ''}`;
     let shown = 0;
     HELPERS.forEach((h, i) => {
       const b = R.buys[i], c = hCost(h, me.own[i]), seen = me.own[i] > 0 || me.eaten >= h.cost * 0.4 || i === 0, prevSeen = i === 0 || me.own[i - 1] > 0 || me.eaten >= HELPERS[i - 1].cost * 0.4;
@@ -1429,7 +1554,8 @@
       if (b._ct !== ct) { b._ct = ct; b.querySelector('.ct').textContent = ct; }
       if (b._ow !== ow) { b._ow = ow; b.querySelector('.ow').textContent = ow; }
     });
-    const avail = []; HELPERS.forEach((h, i) => FEAST_UPS.forEach(([need], j) => { if (me.own[i] >= need && !me.ups[i][j]) avail.push([i, j]); }));
+    let avail = []; HELPERS.forEach((h, i) => FEAST_UPS.forEach(([need], j) => { if (me.own[i] >= need && !me.ups[i][j]) avail.push([i, j]); }));
+    avail = avail.sort((a, b) => uCost(HELPERS[a[0]], a[1]) - uCost(HELPERS[b[0]], b[1])).slice(0, 4);   // the four cheapest, so the list stays short
     const key = avail.map(a => a.join(':')).join(',');
     if (key !== R.upKey) {
       R.upKey = key; R.ups.hidden = !avail.length;
@@ -1448,7 +1574,7 @@
     if ((me.own[i] === 0 && me.eaten < h.cost * 0.4 && i) || me.wallet < c) { AU.sfx('creak'); return; }
     me.wallet -= c; me.own[i]++; AU.sfx('coin');
     F.news.push({ text: '+1 ' + (h.short || h.name), x: 20 + Math.random() * 90, y: 150, t: 0, col: '#3ee0a0' });
-    if (i === 6 && !F.santaSeen) santaCameo();
+    if (i === H.santa && !F.santaSeen) santaCameo();
     else if (me.own[i] === 1 && i) say('pip', [`A ${h.name}! Welcome to the team!`, 'More helpers, more porridge!', 'Dig in, friend!'][i % 3], 150, 206, 1800);
     refreshShop(); feastSave();
   }
@@ -1462,15 +1588,173 @@
   function feastEat() {
     const F = G.feast, now = performance.now();
     F.taps = F.taps.filter(x => now - x < 1000); if (F.taps.length >= CLICKS_PER_S) return; F.taps.push(now);
-    const n = clickPow(F.me); F.me.eaten += n; F.me.wallet += n; F.clicks++; F.eatAnim = 0.12; AU.sfx('nom');
+    const n = clickPow(F.me, F.butter > 0 ? BUTTER_X : 1); F.me.eaten += n; F.me.wallet += n; F.clicks++; F.eatAnim = 0.12; AU.sfx('nom');
     if (F.flings.length < 12) F.flings.push({ side: 'me', t: 0, T: 0.45 });
   }
   function grabGold() {
     const F = G.feast, g = F.gold; if (!g) return; F.gold = null; F.goldNext = 85 + Math.random() * 60;
     const r = fRate(F.me, HELPERS);
-    if (Math.random() < 0.55 || r < 3) { const n = Math.max(25, Math.ceil(r * 30)); F.me.eaten += n; F.me.wallet += n; toast(`Lucky lump! +${nf(n)}`, 1800, true); }
+    if (Math.random() < 0.55 || r < 3) lump(F, 30, 'Lucky lump!');
     else { F.frenzy = 15; toast('Porridge frenzy! Helpers ×3', 1800, true); }
     AU.sfx('catch'); burst(g.x, g.y, 18, ['#ffe08a', '#f3c94a', '#fff3b8']);
+  }
+  // ------------------------------------------------------------------ feast events: something to click every half minute or so
+  // One event at a time (the golden bowl comes on its own timer). Bonuses are worth a few seconds to a minute of production,
+  // so they matter all game long. The troll's lutefisk is the only trick against you, and you can fling it back.
+  const BUTTER_X = 7;   // a caught butter pat makes your own spoon 7× bigger for 20 s
+  const thieves = F => F.ev && F.ev.kind === 'raid' ? F.ev.th.filter(h => !h.fled && h.ph !== 'in0').length : 0;
+  const grabbed = F => F.ev && F.ev.kind === 'grab' ? F.ev.off / GRAB_MAX : 0;
+  const meMult = F => (F.frenzy > 0 ? 3 : 1) * (F.auroraT > 0 ? 2 : 1) * (F.stinkT > 0 ? 0.5 : 1) * (F.ev && F.ev.kind === 'magpie' && F.ev.ph === 'steal' ? 0.75 : 1)
+    * (1 - THIEF_TAKE * thieves(F)) * (1 - 0.5 * grabbed(F));
+  const trMult = F => (F.trollRush > 0 ? 2 : 1) * (F.trollStink > 0 ? 0.6 : 1) * (1 + 0.4 * grabbed(F));
+  const THIEF_TAKE = 0.1, GRAB_MAX = 48;   // each sneaky elf takes 10% of your helpers' porridge to the troll; a full bowl grab halves it
+  function lump(F, secs, why) { const n = Math.max(25, Math.ceil(fRate(F.me, HELPERS) * secs)); F.me.eaten += n; F.me.wallet += n; toast(`${why} +${nk(n)}`, 1800, true); return n; }
+  function slugBox(side) { const [w, h] = slugDims(Math.min(1, G.feast[side].eaten / FEAST_GOAL)), [x, y] = AR.slug[side], l = side === 'me' ? x - 0.42 * w : x - 0.58 * w; return [l, y - h, l + w, y]; }
+  function pickEvent(F) {
+    const me = F.me, lead = me.eaten - F.tr.eaten, opts = [['butter', 3], ['sled', 2], ['magpie', 2]];
+    if (me.eaten > 500) opts.push(['burp', 2]);
+    if (F.ms > 150000) opts.push(['fisk', lead > 0 ? 3 : 1.5]);
+    if (F.ms > 240000) opts.push(['aurora', 1.5]);
+    if (F.ms > 90000) opts.push(['raid', lead > 0 ? 3 : 2]);
+    if (F.ms > 180000) opts.push(['grab', lead > 0 ? 2.5 : 1.5]);
+    let r = Math.random() * opts.reduce((a, o) => a + o[1], 0);
+    for (const [k, w] of opts) { r -= w; if (r <= 0) return k; }
+    return 'butter';
+  }
+  function startEvent(F, kind) {
+    const ev = { kind, t: 0 };
+    if (kind === 'butter') { Object.assign(ev, { x: 60 + Math.random() * 360, y: -20 }); toast('Butter! Catch it!', 1600, true); }
+    if (kind === 'sled') { const d = Math.random() < 0.5 ? 1 : -1; Object.assign(ev, { d, x: d > 0 ? -30 : FW + 30, y: 56 + Math.random() * 40 }); toast('Elf sled! Click it!', 1600, true); AU.sfx('elf'); }
+    if (kind === 'magpie') { Object.assign(ev, { ph: 'in', x: -20, y: 120 }); toast('A magpie thief! Shoo it!', 1800, true); AU.sfx('whiff'); }
+    if (kind === 'burp') { Object.assign(ev, { hits: 0, need: 10 }); toast('Slug bloat! Click it 10×!', 2000, true); AU.sfx('bite'); }
+    if (kind === 'fisk') { Object.assign(ev, { ph: 'fly', hits: 0, need: 5 }); say('troll', ['Catch, little fox! LUTEFISK!', 'A gift for your slug! HOHO!', 'Smell THIS!'][Math.random() * 3 | 0], 420, 92, 2200); AU.sfx('woosh'); }
+    if (kind === 'aurora') { F.auroraT = 20; Object.assign(ev, { stars: [], made: 0 }); toast('Northern lights! Catch the stars!', 2000, true); AU.sfx('choir'); }
+    if (kind === 'raid') { const n = 3 + (F.ms > 900000) + (F.ms > 1500000); ev.th = Array.from({ length: n }, (_, k) => ({ k, x: FW + 16 + k * 26, ph: 'in', t: 0, fled: false }));
+      say('troll', ['Go, my sneaky elves! Steal the fox’s porridge!', 'Elves! Raid that slug!', 'Psst, elves… bring me HIS porridge!'][Math.random() * 3 | 0], 420, 92, 2400); toast('Elf raid! Click the thieves!', 1800); AU.sfx('elf'); }
+    if (kind === 'grab') { ev.off = 0; ev.pulls = 0; say('troll', ['MINE! The bowl is MINE!', 'Come to papa, porridge!', 'I think the bowl looks better over HERE!'][Math.random() * 3 | 0], 420, 92, 2400); toast('Bowl grab! Click to pull it back!', 2000); AU.sfx('creak'); }
+    F.ev = ev;
+  }
+  function endEvent(F) { F.ev = null; F.evNext = 20 + Math.random() * 18; }
+  function updateEvents(F, dt) {
+    ['butter', 'auroraT', 'stinkT', 'trollRush', 'trollStink', 'burpT'].forEach(k => { if (F[k] > 0) F[k] = Math.max(0, F[k] - dt); });
+    // the troll gets a second wind when he falls well behind
+    if (!F.trollRush && F.ms > 120000 && F.tr.eaten < F.me.eaten * 0.8 && (F.rushCool -= dt) <= 0) { F.trollRush = 15; F.rushCool = 150; say('troll', 'GRRR! SECOND WIND! Eat, my friends, EAT!', 420, 92, 2400); AU.sfx('tnom'); toast("Troll's second wind!", 1800); }
+    const ev = F.ev;
+    if (!ev) { F.evNext -= dt; if (F.evNext <= 0) startEvent(F, pickEvent(F)); return; }
+    ev.t += dt;
+    if (ev.kind === 'butter') { ev.y += dt * 26; ev.x += Math.sin(ev.t * 1.6) * dt * 14; if (ev.y > 236) { burst(ev.x, 236, 8, ['#f3c94a', '#ffe08a']); endEvent(F); } }
+    if (ev.kind === 'sled') { ev.x += ev.d * dt * 78; if (Math.random() < dt * 30) G.parts.push({ x: ev.x - ev.d * 14, y: ev.y - 4 + Math.random() * 6, vx: 0, vy: 10, g: 0, life: 0.6, col: Math.random() < 0.5 ? '#ffe08a' : '#e8f6fc' }); if (ev.x < -40 || ev.x > FW + 40) endEvent(F); }
+    if (ev.kind === 'magpie') {
+      if (ev.ph === 'in') { ev.x += dt * 120; ev.y = 120 + (ev.x / 190) * 92 - Math.sin(ev.x / 190 * Math.PI) * 30; if (ev.x >= 188) { ev.ph = 'steal'; ev.t = 0; } }
+      else if (ev.ph === 'steal') { ev.x = 188 + Math.round(Math.sin(ev.t * 3) * 4); ev.y = 212; if (ev.t > 20) { ev.ph = 'off'; ev.loot = false; } }
+      else { ev.x -= dt * 130; ev.y -= dt * 70; if (ev.x < -30) endEvent(F); }
+    }
+    if (ev.kind === 'burp' && ev.t > 9) { if (ev.done) endEvent(F); else { toast('The bloat passed…', 1200); endEvent(F); } }
+    if (ev.kind === 'burp' && ev.done && ev.t > 1.2) endEvent(F);
+    if (ev.kind === 'fisk') {
+      if (ev.ph === 'fly' && ev.t > 1.1) { ev.ph = 'stuck'; ev.t = 0; F.stinkT = 25; AU.sfx('creak'); toast('Lutefisk! Click it 5×!', 2200); }
+      else if (ev.ph === 'stuck' && (ev.t > 25 || ev.hits >= ev.need)) { if (ev.hits >= ev.need) { ev.ph = 'back'; ev.t = 0; F.stinkT = 0; AU.sfx('woosh'); } else { F.stinkT = 0; endEvent(F); } }
+      else if (ev.ph === 'back' && ev.t > 1.1) { F.trollStink = 12; say('troll', ['BLEURGH! My slug!', 'Not the lutefisk! NOT THE LUTEFISK!', 'Ugh, the smell! Who did this?!'][Math.random() * 3 | 0], 420, 92, 2400); toast('Flung back at the troll!', 1800, true); AU.sfx('fanfare'); endEvent(F); }
+    }
+    if (ev.kind === 'raid') {
+      const [mx] = slugMouth('me', Math.min(1, F.me.eaten / FEAST_GOAL)), [tx] = slugMouth('tr', Math.min(1, F.tr.eaten / FEAST_GOAL));
+      ev.th.forEach(h => {
+        h.t += dt; const goal = mx + 12 + h.k * 10;
+        if (h.fled) { h.x += dt * 160; return; }
+        if (h.ph === 'in') { h.x -= dt * 80; if (h.x <= goal) { h.x = goal; h.ph = 'scoop'; h.t = 0; } }
+        else if (h.ph === 'scoop' && h.t > 0.9) { h.ph = 'out'; AU.sfx('bite'); }
+        else if (h.ph === 'out') { h.x += dt * 70; if (h.x >= tx - 10) { h.ph = 'in'; } }
+      });
+      const n = thieves(F), take = fRate(F.me, HELPERS) * THIEF_TAKE * n * dt; F.tr.eaten += take; F.tr.wallet += take;
+      if (ev.th.every(h => h.fled && h.x > FW + 20) || ev.t > 30) { if (ev.t > 30 && !ev.th.every(h => h.fled)) say('troll', 'HOHO! Thank you for the porridge, fox!', 420, 92, 2000); endEvent(F); }
+    }
+    if (ev.kind === 'grab') {
+      ev.off = Math.min(GRAB_MAX, ev.off + dt * 7);
+      if (ev.t > 22) { say('troll', 'Fine, take your silly bowl back. HOHO!', 420, 92, 2000); endEvent(F); }
+    }
+    if (ev.kind === 'aurora') {
+      if (ev.made < 8 && ev.t > ev.made * 2.2) { ev.made++; ev.stars.push({ x: 40 + Math.random() * 400, y: 20, vx: (Math.random() - 0.5) * 30, vy: 24 + Math.random() * 14, hit: false }); }
+      ev.stars.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; }); ev.stars = ev.stars.filter(s => !s.hit && s.y < 250);
+      if (F.auroraT <= 0 && !ev.stars.length) endEvent(F);
+    }
+  }
+  // a click in the arena: events first, then the golden bowl; returns true if it hit something
+  function eventClick(F, x, y) {
+    const ev = F.ev, near = (ax, ay, r) => Math.abs(x - ax) < r && Math.abs(y - ay) < r;
+    if (ev && ev.kind === 'butter' && near(ev.x, ev.y - 8, 16)) { F.butter = 20; endEvent(F); AU.sfx('catch'); burst(x, y, 14, ['#f3c94a', '#ffe08a']); toast('Butter rush! Your spoon ×7 for 20 s', 1800, true); return true; }
+    if (ev && ev.kind === 'sled' && near(ev.x, ev.y - 8, 20)) {
+      AU.sfx('secret'); burst(ev.x, ev.y, 20, ['#c8352e', '#3ee0a0', '#ffe08a']);
+      const roll = Math.random(), top = F.me.own.reduce((b, n, i) => n ? i : b, 0);
+      if (roll < 0.4) lump(F, 60, 'A present: porridge!');
+      else if (roll < 0.75) { F.me.own[top]++; toast(`A present: a free ${HELPERS[top].short || HELPERS[top].name}!`, 1800, true); refreshShop(); }
+      else { F.frenzy = 15; toast('A present: porridge frenzy! Helpers ×3', 1800, true); }
+      endEvent(F); return true;
+    }
+    if (ev && ev.kind === 'magpie' && ev.ph !== 'off' && near(ev.x, ev.y - 6, 16)) { ev.ph = 'off'; lump(F, 20, 'Shoo! It dropped its loot:'); AU.sfx('whiff'); burst(ev.x, ev.y, 10, ['#1a1410', '#f6efe2']); return true; }
+    if (ev && ev.kind === 'aurora') { const s = ev.stars.find(s => near(s.x, s.y, 12)); if (s) { s.hit = true; lump(F, 6, 'Star caught!'); AU.sfx('coin'); burst(s.x, s.y, 10, ['#3ee0a0', '#ffe08a', '#ffffff']); return true; } }
+    if (ev && ev.kind === 'raid') { const h = ev.th.find(h => !h.fled && near(h.x, raidY(h) - 12, 13)); if (h) { h.fled = true; AU.sfx('bonk'); burst(h.x, raidY(h) - 12, 10, ['#c8352e', '#e6d8b0']); lump(F, 4, 'Caught a thief!'); if (ev.th.every(h => h.fled)) toast('Raid stopped!', 1400, true); return true; } }
+    if (ev && ev.kind === 'grab' && x > AR.bowl[0] + ev.off - 72 && x < AR.bowl[0] + ev.off + 72 && y > 196 && y < 266) {
+      ev.off = Math.max(0, ev.off - 7); ev.pulls++; AU.sfx('whiff');
+      if (ev.off <= 0 && ev.pulls >= 3) { AU.sfx('fanfare'); lump(F, 10, 'Bowl back! Steady:'); say('troll', ['Ow! My fingers!', 'Strong little fox…', 'Grr! Butter fingers!'][Math.random() * 3 | 0], 420, 92, 1800); endEvent(F); }
+      return true;
+    }
+    const [l, t, r, b] = slugBox('me'), onSlug = x > l && x < r && y > t && y < b;
+    if (ev && ev.kind === 'fisk' && ev.ph === 'stuck' && (onSlug || near(fiskPos(F)[0], fiskPos(F)[1], 16))) { ev.hits++; ev.wob = 0.2; AU.sfx('bite'); if (ev.hits >= ev.need) toast('Fling it back!', 900, true); return true; }
+    if (ev && ev.kind === 'burp' && !ev.done && onSlug) {
+      ev.hits++; ev.wob = 0.15; AU.sfx('nom');
+      if (ev.hits >= ev.need) { ev.done = true; ev.t = 0; G.shake = 0.5; AU.sfx('tnom'); lump(F, 45, 'BUUURP! The burp shook loose'); burst(x, y, 30, ['#e6d8b0', '#f6efe2', '#3ee0a0']); }
+      return true;
+    }
+    const g = F.gold; if (g && Math.abs(x - g.x) < 20 && y > g.y - 26 && y < g.y + 10) { grabGold(); return true; }
+    const [tl, tt, tr2, tb] = slugBox('tr'); if (x > tl && x < tr2 && y > tt && y < tb && Math.random() < 0.3) say('troll', ['Hey! Do not poke my slug!', 'Paws off, fox!', 'She bites, you know.'][Math.random() * 3 | 0], 420, 92, 1400);
+    return false;
+  }
+  function raidY(h) { return 236 + (h.k % 2) * 8; }
+  function fiskPos(F) { const [l, t, r] = slugBox('me'); return [l + (r - l) * 0.45, t + 10]; }
+  function drawEvents(sp, F, t, mouth) {
+    const ev = F.ev, es = sp.feast.ev;
+    if (F.auroraT > 0 || (ev && ev.kind === 'aurora')) drawAurora(Math.min(1, F.auroraT / 3 + 0.2), t, 1);
+    if (F.trollRush > 0) { const [l, tp, r] = slugBox('tr'); txt('SECOND WIND', 330, 100, Math.floor(t * 6) % 2 ? '#f0918a' : '#ffffff'); for (let k = 0; k < 3; k++) rect(l + (r - l) * Math.random(), tp - 4 - Math.random() * 8, 1, 3, '#f0918a'); }
+    const stink = (box, on) => { if (!on) return; const [l, tp, r] = box; for (let k = 0; k < 4; k++) { const x = l + (r - l) * (0.2 + k * 0.2), y = tp - 4 - ((t * 14 + k * 5) % 16); rect(x + Math.round(Math.sin(t * 5 + k) * 2), y, 1, 3, '#6fa23a'); rect(x + 1 + Math.round(Math.sin(t * 5 + k + 1) * 2), y - 3, 1, 2, '#5e8f2e'); } };
+    stink(slugBox('me'), F.stinkT > 0); stink(slugBox('tr'), F.trollStink > 0);
+    if (!ev) return;
+    if (ev.kind === 'butter') spr(cx, es.butter, ev.x, ev.y);
+    if (ev.kind === 'sled') { const f = es.sled[Math.floor(t * 6) % 2]; spr(cx, ev.d > 0 ? f : flipCache(f), ev.x, ev.y + Math.round(Math.sin(t * 4) * 2)); }
+    if (ev.kind === 'magpie') { const f = es.magpie[Math.floor(t * (ev.ph === 'steal' ? 4 : 10)) % 2]; spr(cx, ev.ph === 'off' ? flipCache(f) : f, ev.x, ev.y); if (ev.ph === 'steal') { blob(ev.x + 9, ev.y - 6); if (Math.floor(t * 2) % 2) txt('SHOO!', ev.x - 10, ev.y - 26, '#ffe08a'); } }
+    if (ev.kind === 'fisk') {
+      const [fx, fy] = fiskPos(F), f = es.fisk[Math.floor(t * 4) % 2];
+      if (ev.ph === 'fly') { const [x, y] = tossArc(AR.troll[0] - 34, 146, fx, fy, Math.min(1, ev.t / 1.1), 60); spr(cx, flipCache(f), x, y); }
+      else if (ev.ph === 'stuck') { ev.wob = Math.max(0, (ev.wob || 0) - 1 / 60); spr(cx, f, fx + (ev.wob > 0 ? Math.round(Math.sin(t * 60) * 2) : 0), fy); txt(`${ev.hits}/${ev.need}`, fx - 6, fy - 26, '#ffe08a'); }
+      else { const [l, tp, r] = slugBox('tr'), [x, y] = tossArc(fx, fy, (l + r) / 2, tp + 10, Math.min(1, ev.t / 1.1), 70); spr(cx, f, x, y); }
+    }
+    if (ev.kind === 'burp') {
+      const [l, tp, r, b] = slugBox('me'), cxm = (l + r) / 2, cym = (tp + b) / 2 + 8;
+      if (!ev.done) { const rr = 10 + Math.sin(t * 8) * 3 + ev.hits; cx.globalAlpha = 0.35; for (let dy = -rr; dy <= rr; dy++) { const hw = Math.round(Math.sqrt(rr * rr - dy * dy)); rect(cxm - hw, cym + dy, hw * 2, 1, '#3ee0a0'); } cx.globalAlpha = 1;
+        txt('!', cxm - 1, tp - 12 + Math.round(Math.sin(t * 10) * 2), '#ffe14a', 2); txt(`RUB ${ev.hits}/${ev.need}`, cxm - 18, tp - 22, '#ffe08a'); }
+      else { const rr = ev.t * 120; cx.strokeStyle = '#f6efe2'; cx.lineWidth = 2; cx.beginPath(); cx.arc(Math.round(mouth.me[0]), Math.round(mouth.me[1]), rr, 0, TAU); cx.stroke(); txt('BUUURP!', mouth.me[0] + 6, mouth.me[1] - 20, '#ffe08a', 2); }
+    }
+    if (ev.kind === 'raid') ev.th.forEach(h => {
+      const y = raidY(h), run = h.ph === 'scoop' ? sp.elf.rfish : Math.floor(t * 8 + h.k) % 2 ? sp.elf.rskateA : sp.elf.rskateB, toLeft = !h.fled && h.ph === 'in';
+      spr(cx, toLeft ? flipCache(run) : run, h.x, y);
+      if (h.ph === 'out' && !h.fled) blob(h.x + 4, y - 22);
+      if (!h.fled && Math.floor(t * 3 + h.k) % 3 === 0) txt('!', h.x - 1, y - 34, '#f0918a');
+    });
+    if (ev.kind === 'grab') {   // the troll's big hairy hand clamped on the bowl's rim
+      const hx = AR.bowl[0] + ev.off + 62, hy = 214;
+      cx.strokeStyle = '#6c5a44'; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(AR.troll[0] - 30, 160); cx.quadraticCurveTo(hx + 40, 170, hx + 6, hy - 2); cx.stroke();
+      rect(hx - 4, hy - 6, 14, 10, '#8a7d60'); rect(hx - 6, hy - 2, 4, 8, '#8a7d60'); rect(hx - 4, hy - 6, 14, 2, '#a89a7c');
+      txt('PULL!', AR.bowl[0] + ev.off - 22, 186, Math.floor(t * 5) % 2 ? '#ffe08a' : '#ffffff', 2); txt('<<', AR.bowl[0] + ev.off - 50, 190, '#ffe08a');
+    }
+    if (ev.kind === 'aurora') ev.stars.forEach(s => { rect(s.x - 1, s.y - 3, 3, 7, '#ffe08a'); rect(s.x - 3, s.y - 1, 7, 3, '#ffe08a'); rect(s.x, s.y, 1, 1, '#ffffff'); rect(s.x - s.vx * 0.15, s.y - 8, 1, 4, '#fff3b8'); });
+  }
+  function drawAurora(a, t, wide) {   // ribbons of northern lights across the sky
+    const cols = ['#3ee0a0', '#2f8a4a', '#7a5cd6'];
+    cx.globalAlpha = 0.35 * a;
+    for (let band = 0; band < 3; band++) for (let x = 0; x < FW * wide; x += 2) {
+      const y = 36 + band * 9 + Math.sin(x * 0.02 + t * 0.8 + band) * 8 + Math.sin(x * 0.051 - t * 0.5) * 4, h = 6 + Math.sin(x * 0.03 + t + band * 2) * 4;
+      rect(x, y, 2, h, cols[band]);
+    }
+    cx.globalAlpha = 1;
   }
   function santaCameo() {
     const F = G.feast; F.santaSeen = true; F.cameo = { y: -50, ph: 'down' }; AU.sfx('choir');
@@ -1493,7 +1777,8 @@
     if (G.talk) return;
     F.ms += dt * 1000;
     if (F.frenzy > 0) F.frenzy = Math.max(0, F.frenzy - dt);
-    const r = fRate(me, HELPERS) * (F.frenzy > 0 ? 3 : 1); me.eaten += r * dt; me.wallet += r * dt;
+    updateEvents(F, dt);
+    const r = fRate(me, HELPERS) * meMult(F); me.eaten += r * dt; me.wallet += r * dt;
     F.acc += dt;
     while (F.acc >= 0.5) {
       F.acc -= 0.5; const ev = trollStep(F);
@@ -1507,7 +1792,7 @@
     else { F.goldNext -= dt; if (F.goldNext <= 0) { F.gold = { x: [40 + Math.random() * 150, 290 + Math.random() * 150][Math.random() * 2 | 0], y: 72 + Math.random() * 60, t: 0 }; AU.sfx('bite'); } }
     // milestones and chatter
     if (F.mile < MILES.length && me.eaten >= MILES[F.mile]) { toast(`${nk(MILES[F.mile])} spoonfuls!`, 1500, true); F.mile++; AU.sfx('elf'); }
-    if (F.tmile < 3 && F.tr.eaten >= [5e5, 7.5e5, 9e5][F.tmile]) { say('troll', ['Halfway there! HOHO!', 'Three quarters! Hurry, fox!', 'Ninety percent! My pot is nearly empty!'][F.tmile], 420, 92, 2600); F.tmile++; }
+    if (F.tmile < 3 && F.tr.eaten >= [5e8, 7.5e8, 9e8][F.tmile]) { say('troll', ['Halfway there! HOHO!', 'Three quarters! Hurry, fox!', 'Ninety percent! My slug is nearly full!'][F.tmile], 420, 92, 2600); F.tmile++; }
     F.chatT -= dt;
     if (F.chatT <= 0) {
       F.chatT = 18 + Math.random() * 12; const lead = me.eaten - F.tr.eaten;
@@ -1524,19 +1809,19 @@
     const F = G.feast; F.over = true; F.gold = null; feastClear(); hideSays(); G.mode = won ? 'feastwon' : 'feastlost';
     setFeastLayout(false); controls(''); refreshShop();
     if (won) {
-      AU.sfx('win'); toast('A MILLION SPOONFULS!', 2200); burst(AR.pip[0], AR.pip[1] - 40, 40, ['#ffe08a', '#f3c94a', '#3ee0a0']);
+      AU.sfx('win'); toast('A BILLION SPOONFULS!', 2200); burst(AR.pip[0], AR.pip[1] - 40, 40, ['#ffe08a', '#f3c94a', '#3ee0a0']);
       if (F.from === 'adv') { G.splits[0] = F.ms; G.total += F.ms; } else { G.total = F.ms; G.splits = [F.ms, 0, 0]; }
-      setTimeout(() => { hideToast(); talk([{ who: 'Troll', text: 'BUUURP. A whole MILLION? My Devils are stuffed and my Deniers deny everything.' }, { who: 'Troll', text: 'Fine, fine. You win, little fox. Off you go. Mind the ice!' }], feastResults); }, 2000);
+      setTimeout(() => { hideToast(); talk([{ who: 'Troll', text: 'BUUURP. A whole BILLION? My Devils are stuffed, my slug is sulking and my Deniers deny everything.' }, { who: 'Troll', text: 'Fine, fine. You win, little fox. Off you go. Mind the ice!' }], feastResults); }, 2000);
     } else {
       AU.sfx('lose');
-      setTimeout(() => showPanel(`<h3>Oh no!</h3><p>The troll licked his pot clean first!</p><p style="font-size:.9em">You ate <span style="color:#ffe08a">${nf(F.me.eaten)}</span> spoonfuls in ${fmt(F.ms)}.</p>
+      setTimeout(() => showPanel(`<h3>Oh no!</h3><p>The troll’s slug is stuffed first!</p><p style="font-size:.9em">You ate <span style="color:#ffe08a">${nf(F.me.eaten)}</span> spoonfuls in ${fmt(F.ms)}.</p>
         <div class="pa-row"><button type="button" class="pa-btn big" data-go="feast-new">Rematch</button><button type="button" class="pa-btn ghost" data-go="title">Title</button></div>`), 1200);
     }
   }
   function feastResults() {
     const F = G.feast, name = load('foreverah-pip-name', '');
     const team = HELPERS.map((h, i) => F.me.own[i] ? `${F.me.own[i]} ${esc(h.short || h.name)}` : '').filter(Boolean).join(', ');
-    showPanel(`<h2>You won the feast!</h2><p>One million spoonfuls in <span style="color:#ffe08a">${fmt(F.ms)}</span></p>
+    showPanel(`<h2>You won the feast!</h2><p>One billion spoonfuls in <span style="color:#ffe08a">${fmt(F.ms)}</span></p>
       <p style="font-size:.8em;color:#cfc5ae">${nf(F.clicks)} bites by Pip · ${team || 'no helpers at all!'}</p>
       <form class="pa-name"><p style="margin-bottom:6px">Your name for the feast board</p><input name="n" maxlength="16" autocomplete="nickname" value="${esc(name)}" placeholder="PIP FAN"><div class="pa-err" role="alert"></div>
       <div class="pa-row"><button type="submit" class="pa-btn big">Save</button><button type="button" class="pa-btn ghost" data-go="feast-board">Skip</button></div></form>`);
@@ -1560,7 +1845,7 @@
     const rank = res && res.rank ? `<p>You placed <span style="color:#3ee0a0">#${res.rank}</span>!</p>` : '';
     const btns = after ? '<button type="button" class="pa-btn big" data-go="feast-continue">On to the ice lake ▶</button><button type="button" class="pa-btn ghost" data-go="title">Title</button>'
       : G.mode === 'feasthowto' ? `<button type="button" class="pa-btn big" data-go="feast-back">Back</button>` : '<button type="button" class="pa-btn big" data-go="feast">Play the feast</button><button type="button" class="pa-btn ghost" data-go="title">Title</button>';
-    showPanel(`<h3>Feast board</h3><p style="font-size:.8em;color:#cfc5ae">Fastest to a million spoonfuls</p>${rank}${top === null ? '<p>Could not load the board.</p>' : rows ? `<table>${rows}</table>` : '<p>No feasts finished yet. Be the first!</p>'}${local}
+    showPanel(`<h3>Feast board</h3><p style="font-size:.8em;color:#cfc5ae">Fastest to a billion spoonfuls</p>${rank}${top === null ? '<p>Could not load the board.</p>' : rows ? `<table>${rows}</table>` : '<p>No feasts finished yet. Be the first!</p>'}${local}
       <div class="pa-row">${btns}</div>`);
   }
   function feastContinue() { hidePanel(); const n = 1; transition([`Level ${n + 1}`, SCENES[n].name], () => { setArena(false); beginScene(n); }); }
@@ -1743,18 +2028,18 @@
   // position comes from the clock, so nothing needs saving. Which helpers appear, how many, on which lane and how fast:
   //   [side, helper index, most shown, lane foot y (or 'fly'), seconds per trip]
   const TRIPS = [
-    ['me', 2, 3, 210, 5.2], ['tr', 1, 3, 210, 5.4],   // Lunch Warriors, Keto-Enjoyers (back lane)
-    ['me', 3, 3, 226, 4.6], ['tr', 2, 2, 226, 4.8], ['tr', 3, 2, 226, 5.0],   // Cantina Champions, Komle-Haters, Porridge Deniers
-    ['me', 1, 5, 244, 3.4], ['tr', 0, 6, 248, 2.2],   // elves, Devils (front, quick)
-    ['me', 0, 6, 'fly', 2.6], ['tr', 4, 3, 'fly', 4.0],   // Helpful Spoons, Poke-Bowl Demons
+    ['me', H.lunch, 3, 210, 5.2], ['me', H.baron, 2, 210, 6.4], ['tr', T.keto, 3, 210, 5.4], ['tr', T.smoothie, 2, 210, 5.0], ['tr', T.oatmilk, 1, 210, 7.0],   // back lane
+    ['me', H.cantina, 3, 226, 4.6], ['me', H.wizard, 2, 226, 5.6], ['tr', T.komle, 2, 226, 4.8], ['tr', T.denier, 2, 226, 5.0], ['tr', T.avocado, 2, 226, 4.4],
+    ['me', H.elf, 5, 244, 3.4], ['me', H.bestemor, 3, 244, 3.8], ['tr', T.devil, 6, 248, 2.2], ['tr', T.juice, 2, 244, 3.0],   // front, quick
+    ['me', H.spoon, 6, 'fly', 2.6], ['tr', T.poke, 3, 'fly', 4.0], ['tr', T.ghost, 2, 'fly', 5.0],   // flyers
   ];
   const lerp = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
   function blob(x, y, gold) { rect(x - 3, y - 2, 6, 4, '#1a1410'); rect(x - 2, y - 3, 4, 1, '#1a1410'); rect(x - 2, y - 1, 4, 2, gold ? '#f3c94a' : '#e6d8b0'); rect(x - 1, y - 2, 2, 1, gold ? '#ffe08a' : '#f6efe2'); }
   function tossArc(x0, y0, x1, y1, u, hgt) { return [lerp(x0, x1, u), lerp(y0, y1, u) - Math.sin(u * Math.PI) * hgt]; }
   function drawArena(sp) {
-    const F = G.feast, fs = sp.feast, t = G.t, me = F ? F.me : newSide(7), tr = F ? F.tr : newSide(5);
+    const F = G.feast, fs = sp.feast, t = G.t, me = F ? F.me : newSide(HELPERS.length), tr = F ? F.tr : newSide(TROLL_HELPERS.length);
     const pf = Math.min(1, me.eaten / FEAST_GOAL), tf = Math.min(1, tr.eaten / FEAST_GOAL), live = G.mode === 'feast' && F && !F.cameo && !G.paused;
-    const won = G.mode === 'feastwon', lost = G.mode === 'feastlost';
+    const won = G.mode === 'feastwon', lost = G.mode === 'feastlost', bo = F && F.ev && F.ev.kind === 'grab' ? Math.round(F.ev.off) : 0;
     const mouth = { me: slugMouth('me', pf), tr: slugMouth('tr', tf) }, fills = { me: pf, tr: tf };
     const sides = { me, tr }, frames = { me: fs.me, tr: fs.tr };
     const fr = (k, f2) => f2[Math.floor(t * 3 + k * 0.37) % 2];
@@ -1766,7 +2051,7 @@
       for (let k = 0; k < n; k++) {
         const P = per * (1 + (k % 3) * 0.08), u = live || won || lost ? ((t + k * P / n + i * 0.7) / P) % 1 : 0.95 + k * 0.01;
         if (lane === 'fly') { flyers.push({ side, i, k, u, mx, my, left }); continue; }
-        const rimX = left ? AR.rimL + (lane < 220 ? 14 : 0) : AR.rimR - (lane < 220 ? 14 : 0), slugX = left ? mx + 8 : mx - 8;
+        const rimX = left ? (AR.rimL + bo) + (lane < 220 ? 14 : 0) : (AR.rimR + bo) - (lane < 220 ? 14 : 0), slugX = left ? mx + 8 : mx - 8;
         let x, carry = false, toss = -1, fwd;
         if (u < 0.42) { x = lerp(rimX, slugX, ease(u / 0.42)); carry = true; fwd = !left; }
         else if (u < 0.5) { x = slugX; toss = (u - 0.42) / 0.08; fwd = !left; }
@@ -1799,27 +2084,33 @@
     let ps = sp.pipEat[0];
     if (live) ps = F.eatAnim > 0 ? sp.pipEat[1] : sp.pipEat[0]; else if (lost) ps = sp.pipSad; else if (won) ps = sp.pipCheer;
     draws.push({ y: AR.pip[1], fn: () => spr(cx, ps, AR.pip[0], AR.pip[1] - (won ? Math.abs(Math.round(Math.sin(t * 10) * 3)) : 0)) });
-    draws.push({ y: AR.bowl[1], fn: () => { stump(AR.bowl[0], AR.bowl[1], 70, 8); bigBowl(sp.shared, AR.bowl[0], AR.bowl[1] - 7, bowlLeft(pf, tf)); } });
+    draws.push({ y: AR.bowl[1], fn: () => { stump(AR.bowl[0] + bo, AR.bowl[1], 70, 8); bigBowl(sp.shared, AR.bowl[0] + bo, AR.bowl[1] - 7, bowlLeft(pf, tf)); } });
     // the sky and the back: the facility pumps porridge down a pipe to Pip's slug, God Santa ladles from his cloud
-    if (me.own[5]) {
-      spr(cx, fr(0, fs.me[5]), 152, 182);
+    if (me.own[H.facility]) {
+      spr(cx, fr(0, fs.me[H.facility]), 152, 182);
       if (Math.random() < 0.08) G.parts.push({ x: 159 + Math.random() * 2, y: 150, vx: (Math.random() - 0.5) * 6, vy: -12, g: -4, life: 1.8, col: '#d9e2e8' });
     }
+    if (me.own[H.rig]) draws.push({ y: 196, fn: () => spr(cx, fr(0, fs.me[H.rig]), 214, 196) });
+    if (tr.own[T.kraken]) draws.push({ y: 204, fn: () => spr(cx, fr(0, fs.tr[T.kraken]), 330, 204 + Math.round(Math.sin(t * 1.3) * 2)) });
+    if (me.own[H.aurora]) drawAurora(Math.min(1, 0.4 + me.own[H.aurora] * 0.15), t, 0.5);
     draws.sort((a, b) => a.y - b.y).forEach(d => d.fn());
-    if (me.own[5]) for (let k = 0; k < 2; k++) { const u = ((t * 0.8 + k * 0.5) % 1); if (live) { const [x, y] = tossArc(138, 168, mouth.me[0], mouth.me[1], u, 16); blob(x, y); } }
-    for (let k = 0; k < Math.min(me.own[4], 3); k++) {   // Destined Cuisine pots float above Pip's slug and pour into it
+    if (live && me.own[H.rig]) for (let k = 0; k < 3; k++) { const u = (t * 0.7 + k / 3) % 1, [x, y] = tossArc(214, 150, mouth.me[0], mouth.me[1], u, 40); blob(x, y); }
+    if (live && tr.own[T.kraken]) for (let k = 0; k < 2; k++) { const u = (t * 0.6 + k / 2) % 1, [x, y] = tossArc(318, 176, mouth.tr[0], mouth.tr[1], u, 30); blob(x, y); }
+    if (live && me.own[H.aurora]) for (let k = 0; k < 2 + me.own[H.aurora]; k++) { const u = (t * 0.4 + k * 0.29) % 1; blob(lerp(30 + k * 37 % 200, mouth.me[0], u), lerp(40, mouth.me[1], u * u), false); }
+    if (me.own[H.facility]) for (let k = 0; k < 2; k++) { const u = ((t * 0.8 + k * 0.5) % 1); if (live) { const [x, y] = tossArc(138, 168, mouth.me[0], mouth.me[1], u, 16); blob(x, y); } }
+    for (let k = 0; k < Math.min(me.own[H.cuisine], 3); k++) {   // Destined Cuisine pots float above Pip's slug and pour into it
       const px = 60 + k * 30, py = 112 + Math.round(Math.sin(t * 2 + k) * 2);
-      spr(cx, fr(k, fs.me[4]), px, py);
+      spr(cx, fr(k, fs.me[H.cuisine]), px, py);
       if (live) for (let d = 0; d < 3; d++) { const u = (t * 1.5 + d / 3 + k * 0.3) % 1; blob(lerp(px + 8, mouth.me[0], u), lerp(py - 8, mouth.me[1], u) - Math.sin(u * Math.PI) * 10); }
     }
     const santaY = F && F.cameo ? Math.round(F.cameo.y) : 96 + Math.round(Math.sin(t * 1.4) * 2);
-    if (me.own[6] || (F && F.cameo)) {
-      spr(cx, fs.me[6][0], 206, santaY);
+    if (me.own[H.santa] || (F && F.cameo)) {
+      spr(cx, fs.me[H.santa][0], 206, santaY);
       if (live) for (let d = 0; d < 2; d++) { const u = (t * 0.6 + d * 0.5) % 1; const [x, y] = tossArc(220, santaY - 20, mouth.me[0], mouth.me[1], u, 6); blob(x, y, true); }
     }
     // flyers: spoons hop scoops over, Poke-Bowl Demons swoop down from the sky
     flyers.forEach(({ side, i, k, u, mx, my, left }) => {
-      const f = fr(k, frames[side][i]), rimX = left ? AR.rimL + 18 + k * 6 : AR.rimR - 18 - k * 6, rimY = 214, hgt = side === 'me' ? 30 + (k % 3) * 8 : 70 + k * 10;
+      const f = fr(k, frames[side][i]), rimX = left ? (AR.rimL + bo) + 18 + k * 6 : (AR.rimR + bo) - 18 - k * 6, rimY = 214, hgt = side === 'me' ? 30 + (k % 3) * 8 : 70 + k * 10;
       let x, y, carry = u < 0.5;
       if (u < 0.5) [x, y] = tossArc(rimX, rimY, mx + (left ? 4 : -4), my - 6, u / 0.5, hgt);
       else [x, y] = tossArc(mx + (left ? 4 : -4), my - 6, rimX, rimY, (u - 0.5) / 0.5, hgt);
@@ -1829,6 +2120,7 @@
     });
     // Pip's own spoonfuls (clicks) and the troll's: flung from the bowl into each slug
     if (F && F.flings) F.flings.forEach(fl => { const [x0, y0] = fl.side === 'me' ? [AR.pip[0] + 10, 222] : [AR.troll[0] - 34, 146]; const [x, y] = tossArc(x0, y0, mouth[fl.side][0], mouth[fl.side][1], Math.min(1, fl.t / fl.T), fl.side === 'me' ? 26 : 14); blob(x, y); });
+    if (F) drawEvents(sp, F, t, mouth);
     // golden bowl
     if (F && F.gold && (F.gold.t < 7 || Math.floor(t * 8) % 2)) {
       const g = F.gold, gl = 0.3 + Math.sin(t * 6) * 0.15, cy = g.y - 7;
@@ -1864,7 +2156,7 @@
     if (G.mode === 'walk' && (k === ' ' || k === 'ArrowUp' || lk === 'w')) { G.keys.jump = true; press('jump'); return; }
     if (fishing && (k === 'ArrowDown' || lk === 's')) { press('duck'); return; }
     if (fishing && (k === 'ArrowUp' || lk === 'w')) { press('shoo'); return; }
-    if (G.mode === 'feast' && /^[1-7]$/.test(k)) { feastBuy(+k - 1); return; }
+    if (G.mode === 'feast' && '1234567890-='.includes(k) && k.length === 1) { feastBuy('1234567890-='.indexOf(k)); return; }
     if (G.mode === 'feast' && lk === 'g') { grabGold(); return; }
     if (lk === 'x') press(G.scene === 1 ? 'reel' : 'eat');
     if (k === ' ') { G.keys.act = true; press(G.scene === 0 ? 'eat' : 'act'); }
@@ -1882,7 +2174,7 @@
     e.preventDefault(); AU.init();
     if (G.talk) { advanceTalk(); return; }
     const [x, y] = gamePos(e); G.pointer = [x, y];
-    if (G.mode === 'feast' && !G.paused) { const g = G.feast.gold; if (g && Math.abs(x - g.x) < 20 && y > g.y - 26 && y < g.y + 10) grabGold(); else feastEat(); return; }
+    if (G.mode === 'feast' && !G.paused) { if (!G.feast.cameo && eventClick(G.feast, x, y)) return; feastEat(); return; }
     if (G.mode !== 'play') return;
     if (G.scene === 1) {
       const m = G.lvl.mis; if (m && m.k === 'thief' && !m.flee && Math.abs(x - m.x) < 16) { shooThief(); return; }
@@ -2154,7 +2446,7 @@
   const FONT = { A: 'fkf', B: 'vla', C: 'ehh', D: 'vhe', E: 'vlh', F: 'vkg', G: 'ehn', H: 'v4v', I: 'hvh', J: '2hu', K: 'v4r', L: 'v11', M: 'v8v',
     N: 'vcv', O: 'ehe', P: 'vk8', Q: 'ehd', R: 'vkb', S: 'tln', T: 'gvg', U: 'u1u', V: 's3s', W: 'v2v', X: 'r4r', Y: 'o7o', Z: 'jlp',
     '!': '0t0', '.': '010', '…': '111', '?': 'glo', ' ': '000', '0': 'vhv', '1': '9v1', '2': 'nlt', '3': 'llv', '4': 's4v', '5': 'tln', '6': 'vln',
-    '7': 'gjs', '8': 'vlv', '9': 'tlv', '+': '4e4', '-': '444', "'": '0o0', '%': 'j4p' };
+    '7': 'gjs', '8': 'vlv', '9': 'tlv', '+': '4e4', '-': '444', "'": '0o0', '%': 'j4p', '/': '14g', '<': '4ah' };
   function txt(s, x, y, col, scale) {
     scale = scale || 1; s = String(s).toUpperCase(); let cx0 = Math.round(x);
     for (const ch of s) {
@@ -2176,5 +2468,5 @@
     hideTalk(); hidePanel(); if (G.opts.onClose) G.opts.onClose();
   }
   global.PipAdventure = { open, close };
-  const debugHooks = { _G: G, _W: WORLD, _press: press, _trollStep: trollStep, _feastNew: feastNew, _HELPERS: HELPERS, _win: () => { if (G.mode === 'play') endLevel(true); } };
+  const debugHooks = { _G: G, _W: WORLD, _press: press, _trollStep: trollStep, _feastNew: feastNew, _HELPERS: HELPERS, _TROLL: TROLL_HELPERS, _event: k => startEvent(G.feast, k), _fiskPos: () => fiskPos(G.feast), _slugBox: slugBox, _win: () => { if (G.mode === 'play') endLevel(true); } };
 })(window);

@@ -6,7 +6,7 @@
 //   GET  /admin.json  the same list as JSON
 //   GET  /scores    Pip's Adventure high scores {top: [{name, ms, coins}]} (v2.3 board; the game no longer posts here)
 //   POST /scores    {name, ms, splits: [3 level times], coins}  → {ok, rank, top}
-//   GET  /feast     Troll's Porridge Feast board (v2.4): fastest to a million spoonfuls {top: [{name, ms}]}
+//   GET  /feast     Troll's Porridge Feast board (v2.4): fastest to a billion spoonfuls {top: [{name, ms}]}
 //   POST /feast     {name, ms, clicks?}  → {ok, rank, top}
 //
 // Storage: one KV namespace (binding REQUESTS). Keys: r:<ISO time>:<random> = the request,
@@ -235,7 +235,7 @@ button.del { border-color:#7a3a2a; color:#f0a890; background:#24150f; } code { c
 <p class="sub">${open} open, ${items.length - open} done. Newest first. <a href="/admin.json" style="color:#bfe4f7">JSON</a></p>
 ${items.length ? `<ul>${rows}</ul>` : '<p>No requests yet.</p>'}
 <h2 style="font-family:Georgia,serif;color:#e2b048;margin:28px 0 8px">Troll's Porridge Feast board</h2>
-<p class="sub">${feast.length} feasts kept (best ${BOARD_MAX}), fastest to a million spoonfuls. Delete one if it looks like cheating.</p>
+<p class="sub">${feast.length} feasts kept (best ${BOARD_MAX}), fastest to a billion spoonfuls. Delete one if it looks like cheating.</p>
 ${feast.length ? `<ul>${feast.map((r, i) => `<li><div class="meta">#${i + 1} · ${esc(r.t.slice(0, 16).replace('T', ' '))} UTC · ${r.clicks || 0} clicks</div>
   <div class="text"><b>${esc(r.name)}</b> · ${fmtMs(r.ms)}</div>
   <form method="post"><input type="hidden" name="key" value="${esc(r.id)}"><button name="action" value="delfeast" class="del">Delete</button></form></li>`).join('\n')}</ul>` : '<p>No feasts yet.</p>'}
