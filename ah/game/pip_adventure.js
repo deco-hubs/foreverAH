@@ -726,6 +726,9 @@
 .pa-card h2{font-size:clamp(14px,calc(var(--u)*9),30px);color:#ffe08a;margin:0 0 10px;text-shadow:3px 3px 0 #9c6d16;font-weight:400;line-height:1.3}
 .pa-card h3{font-size:clamp(11px,calc(var(--u)*6),18px);color:#ffe08a;margin:0 0 8px;font-weight:400}
 .pa-card p{margin:0 0 12px}.pa-card .pa-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+/* the buttons stay in view when a card is taller than a small screen: its text scrolls behind them */
+.pa-card>.pa-row:last-child,.pa-card>.pa-foot{position:sticky;bottom:-18px;margin:8px -20px -18px;padding:8px 10px 12px;background:#1a1410;border-top:2px solid #3a2e1c}.pa-foot>.pa-row:first-child{margin-top:0}
+@media (max-height:520px),(max-width:520px){.pa-panel{position:fixed;z-index:5;padding:3%}.pa-card{padding:10px 12px;max-width:96%}.pa-card>.pa-row:last-child,.pa-card>.pa-foot{bottom:-10px;margin:6px -12px -10px;padding:6px 8px 8px}}
 .pa-keys{display:inline-block;color:#1a1410;background:#f6efe2;border-radius:2px;padding:1px 5px;margin:0 2px;box-shadow:0 2px 0 #8a7d60}
 .pa-card table{margin:6px auto 10px;border-collapse:collapse}.pa-card td{padding:3px 8px;text-align:left}.pa-card td:last-child{text-align:right;color:#ffe08a}
 .pa-card tr.me td{color:#3ee0a0}.pa-card input{font:inherit;font-size:clamp(10px,2vw,14px);background:#0a0d12;color:#ffe08a;border:3px solid #6a5426;padding:8px;width:min(260px,70vw);text-align:center;text-transform:uppercase}
@@ -1381,8 +1384,8 @@
     showPanel(`<h3>Troll's Porridge Feast</h3><p>Eat <b style="color:#ffe08a">1,000,000</b> spoonfuls before the troll does.</p>
       <p style="font-size:.9em">${k} to eat. Spend porridge on helpers who eat for you${t ? '' : ' (keys <span class="pa-keys">1</span>–<span class="pa-keys">7</span>)'}. Each one costs more than the last, and spending never sets you back. Grab the <span style="color:#ffe08a">golden bowl</span> when it shows up!</p>
       <p style="font-size:.85em;color:#8a7d60">The troll has helpers too. The feast saves itself and pauses when you leave.</p>
-      <div class="pa-row">${sv ? `<button type="button" class="pa-btn big" data-go="feast-resume">Resume · ${pct(sv.me.eaten)}% · ${fmt(sv.ms || 0)}</button><button type="button" class="pa-btn ghost" data-go="feast-new">Start over</button>` : '<button type="button" class="pa-btn big" data-go="feast-new">Start the feast!</button>'}</div>
-      <div class="pa-row"><button type="button" class="pa-btn small" data-go="feast-board">Feast board</button>${from === 'menu' ? '<button type="button" class="pa-btn small ghost" data-go="title">Title</button>' : ''}</div>`);
+      <div class="pa-foot"><div class="pa-row">${sv ? `<button type="button" class="pa-btn big" data-go="feast-resume">Resume · ${pct(sv.me.eaten)}% · ${fmt(sv.ms || 0)}</button><button type="button" class="pa-btn ghost" data-go="feast-new">Start over</button>` : '<button type="button" class="pa-btn big" data-go="feast-new">Start the feast!</button>'}</div>
+      <div class="pa-row"><button type="button" class="pa-btn small" data-go="feast-board">Feast board</button>${from === 'menu' ? '<button type="button" class="pa-btn small ghost" data-go="title">Title</button>' : ''}</div></div>`);
   }
   function feastStart(resume) {
     hidePanel();
