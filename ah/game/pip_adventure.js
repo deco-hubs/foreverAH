@@ -405,21 +405,30 @@
       E(c, 9, 2.8, 7, 1.5, '#ffe08a'); E(c, 9, 1.6, 3.4, 1.6, '#fff3b8'); c.fillStyle = '#9c6d16'; c.fillRect(2, 5, 14, 0.9); }, { post: c => { px(c, 8, 10, '#ffffff'); px(c, 9, 10, '#ffffff'); }, ax: 13.5, ay: 14 });
   }
 
-  function rigSprite(f) {   // Oat Oil Rig: a little drilling derrick that gushes porridge out of the top
-    return pixelize(30, 46, c => {
-      c.strokeStyle = '#575b5e'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(5, 44); c.lineTo(13, 8); c.lineTo(17, 8); c.lineTo(25, 44); c.stroke();
-      c.lineWidth = 0.9; for (let y = 14; y < 44; y += 7) { const k = (y - 8) / 36; c.beginPath(); c.moveTo(13 - k * 8, y); c.lineTo(17 + k * 8, y + 6); c.moveTo(17 + k * 8, y); c.lineTo(13 - k * 8, y + 6); c.stroke(); }
-      c.fillStyle = '#c8352e'; c.fillRect(11, 5, 8, 3.4); c.fillStyle = '#f6efe2'; c.fillRect(11, 6.2, 8, 1);
-      c.fillStyle = '#e6d8b0'; E(c, 15, f ? 1.8 : 3, 4.6, f ? 3 : 2.2, '#e6d8b0'); E(c, 15, f ? 0.8 : 2.2, 2.4, 1.4, '#f6efe2');
-      c.fillStyle = '#6c7073'; c.fillRect(2, 42, 26, 4); c.fillStyle = '#8a5c34'; c.fillRect(20, 34, 8, 8); c.fillStyle = '#f3c94a'; c.fillRect(22, 36, 2, 2);
-    }, { ax: 15, ay: 45 });
+  function excavatorSprite(f) {   // Umami Excavator: a little yellow digger, its bucket heaped with savoury porridge and a mushroom
+    return pixelize(46, 34, c => {
+      c.fillStyle = '#3a2a1e'; c.fillRect(4, 26, 26, 7); E(c, 4, 29.5, 3.5, 3.5, '#3a2a1e'); E(c, 30, 29.5, 3.5, 3.5, '#3a2a1e');
+      [8, 14, 20, 26].forEach(x => E(c, x, 29.5, 1.8, 1.8, '#6c7073'));
+      c.fillStyle = '#f3c94a'; c.fillRect(3, 17, 28, 9); c.fillStyle = '#e2b048'; c.fillRect(3, 23, 28, 3);
+      c.fillStyle = '#f3c94a'; c.fillRect(6, 6, 13, 12); c.fillStyle = '#8fd0e8'; c.fillRect(8, 8, 9, 6); c.fillStyle = '#1a1410'; c.fillRect(5, 5, 15, 1.6);
+      E(c, 12.5, 3.6, 4, 2.2, '#c8352e'); E(c, 11, 3, 1, 0.8, '#f6efe2'); E(c, 14, 3.4, 0.9, 0.7, '#f6efe2'); c.fillStyle = '#f6efe2'; c.fillRect(11.7, 4.8, 1.6, 1.4);   // a mushroom on the cab
+      const ex = f ? 37 : 39, ey = f ? 9 : 15;
+      L(c, 24, 18, 32, f ? 5 : 8, '#e2b048', 3.2); L(c, 32, f ? 5 : 8, ex, ey, '#e2b048', 2.6);
+      c.fillStyle = '#6c7073'; c.beginPath(); c.moveTo(ex - 4, ey); c.lineTo(ex + 5, ey); c.lineTo(ex + 3, ey + 7); c.lineTo(ex - 3, ey + 6); c.closePath(); c.fill();
+      E(c, ex + 0.5, ey - 0.5, 4.6, 2.4, '#d2c294'); E(c, ex, ey - 1.2, 2.4, 1.3, '#e6d8b0'); E(c, ex + 2.6, ey - 1, 1, 0.8, '#5e8f2e');
+    }, { ax: 20, ay: 33 });
   }
-  function auroraIcon(f) {   // Northern Lights Kitchen: a pot under a ribbon of aurora
-    return pixelize(20, 20, c => {
-      c.lineWidth = 2.4; c.strokeStyle = '#3ee0a0'; c.beginPath(); c.moveTo(1, 6 + f); c.quadraticCurveTo(7, 0, 11, 5); c.quadraticCurveTo(15, 9 - f, 19, 3); c.stroke();
-      c.lineWidth = 1.2; c.strokeStyle = '#7a5cd6'; c.beginPath(); c.moveTo(2, 9); c.quadraticCurveTo(8, 3 + f, 12, 8); c.quadraticCurveTo(16, 11, 19, 7); c.stroke();
-      c.fillStyle = '#3a4a70'; c.beginPath(); c.moveTo(3, 12); c.quadraticCurveTo(10, 22, 17, 12); c.fill(); c.fillRect(3, 11.4, 14, 1.8); E(c, 10, 12, 6, 1.4, '#e6d8b0');
-    }, { ax: 10, ay: 19 });
+  function shakerSprite(f) {   // Xtreme Cinnamon Shaker: a big shaker jar with a lightning X, shaking cinnamon everywhere
+    return pixelize(22, 32, c => {
+      c.save(); c.translate(11, 18); c.rotate(f ? 0.18 : -0.18); c.translate(-11, -18);
+      c.fillStyle = '#c8352e'; c.fillRect(4, 10, 14, 20); c.fillStyle = '#a0522d'; c.fillRect(5, 22, 12, 7);
+      c.fillStyle = '#f6efe2'; c.fillRect(4, 12, 14, 7);
+      L(c, 7, 13, 15, 18, '#1a1410', 1.6); L(c, 15, 13, 7, 18, '#1a1410', 1.6); L(c, 11, 12.4, 9.5, 15.6, '#f3c94a', 1); L(c, 9.5, 15.6, 12.5, 15.2, '#f3c94a', 1); L(c, 12.5, 15.2, 11, 18.6, '#f3c94a', 1);
+      c.fillStyle = '#9a8f7c'; c.fillRect(3, 5, 16, 5.6); E(c, 11, 5, 8, 2.4, '#d9e2e8');
+      c.fillStyle = '#3a2a1e'; [[8, 4.6], [11, 4], [14, 4.6], [9.5, 6], [12.5, 6]].forEach(([x, y]) => c.fillRect(x, y, 1, 1));
+      c.restore();
+      if (f) { c.fillStyle = '#a0522d'; [[3, 1], [8, 0], [15, 1], [19, 2]].forEach(([x, y]) => c.fillRect(x, y, 1.4, 1.4)); }
+    }, { ax: 11, ay: 31 });
   }
   function ghostHelper(f) {   // Gluten Ghost: a pale floating sheet hugging a baguette
     return pixelize(18, 20, c => {
@@ -664,7 +673,7 @@
         folk({ body: '#3a4a70', stripe: '#ffe08a', hat: 'wizard', hatCol: '#245a8a', item: 'waffle' }),
         two(factory),
         folk({ body: '#c8352e', bib: '#f6f2ea', hat: 'bun', item: 'ladle' }),
-        two(rigSprite), two(auroraIcon), [miniSanta(), miniSanta()]],
+        two(excavatorSprite), two(shakerSprite), [miniSanta(), miniSanta()]],
       tr: [two(devilHelper), folk({ body: '#245a8a', stripe: '#f6f2ea', hat: 'band', hatCol: '#e85a8a', item: 'drum' }),
         folk({ body: '#6a4f8a', hat: 'hair', hatCol: '#3a2a1e', item: 'sign', sign: 'komle', grumpy: true }),
         folk({ body: '#8a7d60', coat: '#5a3b24', hat: 'foil', item: 'sign', sign: 'bowl', shades: true }),
@@ -1045,7 +1054,7 @@
   function arrive() {
     G.mode = 'talk'; controls(''); G.face = 1; G.pipY = G.bg.ground; G.vy = 0;
     const lines = [
-      [{ who: 'Troll', text: 'HOHO! A little fox in MY forest! Nobody passes without a porridge feast.' }, { who: 'Troll', text: 'A BILLION spoonfuls each! First to a billion wins. My friends will help me, and you can hire your own.' }, { who: 'Pip', text: 'A billion? I’ll need a bigger spoon.' }],
+      [{ who: 'Troll', text: 'HOHO! A little fox in MY forest, on Christmas Eve! Nobody passes without a rice porridge feast.' }, { who: 'Troll', text: 'A BILLION spoonfuls each! First to a billion wins. My friends will help me, and you can hire your own.' }, { who: 'Pip', text: 'Rice porridge with cinnamon, sugar and butter? A billion? I’ll need a bigger spoon.' }],
       [{ who: 'Elf', text: 'Ho ho! A visitor! We are having a fishing contest on the ice.' }, { who: 'Elf', text: 'First to catch 10 Stonescale Eels wins. Dare to join, fox?' }, { who: 'Pip', text: 'I know a thing or two about eels.' }],
       [{ who: 'Goblins', text: 'Shiny! Shiny coins! Give us the shiny coins!' }, { who: 'Pip', text: 'Not a chance. Back, you greedy goblins!' }, { who: 'Goblins', text: 'Hee hee. Some of us are made of wood. Bonk the wrong one and we take a coin!' }],
       [{ who: 'Pip', text: 'Home at last, with every coin. What an adventure!' }],
@@ -1421,35 +1430,35 @@
     { name: 'Waffle Wizard', cost: 3e6, rate: 20500, ups: ['Heart-Shaped Irons', 'Sour Cream Sorcery'], d: 'Conjures heart-shaped waffles and very, very much porridge.' },
     { name: 'Fjordland Production Facility', short: 'Fjordland Facility', cost: 1.5e7, rate: 85000, ups: ['Night Shift', 'Fjord Conveyor'], d: 'Porridge by the barrel, straight from the fjord.' },
     { name: 'Bestemor Brigade', cost: 4.5e7, rate: 215000, ups: ['“You Look Thin”', 'Knitted Bibs'], d: 'A squad of grandmothers who will not stop until everyone has had seconds.' },
-    { name: 'Oat Oil Rig', cost: 9e7, rate: 385000, ups: ['Deep-Sea Drills', 'Porridge Pipeline'], d: 'Drills for porridge under the North Sea. It gushes.' },
-    { name: 'Northern Lights Kitchen', short: 'Aurora Kitchen', cost: 1.4e8, rate: 560000, ups: ['Aurora Burners', 'Polar Night Shift'], d: 'Cooks porridge on the northern lights. It falls from the sky.' },
+    { name: 'Umami Excavator', cost: 9e7, rate: 385000, ups: ['Miso Buckets', 'Truffle Teeth'], d: 'Digs up deep seams of rice porridge. Somehow it tastes of mushrooms.' },
+    { name: 'Xtreme Cinnamon Shaker', cost: 1.4e8, rate: 560000, ups: ['Turbo Shake', 'MAXIMUM CINNAMON'], d: 'Shakes so hard that porridge rains from the sky. With cinnamon. XTREME.' },
     { name: 'God Santa', cost: 2e8, rate: 760000, ups: ['Holy Ladle', 'Christmas Miracle'], d: 'The God Santa Investor himself joins the feast. Porridge compounds!' },
   ];
-  const H = { spoon: 0, elf: 1, lunch: 2, cantina: 3, baron: 4, cuisine: 5, wizard: 6, facility: 7, bestemor: 8, rig: 9, aurora: 10, santa: 11 };
+  const H = { spoon: 0, elf: 1, lunch: 2, cantina: 3, baron: 4, cuisine: 5, wizard: 6, facility: 7, bestemor: 8, excavator: 9, shaker: 10, santa: 11 };
   // The troll's helpers cost 20% more than Pip's of the same rank but eat 1.4× as fast (T_RATE); he has no answer to God Santa.
   const T_RATE = 1.4;
   const TROLL_HELPERS = [
     { name: 'Devil', many: 'Devils', ups: ['Pitchfork Spoons', 'Hot Porridge'] },
     { name: 'Keto-Enjoyer', many: 'Keto-Enjoyers', ups: ['Cheat Day', 'Butter in Everything'] },
     { name: 'Komle-Hater', many: 'Komle-Haters', ups: ['Hate-Eating', 'Spite Spoons'] },
-    { name: 'Porridge Denier', many: 'Porridge Deniers', ups: ["It's Just Oatmeal", 'Denial Is a River'] },
-    { name: 'Smoothie Snob', many: 'Smoothie Snobs', ups: ['Kale Boost', 'Ironic Oat Smoothies'] },
+    { name: 'Porridge Denier', many: 'Porridge Deniers', ups: ["It's Just Wet Rice", 'Denial Is a River'] },
+    { name: 'Smoothie Snob', many: 'Smoothie Snobs', ups: ['Kale Boost', 'Ironic Rice Smoothies'] },
     { name: 'Poke-Bowl Demon', many: 'Poke-Bowl Demons', ups: ['Extra Rice', 'Secret Sauce'] },
     { name: 'Avocado Toaster', many: 'Avocado Toasters', ups: ['Smashed Harder', 'Sourdough Starter'] },
     { name: 'Juice Cleanser', many: 'Juice Cleansers', ups: ['Day Three Hunger', 'Detox Retox'] },
-    { name: 'Gluten Ghost', many: 'Gluten Ghosts', ups: ['Haunted Oats', 'Phantom Appetite'] },
+    { name: 'Gluten Ghost', many: 'Gluten Ghosts', ups: ['Haunted Rice', 'Phantom Appetite'] },
     { name: 'Oat-Milk Overlord', many: 'Oat-Milk Overlords', ups: ['Barista Edition', 'Oat Empire'] },
     { name: 'Lutefisk Kraken', many: 'Lutefisk Krakens', ups: ['Lye Tentacles', 'Fjord-Deep Hunger'] },
   ].map((d, i) => Object.assign(d, { cost: Math.round(HELPERS[i].cost * 1.2), rate: HELPERS[i].rate * T_RATE }));
   const T = { devil: 0, keto: 1, komle: 2, denier: 3, smoothie: 4, poke: 5, avocado: 6, juice: 7, ghost: 8, oatmilk: 9, kraken: 10 };
-  const TROLL_TAUNTS = ['HOHO! My Devils never stop chewing!', 'Keto? For porridge? It is free, so who cares!', 'A BILLION spoonfuls, little fox. A BILLION!',
+  const TROLL_TAUNTS = ['HOHO! My Devils never stop chewing!', 'Keto? On Christmas Eve? Pass the rice porridge!', 'A BILLION spoonfuls, little fox. A BILLION!',
     'My Komle-Haters hate everything. Except porridge.', '“Porridge is not real,” say my Deniers. Then they eat it.', 'Burp. Pardon me.', 'Your spoons look tired, fox.',
-    'Poke bowls are just porridge for show-offs!', 'More salt! More butter! MORE!', 'I have eaten porridge since the Ice Age.', 'Smoothies? Porridge you drink with a straw!',
-    'My Juice Cleansers have not eaten in three days. Watch them go!', 'Avocado toast is just green porridge on bread.', 'Boo! My Gluten Ghosts haunt your oats!',
-    'Oat milk, oat porridge, oat EVERYTHING!', 'Stone bowls keep porridge cold. I LIKE it cold.', 'Here, fox! Catch some lutefisk! HOHO!'];
+    'Poke bowls are just porridge for show-offs!', 'More cinnamon! More sugar! More butter! MORE!', 'I have eaten porridge since the Ice Age.', 'Smoothies? Porridge you drink with a straw!',
+    'My Juice Cleansers have not eaten in three days. Watch them go!', 'Avocado toast is just green porridge on bread.', 'Rice is gluten-free? My Gluten Ghosts are haunting it anyway!',
+    'Rice porridge with OAT milk! My Overlords insist!', 'Leftovers become rice cream. Not for you, fox!', 'Stone bowls keep porridge cold. I LIKE it cold.', 'Here, fox! Catch some lutefisk! HOHO!'];
   const TROLL_BEHIND = ['Hmph. Lucky spoon.', 'Eat SLOWER, little fox!', 'My Devils are just warming up!', 'Grr… where did you get all those helpers?', 'Release the lutefisk!'];
   const TROLL_AHEAD = ['You will never catch me now!', 'Hohoho! Is that all?', 'My bowl is so FULL!'];
-  const PIP_LINES = ['Nom nom nom…', 'One more spoonful…', 'I can do this!', 'Mama’s porridge is better.', 'Compound interest, but porridge!', 'Our bowl is filling up!', 'Enough for the whole village!'];
+  const PIP_LINES = ['Nom nom nom…', 'One more spoonful…', 'I can do this!', 'Mama’s rice porridge is better.', 'Is there an almond in here somewhere?', 'Merry Christmas, troll!', 'Compound interest, but rice porridge!', 'Our bowl is filling up!', 'Enough for the whole village!'];
   const MILES = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 2.5e8, 5e8, 7.5e8, 9e8];
   const nf = n => Math.floor(n).toLocaleString('en-US');
   const big = (n, d, s) => { const v = n / d; return (v >= 100 ? v.toFixed(0) : (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, '')) + s; };
@@ -1506,7 +1515,7 @@
     const sv = feastLoad(), t = isTouch();
     G.feast = sv ? feastFrom(sv, from) : null;
     const k = t ? 'Tap <b>EAT</b>' : 'Click <b>EAT</b> or press <span class="pa-keys">X</span> / <span class="pa-keys">Space</span>';
-    showPanel(`<h3>Troll's Porridge Feast</h3><p>Eat <b style="color:#ffe08a">1,000,000,000</b> spoonfuls before the troll does.</p>
+    showPanel(`<h3>Troll's Porridge Feast</h3><p>Eat <b style="color:#ffe08a">1,000,000,000</b> spoonfuls of Christmas rice porridge before the troll does.</p>
       <p style="font-size:.9em">${k} to eat. Spend porridge on helpers who eat for you${t ? '' : ' (keys <span class="pa-keys">1</span>–<span class="pa-keys">=</span>)'}. Each one costs more than the last, and spending never sets you back. Click the things that happen in the arena, and stop the troll’s tricks!</p>
       <p style="font-size:.85em;color:#8a7d60">The troll has helpers too. The feast saves itself and pauses when you leave.</p>
       <div class="pa-foot"><div class="pa-row">${sv ? `<button type="button" class="pa-btn big" data-go="feast-resume">Resume · ${pct(sv.me.eaten)}% · ${fmt(sv.ms || 0)}</button><button type="button" class="pa-btn ghost" data-go="feast-new">Start over</button>` : '<button type="button" class="pa-btn big" data-go="feast-new">Start the feast!</button>'}</div>
@@ -1944,6 +1953,11 @@
     if (left > 0) {
       const oy = by - b.H + b.cyy + 1, rx = b.w / 2 - 3.5, ry = b.ry - 1.8, top = Math.ceil(oy - ry), sy = Math.round(top + (1 - left) * 2 * ry * 0.92);
       for (let y = sy; y <= oy + ry; y++) { const f = (y - oy) / ry, hw = Math.floor(rx * Math.sqrt(Math.max(0, 1 - f * f))); if (hw > 0) rect(bx - hw, y, hw * 2, 1, y === sy ? '#f6efe2' : y === sy + 1 ? '#e6d8b0' : y > oy + ry * 0.4 ? '#d2c294' : '#e6d8b0'); }
+      const sw = Math.floor(rx * Math.sqrt(Math.max(0, 1 - Math.pow((sy + 2 - oy) / ry, 2))));
+      if (sw > 6) { const rr = rng(b.w * 7 + sy);   // rice grains and cinnamon on the surface (seeded by level, so they don't flicker)
+        for (let k = 0; k < sw / 3; k++) { const gx = bx - sw + 2 + rr() * (sw * 2 - 4), gy = sy + 1 + rr() * Math.min(4, oy + ry - sy - 1); rect(gx, gy, 2, 1, '#fbf6ea'); }
+        for (let k = 0; k < sw / 4; k++) { const gx = bx - sw * 0.7 + rr() * sw * 1.4, gy = sy + 1 + rr() * Math.min(3, oy + ry - sy - 1); rect(gx, gy, 1, 1, rr() < 0.6 ? '#a0522d' : '#c68a4a'); }
+        if (left <= 0.85 && sw > 14) { rect(bx - 4, sy + 1, 8, 2, '#f3c94a'); rect(bx - 2, sy + 1, 4, 1, '#ffe08a'); } }
       if (left > 0.85) { for (let k = 1; k <= 4; k++) { const hw = Math.round(rx * (0.8 - k * 0.15)); rect(bx - hw, sy - k, hw * 2, 1, k === 4 ? '#f6efe2' : '#e6d8b0'); } rect(bx - 4, sy - 6, 8, 2, '#f3c94a'); rect(bx - 4, sy - 6, 8, 1, '#ffe08a'); }
       if (Math.random() < 0.08) G.parts.push({ x: bx + (Math.random() - 0.5) * rx, y: sy - 3, vx: (Math.random() - 0.5) * 4, vy: -10, g: -3, life: 1.2, col: '#d9e2e8' });
     }
@@ -2027,13 +2041,15 @@
       spr(cx, fr(0, fs.me[H.facility]), 200, 248);
       if (Math.random() < 0.08) G.parts.push({ x: 207 + Math.random() * 2, y: 216, vx: (Math.random() - 0.5) * 6, vy: -12, g: -4, life: 1.8, col: '#d9e2e8' });
     }
-    if (me.own[H.rig]) draws.push({ y: 262, fn: () => spr(cx, fr(0, fs.me[H.rig]), 290, 262) });
+    if (me.own[H.excavator]) draws.push({ y: 262, fn: () => spr(cx, fr(0, fs.me[H.excavator]), 290, 262) });
     if (tr.own[T.kraken]) draws.push({ y: 272, fn: () => spr(cx, fr(0, fs.tr[T.kraken]), 448, 272 + Math.round(Math.sin(t * 1.3) * 2)) });
-    if (me.own[H.aurora]) drawAurora(Math.min(1, 0.4 + me.own[H.aurora] * 0.15), t, 0.5);
+    const shakers = Math.min(me.own[H.shaker], 3), shakeAt = k => [40 + k * 34, 126 - (k % 2) * 12 + Math.round(Math.sin(t * 2 + k) * 2)];
+    for (let k = 0; k < shakers; k++) { const [x, y] = shakeAt(k); spr(cx, fs.me[H.shaker][Math.floor(t * 8 + k) % 2], x + (Math.floor(t * 8 + k) % 2 ? 1 : -1), y);
+      if (live && Math.random() < 0.5) G.parts.push({ x: x + (Math.random() - 0.5) * 10, y: y - 28, vx: (Math.random() - 0.5) * 8, vy: 20 + Math.random() * 20, g: 30, life: 1.2, col: Math.random() < 0.6 ? '#a0522d' : '#6b4a2a' }); }
     draws.sort((a, b) => a.y - b.y).forEach(d => d.fn());
-    if (live && me.own[H.rig]) for (let k = 0; k < 3; k++) { const u = (t * 0.7 + k / 3) % 1, [x, y] = tossArc(290, 216, mouth.me[0], mouth.me[1], u, 40); blob(x, y); }
+    if (live && me.own[H.excavator]) for (let k = 0; k < 3; k++) { const u = (t * 0.7 + k / 3) % 1, [x, y] = tossArc(307, 236, mouth.me[0], mouth.me[1], u, 40); blob(x, y); }
     if (live && tr.own[T.kraken]) for (let k = 0; k < 2; k++) { const u = (t * 0.6 + k / 2) % 1, [x, y] = tossArc(436, 244, mouth.tr[0], mouth.tr[1], u, 30); blob(x, y); }
-    if (live && me.own[H.aurora]) for (let k = 0; k < 2 + me.own[H.aurora]; k++) { const u = (t * 0.4 + k * 0.29) % 1; blob(lerp(40 + k * 49 % 266, mouth.me[0], u), lerp(54, mouth.me[1], u * u), false); }
+    if (live && shakers) for (let k = 0; k < 2 + shakers; k++) { const u = (t * 0.9 + k * 0.29) % 1, [x0, y0] = shakeAt(k % shakers); blob(lerp(x0, mouth.me[0] + (k % 3 - 1) * 14, u), lerp(y0 - 26, mouth.me[1], u * u), false); }
     if (me.own[H.facility]) for (let k = 0; k < 2; k++) { const u = ((t * 0.8 + k * 0.5) % 1); if (live) { const [x, y] = tossArc(186, 234, mouth.me[0], mouth.me[1], u, 16); blob(x, y); } }
     for (let k = 0; k < Math.min(me.own[H.cuisine], 3); k++) {   // Destined Cuisine pots float above Pip's bowl and pour into it
       const px = 70 + k * 40, py = 160 + Math.round(Math.sin(t * 2 + k) * 2);
