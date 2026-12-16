@@ -852,12 +852,12 @@
   // little speech bubbles over the scene, at game coordinates (x, y = bottom of the bubble)
   function say(who, text, x, y, ms, follow) {
     const el = sayEls[who]; if (!el) return; el._follow = follow || null;
-    el.textContent = text; el.style.left = Math.max(14, Math.min(86, x / GW * 100)) + '%'; el.style.top = (y / GH * 100) + '%'; el.hidden = false;
+    el.textContent = text; el.style.left = Math.max(14, Math.min(86, x / cv.width * 100)) + '%'; el.style.top = (y / cv.height * 100) + '%'; el.hidden = false;
     clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, ms || 2200);
   }
   function followSays() {
     if (!sayEls) return;
-    for (const el of Object.values(sayEls)) if (!el.hidden && el._follow) { const [x, y] = el._follow(); el.style.left = Math.max(14, Math.min(86, x / GW * 100)) + '%'; el.style.top = (y / GH * 100) + '%'; }
+    for (const el of Object.values(sayEls)) if (!el.hidden && el._follow) { const [x, y] = el._follow(); el.style.left = Math.max(14, Math.min(86, x / cv.width * 100)) + '%'; el.style.top = (y / cv.height * 100) + '%'; }
   }
   function hideSays() { if (sayEls) Object.values(sayEls).forEach(el => { el.hidden = true; clearTimeout(el._t); }); }
   function showPanel(html) { G.guardUntil = performance.now() + 250; panel.innerHTML = `<div class="pa-card">${html}</div>`; panel.hidden = false; const f = panel.querySelector('input, .pa-btn'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 30); }
@@ -890,20 +890,20 @@
   // ------------------------------------------------------------------ transitions (iris wipe + title card)
   function transition(card, go) {
     hideSays(); controls(''); hideToast(); hidePanel(); AU.sfx('woosh');
-    const sp = G.mode === 'title' ? [70, SCENES[0].bg().ground - 20] : [G.pipX - G.cam, (G.pipY || 150) - 20];
+    const sp = G.arena ? [AR.pip[0], AR.pip[1] - 20] : G.mode === 'title' ? [70, SCENES[0].bg().ground - 20] : [G.pipX - G.cam, (G.pipY || 150) - 20];
     G.trans = { ph: 'out', t: 0, card, go, cx: sp[0], cy: sp[1], after: null };
   }
   function updateTrans(dt) {
     const T = G.trans; T.t += dt;
     if (T.ph === 'out' && T.t >= 0.6) { T.ph = 'card'; T.t = 0; hidePanel(); T.go(); tcardEl.querySelector('small').textContent = T.card[0] || ''; tcardEl.querySelector('b').textContent = T.card[1] || ''; tcardEl.hidden = false; }
-    else if (T.ph === 'card' && T.t >= 1.4) { T.ph = 'in'; T.t = 0; tcardEl.hidden = true; T.cx = G.scene === 4 ? 80 : G.pipX - G.cam; T.cy = (G.scene === 4 ? 140 : G.pipY || 150) - 20; AU.sfx('woosh'); }
+    else if (T.ph === 'card' && T.t >= 1.4) { T.ph = 'in'; T.t = 0; tcardEl.hidden = true; T.cx = G.arena ? AR.pip[0] : G.scene === 4 ? 80 : G.pipX - G.cam; T.cy = (G.arena ? AR.pip[1] : G.scene === 4 ? 140 : G.pipY || 150) - 20; AU.sfx('woosh'); }
     else if (T.ph === 'in' && T.t >= 0.6) { G.trans = null; if (T.after) T.after(); }
   }
   function drawTrans() {
     const T = G.trans; if (!T) return;
-    const e = x => x * x * (3 - 2 * x), R = 360;
+    const e = x => x * x * (3 - 2 * x), R = cv.width * 1.125;
     const r = T.ph === 'out' ? R * (1 - e(Math.min(1, T.t / 0.6))) : T.ph === 'in' ? R * e(Math.min(1, T.t / 0.6)) : 0;
-    cx.fillStyle = '#000'; cx.beginPath(); cx.rect(0, 0, GW, GH);
+    cx.fillStyle = '#000'; cx.beginPath(); cx.rect(0, 0, cv.width, cv.height);
     if (r > 0.5) { cx.moveTo(T.cx + r, T.cy); cx.arc(T.cx, T.cy, r, 0, TAU, true); }
     cx.fill('evenodd');
   }
@@ -953,7 +953,7 @@
   }
   function howTo() {
     const t = isTouch(), lv = G.scene;
-    if (lv === 0) { feastHowto('adv'); return; }
+    if (lv === 0) { transition(['', "Troll's Porridge Feast"], () => { setArena(true); feastHowto('adv'); }); return; }
     const txt = [
       `<h3>Porridge duel</h3><p>Eat 100 spoonfuls before the troll does.</p><p>${t ? 'Tap the <b>EAT</b> button as fast as you can.' : 'Press <span class="pa-keys">X</span> as fast as you can. (Or tap the EAT button.)'}</p>`,
       `<h3>Ice fishing</h3><p>Catch 10 Stonescale Eels before the elves.</p><p>When the float dips and <b>!</b> appears, ${t ? 'tap <b>REEL</b>' : 'press <span class="pa-keys">Space</span>'} to hook the eel.</p><p><b>Tug-of-war:</b> pull the way the arrow points (${t ? '◀ ▶' : '<span class="pa-keys">A</span> <span class="pa-keys">D</span>'}). Pulling the wrong way strains the line, and it snaps if the line meter fills up. When the eel tires, mash ${t ? 'REEL' : '<span class="pa-keys">Space</span>'} to land it.</p><p><b>Mind the elves:</b> ${t ? 'tap Duck for snowballs, Shoo for eel thieves, and ◀ ▶ ◀ ▶ to untangle your line' : '<span class="pa-keys">S</span> ducks snowballs, <span class="pa-keys">W</span> shoos eel thieves, and ◀ ▶ ◀ ▶ untangles your line'}.</p>`,
@@ -1371,7 +1371,7 @@
   }
   function feastMenu() {   // from the title screen
     G.total = 0; G.splits = [0, 0, 0]; G.found = 0; G.got = {}; G.blessed = false; G.practice = false;
-    transition(['', "Troll's Porridge Feast"], () => { feastScene(); feastHowto('menu'); });
+    transition(['', "Troll's Porridge Feast"], () => { feastScene(); setArena(true); feastHowto('menu'); });
   }
   function feastHowto(from) {
     G.mode = 'feasthowto'; G.feastFrom = from; controls(''); setScore(''); setHud("Troll's Porridge Feast", '');
@@ -1390,7 +1390,7 @@
     G.feast = sv ? feastFrom(sv, G.feastFrom) : feastNew(G.feastFrom);
     if (!sv) { feastClear(); feastSave(); }
     G.mode = 'feast'; setFeastLayout(true); buildShop(); AU.sfx('go'); toast(sv ? 'Welcome back!' : 'EAT!', 900);
-    if (!sv) setTimeout(() => { if (G.mode === 'feast') say('troll', 'A MILLION spoonfuls! Devils, to me!', 236, 52, 2600); }, 600);
+    if (!sv) setTimeout(() => { if (G.mode === 'feast') say('troll', 'A MILLION spoonfuls! Devils, to me!', 420, 150, 2600); }, 600);
   }
   function setFeastLayout(on) { if (!root) return; root.classList.toggle('pa-feast', !!on); if (!on) { ctrl.style.cssText = ''; } layout(); }
 
@@ -1444,9 +1444,9 @@
     const me = F.me, h = HELPERS[i], c = hCost(h, me.own[i]);
     if ((me.own[i] === 0 && me.eaten < h.cost * 0.4 && i) || me.wallet < c) { AU.sfx('creak'); return; }
     me.wallet -= c; me.own[i]++; AU.sfx('coin');
-    F.news.push({ text: '+1 ' + (h.short || h.name), x: 20 + Math.random() * 70, y: 70, t: 0, col: '#3ee0a0' });
+    F.news.push({ text: '+1 ' + (h.short || h.name), x: 20 + Math.random() * 90, y: 150, t: 0, col: '#3ee0a0' });
     if (i === 6 && !F.santaSeen) santaCameo();
-    else if (me.own[i] === 1 && i) say('pip', [`A ${h.name}! Welcome to the team!`, 'More helpers, more porridge!', 'Dig in, friend!'][i % 3], 120, 108, 1800);
+    else if (me.own[i] === 1 && i) say('pip', [`A ${h.name}! Welcome to the team!`, 'More helpers, more porridge!', 'Dig in, friend!'][i % 3], 150, 206, 1800);
     refreshShop(); feastSave();
   }
   function feastBuyUp(i, j) {
@@ -1460,7 +1460,7 @@
     const F = G.feast, now = performance.now();
     F.taps = F.taps.filter(x => now - x < 1000); if (F.taps.length >= CLICKS_PER_S) return; F.taps.push(now);
     const n = clickPow(F.me); F.me.eaten += n; F.me.wallet += n; F.clicks++; F.eatAnim = 0.12; AU.sfx('nom');
-    if (Math.random() < 0.35) G.parts.push({ x: 140 + Math.random() * 6, y: 132, vx: (Math.random() - 0.5) * 30, vy: -40 - Math.random() * 30, life: 0.5, col: '#e6d8b0' });
+    if (Math.random() < 0.35) G.parts.push({ x: AR.pipBowl[0] - 3 + Math.random() * 6, y: AR.pipBowl[1] - 18, vx: (Math.random() - 0.5) * 30, vy: -40 - Math.random() * 30, life: 0.5, col: '#e6d8b0' });
   }
   function grabGold() {
     const F = G.feast, g = F.gold; if (!g) return; F.gold = null; F.goldNext = 85 + Math.random() * 60;
@@ -1478,8 +1478,8 @@
     F.news.forEach(n => { n.t += dt; }); F.news = F.news.filter(n => n.t < 1.6);
     if (F.cameo) {   // God Santa descends; the feast waits (for both sides) while he talks
       const c = F.cameo;
-      if (Math.random() < dt * 20) G.parts.push({ x: 48 + Math.random() * 30, y: 30 + Math.random() * 70, vx: (Math.random() - 0.5) * 8, vy: -8, g: 0, life: 0.8, col: Math.random() < 0.5 ? '#ffe08a' : '#ffffff' });
-      if (c.ph === 'down') { c.y = Math.min(96, c.y + dt * 70); if (c.y >= 96) { c.ph = 'talk'; AU.sfx('secret');
+      if (Math.random() < dt * 20) G.parts.push({ x: 106 + Math.random() * 44, y: 30 + Math.random() * 80, vx: (Math.random() - 0.5) * 8, vy: -8, g: 0, life: 0.8, col: Math.random() < 0.5 ? '#ffe08a' : '#ffffff' });
+      if (c.ph === 'down') { c.y = Math.min(102, c.y + dt * 70); if (c.y >= 102) { c.ph = 'talk'; AU.sfx('secret');
         talk([{ who: 'God Santa', text: 'HO HO HO! Little fox, a wise investor never feasts alone.' },
           { who: 'God Santa', text: 'I shall spoon beside you. Remember: porridge, like gold, compounds!' },
           { who: 'Troll', text: 'WHAT?! Nobody told me gods were allowed!' },
@@ -1493,24 +1493,23 @@
     F.acc += dt;
     while (F.acc >= 0.5) {
       F.acc -= 0.5; const ev = trollStep(F);
-      if (ev && ev.j !== undefined) { say('troll', `${TROLL_HELPERS[ev.i].ups[ev.j]}! My ${TROLL_HELPERS[ev.i].many} eat twice as fast!`, 236, 52, 2400); AU.sfx('tnom'); }
-      else if (ev) { F.news.push({ text: '+1 ' + TROLL_HELPERS[ev.i].name, x: 200 + Math.random() * 60, y: 60, t: 0, col: '#f0918a' }); if (ev.first) say('troll', `HOHO! A ${TROLL_HELPERS[ev.i].name} joins my feast!`, 236, 52, 2400); }
+      if (ev && ev.j !== undefined) { say('troll', `${TROLL_HELPERS[ev.i].ups[ev.j]}! My ${TROLL_HELPERS[ev.i].many} eat twice as fast!`, 420, 150, 2400); AU.sfx('tnom'); }
+      else if (ev) { F.news.push({ text: '+1 ' + TROLL_HELPERS[ev.i].name, x: 286 + Math.random() * 80, y: 146, t: 0, col: '#f0918a' }); if (ev.first) say('troll', `HOHO! A ${TROLL_HELPERS[ev.i].name} joins my feast!`, 420, 150, 2400); }
     }
     // the troll munches faster as his team grows
     F.trollT += dt; if (F.trollT > Math.max(0.12, 0.3 - fRate(F.tr, TROLL_HELPERS) / 4000)) { F.trollT = 0; F.trollFrame ^= 1; }
-    if (Math.random() < dt * Math.min(6, r / 20)) G.parts.push({ x: 20 + Math.random() * 120, y: 128, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 20, life: 0.5, col: '#e6d8b0' });
-    if (me.own[5] && Math.random() < dt * 3) G.parts.push({ x: 30 + Math.random() * 2, y: 112, vx: (Math.random() - 0.5) * 6, vy: -12, g: -4, life: 1.6, col: '#d9e2e8' });
+    if (Math.random() < dt * Math.min(6, r / 20)) G.parts.push({ x: 40 + Math.random() * 160, y: [150, 190][Math.random() * 2 | 0], vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 20, life: 0.5, col: '#e6d8b0' });
     // golden bowl
     if (F.gold) { F.gold.t += dt; if (F.gold.t > 10) { F.gold = null; F.goldNext = 85 + Math.random() * 60; } }
-    else { F.goldNext -= dt; if (F.goldNext <= 0) { F.gold = { x: 24 + Math.random() * 150, y: 60 + Math.random() * 50, t: 0 }; AU.sfx('bite'); } }
+    else { F.goldNext -= dt; if (F.goldNext <= 0) { F.gold = { x: [40 + Math.random() * 150, 290 + Math.random() * 150][Math.random() * 2 | 0], y: 72 + Math.random() * 60, t: 0 }; AU.sfx('bite'); } }
     // milestones and chatter
     if (F.mile < MILES.length && me.eaten >= MILES[F.mile]) { toast(`${nk(MILES[F.mile])} spoonfuls!`, 1500, true); F.mile++; AU.sfx('elf'); }
-    if (F.tmile < 3 && F.tr.eaten >= [5e5, 7.5e5, 9e5][F.tmile]) { say('troll', ['Halfway there! HOHO!', 'Three quarters! Hurry, fox!', 'Ninety percent! My pot is nearly empty!'][F.tmile], 236, 52, 2600); F.tmile++; }
+    if (F.tmile < 3 && F.tr.eaten >= [5e5, 7.5e5, 9e5][F.tmile]) { say('troll', ['Halfway there! HOHO!', 'Three quarters! Hurry, fox!', 'Ninety percent! My pot is nearly empty!'][F.tmile], 420, 150, 2600); F.tmile++; }
     F.chatT -= dt;
     if (F.chatT <= 0) {
       F.chatT = 18 + Math.random() * 12; const lead = me.eaten - F.tr.eaten;
-      if (Math.random() < 0.3) say('pip', PIP_LINES[Math.random() * PIP_LINES.length | 0], 120, 108, 1800);
-      else { const L2 = lead > F.tr.eaten * 0.15 ? TROLL_BEHIND : lead < -me.eaten * 0.15 ? TROLL_AHEAD : TROLL_TAUNTS; say('troll', L2[Math.random() * L2.length | 0], 236, 52, 2600); }
+      if (Math.random() < 0.3) say('pip', PIP_LINES[Math.random() * PIP_LINES.length | 0], 150, 206, 1800);
+      else { const L2 = lead > F.tr.eaten * 0.15 ? TROLL_BEHIND : lead < -me.eaten * 0.15 ? TROLL_AHEAD : TROLL_TAUNTS; say('troll', L2[Math.random() * L2.length | 0], 420, 150, 2600); }
     }
     F.saveT -= dt; if (F.saveT <= 0) { F.saveT = 5; feastSave(); }
     F.shopT -= dt; if (F.shopT <= 0) { F.shopT = 0.15; refreshShop(); }
@@ -1522,7 +1521,7 @@
     const F = G.feast; F.over = true; F.gold = null; feastClear(); hideSays(); G.mode = won ? 'feastwon' : 'feastlost';
     setFeastLayout(false); controls(''); refreshShop();
     if (won) {
-      AU.sfx('win'); toast('A MILLION SPOONFULS!', 2200); burst(120, 120, 40, ['#ffe08a', '#f3c94a', '#3ee0a0']);
+      AU.sfx('win'); toast('A MILLION SPOONFULS!', 2200); burst(AR.pip[0], AR.pip[1] - 40, 40, ['#ffe08a', '#f3c94a', '#3ee0a0']);
       if (F.from === 'adv') { G.splits[0] = F.ms; G.total += F.ms; } else { G.total = F.ms; G.splits = [F.ms, 0, 0]; }
       setTimeout(() => { hideToast(); talk([{ who: 'Troll', text: 'BUUURP. A whole MILLION? My Devils are stuffed and my Deniers deny everything.' }, { who: 'Troll', text: 'Fine, fine. You win, little fox. Off you go. Mind the ice!' }], feastResults); }, 2000);
     } else {
@@ -1561,49 +1560,121 @@
     showPanel(`<h3>Feast board</h3><p style="font-size:.8em;color:#cfc5ae">Fastest to a million spoonfuls</p>${rank}${top === null ? '<p>Could not load the board.</p>' : rows ? `<table>${rows}</table>` : '<p>No feasts finished yet. Be the first!</p>'}${local}
       <div class="pa-row">${btns}</div>`);
   }
-  function feastContinue() { hidePanel(); const n = 1; transition([`Level ${n + 1}`, SCENES[n].name], () => beginScene(n)); }
-  function feastExit() { if (G.feast && !G.feast.over && G.mode === 'feast') feastSave(); setFeastLayout(false); }
+  function feastContinue() { hidePanel(); const n = 1; transition([`Level ${n + 1}`, SCENES[n].name], () => { setArena(false); beginScene(n); }); }
+  function feastExit() { if (G.feast && !G.feast.over && G.mode === 'feast') feastSave(); setFeastLayout(false); setArena(false); }
 
-  // drawing: Pip's team on the left, the troll's on the right
-  function drawFeast() {
-    const F = G.feast, fs = buildSprites().feast, sp = buildSprites(), gy = G.bg.ground, t = G.t, me = F ? F.me : newSide(7), tr = F ? F.tr : newSide(5);
-    const fr = (k, sp2) => sp2[Math.floor(t * 3 + k * 0.37) % 2];
-    const row = (frames, n, cap, x0, dx, y, flipIt) => { for (let k = Math.min(n, cap) - 1; k >= 0; k--) { const f = fr(k, frames); spr(cx, flipIt ? flipCache(f) : f, x0 + k * dx, y); } };
-    // back rows
-    if (me.own[5]) { spr(cx, fr(0, fs.me[5]), 22, gy - 8); }
-    row(fs.me[2], me.own[2], 3, 98, -14, gy - 9);
-    row(fs.tr[2], tr.own[2], 2, 290, 14, gy - 9, true);
-    row(fs.tr[3], tr.own[3], 2, 164, 14, gy - 9, true);
-    // the troll and both bowls
-    const tx = 236, lost = G.mode === 'feastlost', won = G.mode === 'feastwon';
-    spr(cx, won ? sp.troll.sad : lost ? sp.troll.happy : G.mode === 'feast' && F && F.trollFrame ? sp.troll.up : sp.troll.down, tx, gy + 2);
-    stump(190, gy, 18, 12); spr(cx, sp.bigBowl, 190, gy - 11); porridge(190, gy - 22, 22, 1 - tr.eaten / FEAST_GOAL);
-    stump(142, gy, 12, 9); spr(cx, sp.bowl, 142, gy - 8); porridge(142, gy - 15, 12, 1 - me.eaten / FEAST_GOAL);
-    // front rows
-    row(fs.me[1], me.own[1], 3, 96, -10, gy + 1);
-    row(fs.me[3], me.own[3], 2, 50, -16, gy + 1);
-    row(fs.tr[1], tr.own[1], 2, 296, 14, gy + 2, true);
-    // flyers: spoons over Pip's bowl, devils over the troll's
-    for (let k = 0; k < Math.min(me.own[0], 6); k++) { const a = t * 2.2 + k * TAU / Math.min(me.own[0], 6); spr(cx, fs.me[0][Math.sin(a * 2) > 0 ? 1 : 0], 142 + Math.cos(a) * 12, gy - 20 + Math.sin(a) * 4 - Math.abs(Math.sin(a * 2)) * 6); }
-    for (let k = 0; k < Math.min(tr.own[0], 4); k++) { const a = -t * 1.8 + k * TAU / Math.min(tr.own[0], 4); spr(cx, fs.tr[0][Math.floor(t * 8 + k) % 2], 190 + Math.cos(a) * 18, gy - 34 + Math.sin(a) * 6); }
-    for (let k = 0; k < Math.min(me.own[4], 2); k++) spr(cx, fr(k, fs.me[4]), 34 - k * 20, gy - 42 - k * 6 + Math.round(Math.sin(t * 2 + k) * 2));
-    for (let k = 0; k < Math.min(tr.own[4], 2); k++) spr(cx, flipCache(fr(k, fs.tr[4])), 300 - k * 22, gy - 66 - k * 8 + Math.round(Math.sin(t * 1.6 + k) * 3));
-    if (me.own[6] && !(F && F.cameo)) { spr(cx, fs.me[6][0], 70, gy - 54 + Math.round(Math.sin(t * 1.4) * 2)); }
-    if (F && F.cameo) spr(cx, fs.me[6][0], 70, Math.round(F.cameo.y));
+  // ------------------------------------------------------------------ the feast arena (480x270: half again as roomy as the levels)
+  // A night clearing strung with lanterns. Pip's banquet on the left, the troll's on the right, a race board in the middle.
+  // Each side has a back table and a middle table (helpers stand behind them) and a front row on the grass.
+  const FW = 480, FH = 270;
+  const AR = { pip: [150, 252], pipBowl: [178, 252], troll: [424, 258], trollBowl: [350, 252],
+    tables: [[54, 158, 152], [34, 198, 166], [274, 158, 150], [262, 198, 112]] };   // [x, cloth top y, width]
+  const LANTERNS = Array.from({ length: 15 }, (_, i) => { const x = 16 + i * 32, u = x / FW; return [x, 30 + Math.sin(u * Math.PI) * 24]; });
+  function buildArena() {
+    if (BG.arena) return BG.arena;
+    const r = rng(77);
+    const img = pixelize(FW, FH, c => {
+      [[0, 44, '#2a2350'], [44, 34, '#3b2d5c'], [78, 30, '#6a3f7a'], [108, 22, '#b05a6e'], [130, 20, '#e08a6a']].forEach(([y, h, col]) => { c.fillStyle = col; c.fillRect(0, y, FW, h); });
+      c.fillStyle = '#f6efe2'; for (let i = 0; i < 46; i++) c.fillRect(r() * FW, r() * 80, 1, 1);
+      E(c, 404, 58, 15, 15, '#f6efe2'); E(c, 398, 54, 3, 3, '#d9e2e8'); E(c, 409, 63, 4, 3, '#d9e2e8'); E(c, 411, 51, 2, 2, '#d9e2e8');
+      c.fillStyle = '#f0b0a0'; [[60, 70], [190, 52], [300, 84]].forEach(([x, y]) => { c.fillRect(x, y, 34, 3); c.fillRect(x + 8, y - 2, 16, 2); });
+      c.fillStyle = '#5a4466'; c.beginPath(); c.moveTo(0, 150); for (let x = 0; x <= FW; x += 20) c.lineTo(x, 132 - Math.abs(Math.sin(x * 0.021)) * 22); c.lineTo(FW, 150); c.fill();
+      for (let i = 0; i < 22; i++) {   // pines framing the clearing, thicker at the edges
+        const x = i < 11 ? i * 10 + r() * 6 : FW - (i - 11) * 10 - r() * 6, h = 50 + r() * 40 - (i % 11) * 2, col = r() < 0.5 ? '#1c3530' : '#24503a';
+        c.fillStyle = col; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x - 14 + k * 3, 150 - k * h * 0.28); c.lineTo(x, 150 - h - k * 2); c.lineTo(x + 14 - k * 3, 150 - k * h * 0.28); c.fill(); }
+      }
+      c.fillStyle = '#3f8a3a'; c.fillRect(0, 148, FW, FH - 148); c.fillStyle = '#5aa84a'; c.fillRect(0, 148, FW, 2);
+      c.fillStyle = '#4f7d2a'; c.fillRect(0, 176, FW, 3); c.fillRect(0, 214, FW, 3);
+      E(c, 240, 250, 236, 26, '#6b4a2a'); E(c, 240, 252, 220, 20, '#8a5c34');
+      for (let i = 0; i < 70; i++) { c.fillStyle = r() < 0.5 ? '#5aa84a' : '#2c3a14'; c.fillRect(r() * FW, 152 + r() * 110, 2, 1.4); }
+      for (let i = 0; i < 24; i++) { const x = r() * FW, y = 152 + r() * 60; c.fillStyle = '#5aa84a'; c.fillRect(x, y, 1, 3); c.fillStyle = ['#f5d04a', '#e85a8a', '#f6efe2'][i % 3]; c.fillRect(x - 0.5, y - 1, 2, 1.6); }
+      c.strokeStyle = '#3a2a1e'; c.lineWidth = 0.8; c.beginPath(); LANTERNS.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+      // the race board: two posts and a plank sign
+      c.fillStyle = '#5a3b24'; c.fillRect(214, 112, 4, 140); c.fillRect(262, 112, 4, 140);
+      c.fillStyle = '#8a5c34'; c.fillRect(206, 100, 68, 100); c.fillStyle = '#6b4a2a'; for (let y = 112; y < 200; y += 12) c.fillRect(206, y, 68, 1);
+      c.fillStyle = '#3a2a1e'; c.fillRect(222, 124, 12, 62); c.fillRect(246, 124, 12, 62);
+    }, { opaque: true, outline: false, ax: 0, ay: 0 }).img;
+    return (BG.arena = { img });
+  }
+  function tableSprite(w) {   // a long banquet table: white cloth, red drape, bowls of porridge on top
+    return pixelize(w, 17, c => {
+      for (let x = 10; x < w - 6; x += 24) { E(c, x + 2, 3.2, 4, 1.4, '#e6d8b0'); c.fillStyle = '#8a5c34'; c.beginPath(); c.moveTo(x - 2.4, 3.2); c.quadraticCurveTo(x + 2, 7.4, x + 6.4, 3.2); c.fill(); }
+      c.fillStyle = '#f6efe2'; c.fillRect(0, 4, w, 3); c.fillStyle = '#c8352e'; c.fillRect(0, 7, w, 6); c.fillStyle = '#f6f2ea'; c.fillRect(0, 9, w, 1);
+      c.fillStyle = '#5a3b24'; c.fillRect(3, 13, 3, 4); c.fillRect(w - 6, 13, 3, 4); c.fillRect(w / 2 - 1.5, 13, 3, 4);
+    }, { ax: 0, ay: 4 });
+  }
+  function setArena(on) {
+    if (!cv || !!G.arena === !!on) return;
+    G.arena = !!on; cv.width = on ? FW : GW; cv.height = on ? FH : GH; cx.imageSmoothingEnabled = false;
+    if (on) { buildArena(); G.parts = []; }
+  }
+  function renderArena() {
+    const sp = buildSprites(), A = buildArena();
+    if (!sp.tables) sp.tables = AR.tables.map(([, , w]) => tableSprite(w));
+    cx.save();
+    if (G.shake > 0) cx.translate(Math.round((Math.random() - 0.5) * 3), Math.round((Math.random() - 0.5) * 3));
+    cx.drawImage(A.img, 0, 0);
+    LANTERNS.forEach(([x, y], i) => {
+      cx.globalAlpha = 0.16 + Math.sin(G.t * 6 + i * 1.7) * 0.05; cx.fillStyle = '#ffd36a'; cx.fillRect(x - 7, y - 3, 14, 14); cx.fillRect(x - 10, y, 20, 8); cx.globalAlpha = 1;
+      rect(x - 2, y + 1, 5, 6, '#1a1410'); rect(x - 1, y + 2, 3, 4, i % 3 === 1 ? '#f0918a' : '#ffd36a');
+    });
+    drawArena(sp);
+    G.parts.forEach(p => p.sprite ? spr(cx, p.sprite, p.x, p.y) : rect(p.x, p.y, p.size || 1, p.size || 1, p.col));
+    if (G.fade > 0) { cx.globalAlpha = Math.min(1, G.fade); cx.fillStyle = '#000'; cx.fillRect(0, 0, FW, FH); cx.globalAlpha = 1; }
+    drawTrans();
+    cx.restore();
+    followSays();
+  }
+  function drawArena(sp) {
+    const F = G.feast, fs = sp.feast, t = G.t, me = F ? F.me : newSide(7), tr = F ? F.tr : newSide(5);
+    const fr = (k, f2) => f2[Math.floor(t * 3 + k * 0.37) % 2];
+    const row = (frames, n, cap, x0, dx, y, left) => { for (let k = Math.min(n, cap) - 1; k >= 0; k--) { const f = fr(k, frames); spr(cx, left ? flipCache(f) : f, x0 + k * dx, y); } };
+    const table = i => { const [x, y] = AR.tables[i]; spr(cx, sp.tables[i], x, y); };
+    // back: the facility, then the back tables with Lunch Warriors and Keto-Enjoyers behind them
+    if (me.own[5]) spr(cx, fr(0, fs.me[5]), 26, 166);
+    if (me.own[5] && Math.random() < 0.08) G.parts.push({ x: 33 + Math.random() * 2, y: 134, vx: (Math.random() - 0.5) * 6, vy: -12, g: -4, life: 1.8, col: '#d9e2e8' });
+    row(fs.me[2], me.own[2], 6, 66, 24, 166);
+    row(fs.tr[1], tr.own[1], 6, 284, 24, 166, true);
+    table(0); table(2);
+    for (let k = 0; k < Math.min(me.own[4], 3); k++) spr(cx, fr(k, fs.me[4]), 84 + k * 40, 134 + Math.round(Math.sin(t * 2 + k) * 2));
+    // middle: Cantina Champions, Komle-Haters and Porridge Deniers
+    row(fs.me[3], me.own[3], 5, 48, 32, 206);
+    row(fs.tr[2], tr.own[2], 3, 270, 18, 206, true);
+    row(fs.tr[3], tr.own[3], 3, 326, 18, 206, true);
+    table(1); table(3);
+    // the race board
+    const pf = Math.min(1, me.eaten / FEAST_GOAL), tf = Math.min(1, tr.eaten / FEAST_GOAL);
+    txt('RACE TO', 226, 104, '#ffe08a'); txt('1000000', 226, 112, '#ffe08a');
+    rect(223, 125 + Math.round(60 * (1 - pf)), 10, Math.round(60 * pf), '#3ee0a0'); rect(247, 125 + Math.round(60 * (1 - tf)), 10, Math.round(60 * tf), '#f0918a');
+    txt('PIP', 222, 188, '#3ee0a0'); txt(String(Math.floor(pf * 100)), 224, 194, '#f6efe2'); txt('TRL', 246, 188, '#f0918a'); txt(String(Math.floor(tf * 100)), 248, 194, '#f6efe2');
+    // front: the troll and his big bowl, Pip and his bowl, the elves
+    const won = G.mode === 'feastwon', lost = G.mode === 'feastlost';
+    spr(cx, won ? sp.troll.sad : lost ? sp.troll.happy : G.mode === 'feast' && F && F.trollFrame ? sp.troll.up : sp.troll.down, AR.troll[0], AR.troll[1]);
+    const [tbx, tby] = AR.trollBowl, [pbx, pby] = AR.pipBowl;
+    stump(tbx, tby, 18, 12); spr(cx, sp.bigBowl, tbx, tby - 11); porridge(tbx, tby - 22, 22, 1 - tf);
+    stump(pbx, pby, 12, 9); spr(cx, sp.bowl, pbx, pby - 8); porridge(pbx, pby - 15, 12, 1 - pf);
+    row(fs.me[1], me.own[1], 7, 18, 16, 253);
+    let ps = sp.pipEat[0];
+    if (G.mode === 'feast' && F) ps = F.eatAnim > 0 ? sp.pipEat[1] : sp.pipEat[0]; else if (lost) ps = sp.pipSad; else if (won) ps = sp.pipCheer;
+    spr(cx, ps, AR.pip[0], AR.pip[1] - (won ? Math.abs(Math.round(Math.sin(t * 10) * 3)) : 0));
+    // flyers: spoons around Pip's bowl, devils around the troll's, demons and Santa in the sky
+    const ns = Math.min(me.own[0], 8);
+    for (let k = 0; k < ns; k++) { const a = t * 2.2 + k * TAU / ns, rr = k % 2 ? 20 : 14; spr(cx, fs.me[0][Math.sin(a * 2) > 0 ? 1 : 0], pbx + Math.cos(a) * rr, pby - 24 + Math.sin(a) * 5 - Math.abs(Math.sin(a * 2)) * 6); }
+    const nd = Math.min(tr.own[0], 8);
+    for (let k = 0; k < nd; k++) { const a = -t * 1.8 + k * TAU / nd, rr = k % 2 ? 30 : 18; spr(cx, fs.tr[0][Math.floor(t * 8 + k) % 2], 300 + Math.cos(a) * rr, 238 + Math.sin(a) * 7 - Math.abs(Math.sin(a * 3)) * 4); }
+    for (let k = 0; k < Math.min(tr.own[4], 3); k++) spr(cx, flipCache(fr(k, fs.tr[4])), 440 - k * 44, 108 + k * 6 + Math.round(Math.sin(t * 1.6 + k) * 3));
+    if (me.own[6] && !(F && F.cameo)) spr(cx, fs.me[6][0], 128, 102 + Math.round(Math.sin(t * 1.4) * 2));
+    if (F && F.cameo) spr(cx, fs.me[6][0], 128, Math.round(F.cameo.y));
     // golden bowl
     if (F && F.gold && (F.gold.t < 7 || Math.floor(t * 8) % 2)) {
       const g = F.gold, gl = 0.3 + Math.sin(t * 6) * 0.15, cy = g.y - 5;
-      for (const [r, a] of [[14, gl * 0.5], [10, gl]]) { cx.globalAlpha = a; for (let dy = -r; dy <= r; dy++) { const hw = Math.round(Math.sqrt(r * r - dy * dy)); rect(g.x - hw, cy + dy, hw * 2, 1, '#ffe08a'); } }
+      for (const [rr, a] of [[14, gl * 0.5], [10, gl]]) { cx.globalAlpha = a; for (let dy = -rr; dy <= rr; dy++) { const hw = Math.round(Math.sqrt(rr * rr - dy * dy)); rect(g.x - hw, cy + dy, hw * 2, 1, '#ffe08a'); } }
       cx.globalAlpha = 1;
       spr(cx, fs.gold, g.x, g.y + Math.round(Math.sin(t * 4) * 2)); if (Math.random() < 0.2) G.parts.push({ x: g.x + (Math.random() - 0.5) * 20, y: g.y - 6, vx: 0, vy: -10, g: 0, life: 0.5, col: '#fff3b8' });
     }
-    // progress to a million along the bottom
     if (F) {
-      const pb = (x, w, f, col) => { rect(x - 1, 167, w + 2, 7, '#1a1410'); rect(x, 168, w, 5, '#3a2a1e'); rect(x, 168, Math.round(w * Math.min(1, f)), 5, col); rect(x, 168, Math.round(w * Math.min(1, f)), 1, '#ffffff'); };
-      txt('PIP', 8, 160, '#3ee0a0'); pb(8, 140, me.eaten / FEAST_GOAL, '#3ee0a0');
-      txt('TROLL', 292, 160, '#f0918a'); pb(172, 140, tr.eaten / FEAST_GOAL, '#f0918a');
-      if (F.frenzy > 0) txt('FRENZY X3', 8, 40, Math.floor(t * 6) % 2 ? '#ffe14a' : '#ffffff');
-      F.news.forEach(n => { cx.globalAlpha = Math.max(0, 1 - n.t / 1.6); txt(n.text, n.x, Math.round(n.y - n.t * 14), n.col); cx.globalAlpha = 1; });
+      if (F.frenzy > 0) txt('FRENZY X3', 12, 60, Math.floor(t * 6) % 2 ? '#ffe14a' : '#ffffff');
+      F.news.forEach(n => { cx.globalAlpha = Math.max(0, 1 - n.t / 1.6); txt(n.text.toUpperCase(), n.x, Math.round(n.y - n.t * 14), n.col); cx.globalAlpha = 1; });
     }
   }
 
@@ -1642,7 +1713,7 @@
     if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') { G.keys.act = false; G.keys.jump = false; }
     if (k === 'x' || k === 'X') G.keys.reel = false;
   }
-  function gamePos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * GW, (e.clientY - r.top) / r.height * GH]; }
+  function gamePos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv.width, (e.clientY - r.top) / r.height * cv.height]; }
   function onCanvasDown(e) {
     e.preventDefault(); AU.init();
     if (G.talk) { advanceTalk(); return; }
@@ -1781,6 +1852,7 @@
   }
   function rect(x, y, w, h, col) { cx.fillStyle = col; cx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
   function render() {
+    if (G.arena) { renderArena(); return; }
     const sp = buildSprites(), bg = G.bg || buildForest(), cam = G.cam;
     cx.save();
     if (G.shake > 0) cx.translate(Math.round((Math.random() - 0.5) * 3), Math.round((Math.random() - 0.5) * 3));
@@ -1796,9 +1868,7 @@
     else if (G.scene === 4) drawEnding();
     else {
       const sc = G.scene, v = G.lvl;
-      const feastOn = sc === 0 && /^feast/.test(G.mode);
-      if (feastOn) drawFeast();
-      else if (sc === 0) {
+      if (sc === 0) {
         const tx = wx(556), tf = !v ? sp.troll.down : G.mode === 'won' ? sp.troll.sad : G.mode === 'lost' ? sp.troll.happy : (G.mode === 'play' && v.burp <= 0 && v.trollFrame) ? sp.troll.up : sp.troll.down;
         spr(cx, tf, tx, gy + 2);
         const bbx = Math.round(tx - 46); stump(bbx, gy, 18, 12); spr(cx, sp.bigBowl, bbx, gy - 11);
@@ -1847,16 +1917,13 @@
       let ps;
       if (G.mode === 'walk' && !G.onGround) ps = G.face > 0 ? sp.pipJump : sp.pipJumpL;
       else if (G.mode === 'walk' && G.walking) ps = (G.face > 0 ? sp.pipWalk : sp.pipWalkL)[Math.floor(G.t * 9) % 4];
-      else if (feastOn && G.mode === 'feast') ps = G.feast.eatAnim > 0 ? sp.pipEat[1] : sp.pipEat[0];
-      else if (feastOn && G.mode === 'feastlost') ps = sp.pipSad;
-      else if (feastOn && G.mode === 'feastwon') ps = sp.pipCheer;
       else if (sc === 0 && v && (G.mode === 'play' || G.mode === 'count')) ps = v.eatAnim > 0 ? sp.pipEat[1] : sp.pipEat[0];
       else if (sc === 1 && v && (G.mode === 'play' || G.mode === 'count')) ps = v.stun > 0 ? sp.pipSad : v.duck > 0 ? sp.pipDuck : v.st === 'fight' ? sp.pipLean[v.lastDir < 0 ? 0 : v.lastDir > 0 ? 1 : (Math.floor(G.t * 4) % 2)] : v.st === 'finish' ? sp.pipReel : sp.pipFish;
       else if (sc === 2 && v && (G.mode === 'play' || G.mode === 'count')) ps = sp.pipIdle;
       else if (G.mode === 'won' || G.mode === 'done') ps = sp.pipCheer;
       else if (G.mode === 'lost') ps = sp.pipSad;
       else ps = G.face > 0 ? sp.pipIdle : flipCache(sp.pipIdle);
-      const bob = G.mode === 'won' || G.mode === 'done' || G.mode === 'feastwon' ? -Math.abs(Math.round(Math.sin(G.t * 10) * 3)) : 0;
+      const bob = G.mode === 'won' || G.mode === 'done' ? -Math.abs(Math.round(Math.sin(G.t * 10) * 3)) : 0;
       spr(cx, ps, pipSx, (G.mode === 'walk' ? Math.round(G.pipY) : gy) + bob);
       if (G.mode !== 'title' && sc < 4) drawWorld(true);
       if (sc === 3 && G.mode === 'santa') drawSanta();
