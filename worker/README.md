@@ -7,7 +7,7 @@ Cloudflare Worker, which keeps them in Cloudflare's KV storage. Only you can rea
 - You read them at `https://night-market-requests.<your-subdomain>.workers.dev/admin` (any user name, your password). Each request has **Mark done** and **Delete**; `/admin.json` gives the same list as JSON.
 - The button stays hidden until `requests_url` is set under `[mascot]` in `config.toml`.
 - **Pip's Adventure high scores** live here too: `GET /scores` (top 10) and `POST /scores` from the game. The `/admin` page lists the best 100 runs with a Delete button for anything that looks like cheating.
-- **Troll's Porridge Feast board** (v2.4): `GET /feast` (top 10) and `POST /feast` {name, ms, clicks}, the fastest time to a billion spoonfuls (10 minutes to 12 hours of play). It has its own section with Delete on `/admin`. The adventure board above is kept but the game no longer posts to it.
+- **Troll's Porridge Feast board** (v2.4): `GET /feast` (top 10) and `POST /feast` {name, ms, clicks}, the fastest time to a billion spoonfuls (5 minutes to 12 hours of play). It has its own section with Delete on `/admin`. The adventure board above is kept but the game no longer posts to it.
 
 ## One-time setup (about 10 minutes)
 

@@ -98,9 +98,9 @@ function clean(v, max, multiline) {
 
 // ---------- high scores (Pip's Adventure) ----------
 // One KV value, "board": the best 100 runs, fastest first. One read per view, one read + write per new score.
-// The feast board is the KV value "feast": a feast takes at least 10 minutes and the clock only runs while playing (saved runs resume).
+// The feast board is the KV value "feast": a feast takes at least 5 minutes and the clock only runs while playing (saved runs resume).
 const BOARD_MAX = 100, SCORES_PER_IP_PER_HOUR = 12, MIN_SPLIT = [5000, 30000, 10000], MAX_MS = 3600000;
-const FEAST_MIN_MS = 600000, FEAST_MAX_MS = 12 * 3600000, FEAST_MAX_CLICKS_PER_S = 16;
+const FEAST_MIN_MS = 300000, FEAST_MAX_MS = 12 * 3600000, FEAST_MAX_CLICKS_PER_S = 16;
 
 async function loadBoard(env, key = 'board') { try { return JSON.parse((await env.REQUESTS.get(key)) || '[]'); } catch { return []; } }
 const publicRow = r => (r.splits ? { name: r.name, ms: r.ms, coins: r.coins } : { name: r.name, ms: r.ms });
@@ -122,7 +122,7 @@ async function handleScores(req, env, key) {
   const ms = Math.round(+b.ms), splits = Array.isArray(b.splits) ? b.splits.slice(0, 3).map(x => Math.round(+x)) : [];
   const coins = Math.max(0, Math.min(5, Math.round(+b.coins) || 0)), clicks = Math.max(0, Math.round(+b.clicks) || 0);
   if (key === 'feast') {
-    // plausibility: at least 10 minutes, under 12 hours of play, and no faster clicking than the game allows
+    // plausibility: at least 5 minutes, under 12 hours of play, and no faster clicking than the game allows
     if (!(ms >= FEAST_MIN_MS && ms <= FEAST_MAX_MS) || clicks > ms / 1000 * FEAST_MAX_CLICKS_PER_S) return json({ ok: false, error: 'odd' }, 400, h);
   } else {
     // plausibility: three level times that add up to the total, each at least what a perfect run needs

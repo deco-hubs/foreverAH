@@ -880,6 +880,8 @@
 .pa-buy img{grid-row:1/3;width:30px;height:30px;image-rendering:pixelated;object-fit:contain}
 .pa-buy .nm{color:#ffe08a}.pa-buy .ow{grid-row:1/3;grid-column:3;font-size:1.6em;color:#cfc5ae}.pa-buy .ct{color:#3ee0a0;font-size:.9em}
 .pa-buy.no .ct{color:#f0918a}.pa-buy.no{opacity:.72}.pa-buy.lock{opacity:.45;cursor:default}
+.pa .pa-buy.best,.pa .pa-up.best{border-color:#3ee0a0;box-shadow:0 0 10px #3ee0a066}
+.pa-buy.best .nm::after,.pa-up.best b::after{content:" · Pip’s pick";color:#3ee0a0;font-size:.75em}
 .pa-buy:hover:not(.no):not(.lock),.pa-buy:focus-visible{border-color:#e2b048;background:#3a3018;outline:none}.pa-buy:active:not(.no){transform:translateY(2px)}
 .pa-ups{display:flex;flex-wrap:wrap;gap:5px}.pa-ups h4{width:100%}
 .pa-up{font:inherit;font-size:.95em;text-align:left;color:#f6efe2;background:#2a2416;border:2px solid #e2b048;border-radius:3px;padding:5px 7px;cursor:pointer;box-shadow:0 0 10px #e2b04855;touch-action:manipulation}
@@ -1053,7 +1055,7 @@
     walkHud(); setScore('');
     controls(`<button type="button" class="pa-btn big pa-arrow" data-hold="left" aria-label="Walk left">◀</button><button type="button" class="pa-btn big" data-hold="jump">Jump</button><button type="button" class="pa-btn big pa-arrow" data-hold="right" aria-label="Walk right">▶</button>${isTouch() ? '' : '<span><span class="pa-keys">A</span><span class="pa-keys">D</span> walk · <span class="pa-keys">W</span> jump</span>'}`);
     const intro = [
-      [{ who: '', text: "Pip is carrying his gold home from the Night Market. The shortcut goes through the forest… what could go wrong?" }, { who: '', text: 'Walk with A and D, jump with W. Five secret coins are hidden along the way…' }],
+      [{ who: '', text: "It’s Christmas Eve. Pip is carrying his gold home from the Night Market, and the shortcut goes through the forest… what could go wrong?" }, { who: '', text: 'Walk with A and D, jump with W. Five secret coins are hidden along the way…' }],
       [{ who: '', text: 'Past the forest, the path crosses a frozen lake under the northern lights. Someone is laughing out on the ice…' }],
       [{ who: '', text: 'The last stretch runs through a mountain tunnel. It smells of… goblin.' }],
       [{ who: '', text: 'Pip can see his house! The lanterns of the Night Market are still glowing.' }],
@@ -1075,7 +1077,7 @@
     const t = isTouch(), lv = G.scene;
     if (lv === 0) { transition(['', "Troll's Porridge Feast"], () => { setArena(true); feastHowto('adv'); }); return; }
     const txt = [
-      `<h3>Porridge duel</h3><p>Eat 100 spoonfuls before the troll does.</p><p>${t ? 'Tap the <b>EAT</b> button as fast as you can.' : 'Press <span class="pa-keys">X</span> as fast as you can. (Or tap the EAT button.)'}</p>`,
+      '',   // level 1 is the feast (feastHowto)
       `<h3>Ice fishing</h3><p>Catch 10 Stonescale Eels before the elves.</p><p>When the float dips and <b>!</b> appears, ${t ? 'tap <b>REEL</b>' : 'press <span class="pa-keys">Space</span>'} to hook the eel.</p><p><b>Tug-of-war:</b> pull the way the arrow points (${t ? '◀ ▶' : '<span class="pa-keys">A</span> <span class="pa-keys">D</span>'}). Pulling the wrong way strains the line, and it snaps if the line meter fills up. When the eel tires, mash ${t ? 'REEL' : '<span class="pa-keys">Space</span>'} to land it.</p><p><b>Mind the elves:</b> ${t ? 'tap Duck for snowballs, Shoo for eel thieves, and ◀ ▶ ◀ ▶ to untangle your line' : '<span class="pa-keys">S</span> ducks snowballs, <span class="pa-keys">W</span> shoos eel thieves, and ◀ ▶ ◀ ▶ untangles your line'}.</p>`,
       `<h3>Goblin bonk</h3><p>Bonk 30 goblins before they steal all 8 of Pip's coins.</p><p>${t ? 'Tap a goblin to bonk it with the magnifying glass.' : 'Click a goblin, or use <span class="pa-keys">Q</span><span class="pa-keys">W</span><span class="pa-keys">E</span><span class="pa-keys">R</span> / <span class="pa-keys">A</span><span class="pa-keys">S</span><span class="pa-keys">D</span><span class="pa-keys">F</span> for the holes.'}</p><p><b>Watch out for wooden decoys!</b> Bonking one costs a coin.</p>`,
     ][lv];
@@ -1088,18 +1090,17 @@
   }
   function levelControls() {
     const t = isTouch();
-    if (G.scene === 0) controls(`<button type="button" class="pa-btn big" data-tap="eat" style="min-width:200px">EAT!</button>${t ? '' : '<span>or press <span class="pa-keys">X</span></span>'}`);
-    else if (G.scene === 1) controls(`<span class="pa-ctx"></span><button type="button" class="pa-btn big pa-arrow" data-hold="left" aria-label="Pull left">◀</button><button type="button" class="pa-btn big" data-tap="reel" style="min-width:150px">REEL</button><button type="button" class="pa-btn big pa-arrow" data-hold="right" aria-label="Pull right">▶</button>${t ? '' : '<span><span class="pa-keys">Space</span> reel · <span class="pa-keys">A</span><span class="pa-keys">D</span> pull</span>'}`);
+    if (G.scene === 1) controls(`<span class="pa-ctx"></span><button type="button" class="pa-btn big pa-arrow" data-hold="left" aria-label="Pull left">◀</button><button type="button" class="pa-btn big" data-tap="reel" style="min-width:150px">REEL</button><button type="button" class="pa-btn big pa-arrow" data-hold="right" aria-label="Pull right">▶</button>${t ? '' : '<span><span class="pa-keys">Space</span> reel · <span class="pa-keys">A</span><span class="pa-keys">D</span> pull</span>'}`);
     else controls(`<span>${t ? 'Tap the goblins! Skip the wooden decoys.' : 'Click the goblins, or <span class="pa-keys">Q</span><span class="pa-keys">W</span><span class="pa-keys">E</span><span class="pa-keys">R</span> <span class="pa-keys">A</span><span class="pa-keys">S</span><span class="pa-keys">D</span><span class="pa-keys">F</span>. Skip the wooden decoys!'}</span>`);
   }
   function levelHud() { setHud(`Level ${G.scene + 1} · ${SCENES[G.scene].name}`, fmt(G.total)); }
   function winLevel() {
-    hideSays(); G.mode = 'won'; AU.sfx('win'); controls(''); toast(['You win!', 'Ten eels!', 'Goblins bonked!'][G.scene], 1600);
+    hideSays(); G.mode = 'won'; AU.sfx('win'); controls(''); toast(['', 'Ten eels!', 'Goblins bonked!'][G.scene], 1600);
     burst(G.pipX - G.cam, SCENES[G.scene].bg().ground - 30, 24, ['#ffe08a', '#f3c94a', '#3ee0a0']);
     setTimeout(() => {
       hideToast(); setScore('');
       const lines = [
-        [{ who: 'Troll', text: 'BURP. Fine, fine. Off you go, little fox. Mind the ice!' }],
+        null,   // level 1 is the feast (feastEnd)
         [{ who: 'Elf', text: 'Ten already? You fish like a polar bear!' }].concat(G.opts.eelPrice ? [{ who: 'Pip', text: `Ten Stonescale Eels… about ${gold(G.opts.eelPrice * 10)} at today's Night Market prices!` }] : []),
         [{ who: 'Goblins', text: 'Ouch! Ow! Run away, run away!' }],
       ][G.scene];
@@ -1109,7 +1110,7 @@
   }
   function loseLevel() {
     hideSays(); G.mode = 'lost'; AU.sfx('lose'); controls('');
-    const msg = ['The troll licks his bowl clean first!', 'The elves caught 10 eels first!', 'The goblins ran off with your coins!'][G.scene];
+    const msg = ['', 'The elves caught 10 eels first!', 'The goblins ran off with your coins!'][G.scene];
     setTimeout(() => showPanel(`<h3>Oh no!</h3><p>${msg}</p><p style="color:#8a7d60">Your time keeps running: ${fmt(G.total)}</p><div class="pa-row"><button type="button" class="pa-btn big" data-go="retry">Try again</button><button type="button" class="pa-btn ghost" data-go="quit">Quit</button></div>`), 900);
   }
   // secret cutscene: all five coins found → the God Santa Investor descends with his greetings
@@ -1137,11 +1138,11 @@
   const END_CUES = [
     [0.2, () => toast('Pip opens the door…', 2200, true)],
     [2.6, () => { G.pour = 2.2; say('kit', 'Wow! Look at all the coins!', 204, 78, 2200); }],
-    [5.0, () => say('fam', 'Welcome home, love. Porridge is ready!', 144, 66, 2600)],
+    [5.0, () => say('fam', 'Welcome home, love. The rice porridge is ready!', 144, 66, 2600)],
     [5.6, () => { G.eating = true; }],
     [6.4, () => toast('…with every single coin.', 2600, true)],
-    [8.0, () => say('pip', 'Best porridge in the whole forest!', 74, 70, 2400)],
-    [9.6, () => toast('And the whole family shared a big pot of porridge.', 3000, true)],
+    [8.0, () => say('pip', 'Best rice porridge in the whole forest!', 74, 70, 2400)],
+    [9.6, () => toast('And the whole family shared a big pot of Christmas rice porridge.', 3000, true)],
     [10.8, () => say('kit', G.blessed ? 'Is that a coin from the God Santa Investor?!' : 'Can we go on an adventure next time?', 228, 82, 2400)],
     [13.0, () => toast('The End', 0)],
     [15.5, () => finishEnding()],
@@ -1192,7 +1193,7 @@
   }
   function finish() {
     G.mode = 'done'; AU.sfx('fanfare'); controls(''); setScore('');
-    const rows = [['Porridge feast', G.splits[0]], ['Ice fishing', G.splits[1]], ['Goblin bonk', G.splits[2]]].filter(r => r[1] > 0).map(([n, ms]) => `<tr><td>${n}</td><td>${fmt(ms)}</td></tr>`).join('');
+    const rows = [['Porridge Feast', G.splits[0]], ['Ice fishing', G.splits[1]], ['Goblin bonk', G.splits[2]]].filter(r => r[1] > 0).map(([n, ms]) => `<tr><td>${n}</td><td>${fmt(ms)}</td></tr>`).join('');
     setTimeout(() => showPanel(`<h2>You made it!</h2><p>Pip is home with every coin${G.found >= SECRETS_TOTAL ? ', and all five secret coins' : ''}!</p>${rows ? `<table>${rows}</table>` : ''}
       <div class="pa-row"><button type="button" class="pa-btn big" data-go="play">Play again</button><button type="button" class="pa-btn" data-go="feast">The feast</button><button type="button" class="pa-btn ghost" data-go="title">Title</button></div>`), 600);
   }
@@ -1220,7 +1221,6 @@
   // ------------------------------------------------------------------ levels
   function initLevel(i) {
     const R = Math.random;
-    if (i === 0) G.lvl = { pip: 0, troll: 0, target: 100, rate: 4.2, burp: 0, nextBurp: 18 + R() * 10, eatAnim: 0, trollAnim: 0, trollFrame: 0 };
     if (i === 1) G.lvl = { pip: 0, elves: 0, target: 10, st: 'cast', t: 0, wait: 0, stam: 1, tension: 0, pull: 1, pullT: 1, grace: 0, fin: 0, diff: 0,
       elfNext: 9.6 + R() * 1.8, elfT: 0, elfCatch: 0, flying: [], chatT: 3 + R() * 2, chatCool: 0, said: {},
       misT: 8 + R() * 4, mis: null, stun: 0, duck: 0, lastDir: 0 };
@@ -1235,11 +1235,6 @@
     if (G.mode === 'feast') { if (what === 'eat' || what === 'act') feastEat(); return; }
     if (G.mode !== 'play') return;
     const v = G.lvl;
-    if (G.scene === 0 && (what === 'eat' || what === 'act')) {
-      if (v.pip >= v.target) return; v.pip++; v.eatAnim = 0.12; AU.sfx('nom');
-      if (Math.random() < 0.35) G.parts.push({ x: 150 + Math.random() * 6, y: 132, vx: (Math.random() - 0.5) * 30, vy: -40 - Math.random() * 30, life: 0.5, col: '#e6d8b0' });
-      if (v.pip >= v.target) endLevel(true);
-    }
     if (G.scene === 1) {
       const m = v.mis;
       if (what === 'duck' && m && m.k === 'snowball' && m.t > 0.25 && !v.stun) { v.duck = 0.8; AU.sfx('whiff'); return; }
@@ -1348,17 +1343,6 @@
   function updateLevel(dt) {
     const v = G.lvl, R = Math.random;
     G.total += dt * 1000; G.attemptMs += dt * 1000;
-    if (G.scene === 0) {
-      v.eatAnim = Math.max(0, v.eatAnim - dt);
-      if (v.burp > 0) v.burp -= dt;
-      else {
-        v.troll += v.rate * dt * (0.85 + R() * 0.3);
-        v.trollAnim += dt; if (v.trollAnim > 0.22) { v.trollAnim = 0; v.trollFrame ^= 1; if (v.trollFrame) AU.sfx('tnom'); }
-        if (v.troll >= v.nextBurp) { v.burp = 0.7; v.nextBurp += 22 + R() * 14; G.parts.push({ x: 236, y: 90, vx: -20, vy: -15, life: 0.9, col: '#9a8f7c', size: 3 }); }
-      }
-      setScore(`PIP <span style="color:#3ee0a0">${v.pip}</span>/100 &nbsp; TROLL <span style="color:#f0918a">${Math.floor(Math.min(100, v.troll))}</span>/100`);
-      if (v.troll >= v.target) endLevel(false);
-    }
     if (G.scene === 1) {
       v.t += dt;
       if (!v.mis) v.elfT += dt;   // the elves stop fishing while they make mischief
@@ -1530,7 +1514,7 @@
     G.feast = sv ? feastFrom(sv, from) : null;
     const k = t ? 'Tap <b>EAT</b>' : 'Click <b>EAT</b> or press <span class="pa-keys">X</span> / <span class="pa-keys">Space</span>';
     showPanel(`<h3>Troll's Porridge Feast</h3><p>Eat <b style="color:#ffe08a">1,000,000,000</b> spoonfuls of Christmas rice porridge before the troll does.</p>
-      <p style="font-size:.9em">${k} to eat. Spend porridge on helpers who eat for you${t ? '' : ' (keys <span class="pa-keys">1</span>–<span class="pa-keys">=</span>)'}. Each one costs more than the last, and spending never sets you back. Click the things that happen in the arena, and stop the troll’s tricks!</p>
+      <p style="font-size:.9em">${k} to eat. Spend porridge on helpers who eat for you${t ? '' : ' (keys <span class="pa-keys">1</span>–<span class="pa-keys">=</span>)'}. Each one costs more than the last, and spending never sets you back. <b style="color:#3ee0a0">Pip’s pick</b> marks the buy that pays for itself soonest. ${t ? 'Tap' : 'Click'} the things that happen in the arena, and stop the troll’s tricks!</p>
       <p style="font-size:.85em;color:#8a7d60">The troll has helpers too. The feast saves itself and pauses when you leave.</p>
       <div class="pa-foot"><div class="pa-row">${sv ? `<button type="button" class="pa-btn big" data-go="feast-resume">Resume · ${pct(sv.me.eaten)}% · ${fmt(sv.ms || 0)}</button><button type="button" class="pa-btn ghost" data-go="feast-new">Start over</button>` : '<button type="button" class="pa-btn big" data-go="feast-new">Start the feast!</button>'}</div>
       <div class="pa-row"><button type="button" class="pa-btn small" data-go="feast-board">Feast board</button>${from === 'menu' ? '<button type="button" class="pa-btn small ghost" data-go="title">Title</button>' : ''}</div></div>`);
@@ -1566,12 +1550,18 @@
     const me = F.me, R = shopRefs, r = fRate(me, HELPERS) * meMult(F);
     R.wallet.textContent = (me.wallet >= 1e7 ? nk(me.wallet) : nf(me.wallet)) + ' 🥣';
     R.rate.textContent = `+${nr(r)}/s · spoon ${nk(clickPow(me, F.butter > 0 ? BUTTER_X : 1))} per bite${F.frenzy > 0 ? ' · FRENZY ×3' : ''}${F.auroraT > 0 ? ' · AURORA ×2' : ''}${F.stinkT > 0 ? ' · STINK ×½' : ''}${F.butter > 0 ? ' · BUTTER' : ''}`;
+    // Pip's pick: whatever pays for itself soonest (cost ÷ extra porridge per second), counting the wait until you can afford it
+    const cur = Math.max(1, r), score = (c, gain) => c / Math.max(1e-9, gain) + Math.max(0, c - me.wallet) / cur;
+    let pick = null;
+    HELPERS.forEach((h, i) => { if (i && me.own[i] === 0 && me.eaten < h.cost * 0.4) return; const sc = score(hCost(h, me.own[i]), h.rate * fMult(me, i)); if (!pick || sc < pick.sc) pick = { sc, k: 'b' + i }; });
+    HELPERS.forEach((h, i) => FEAST_UPS.forEach(([need], j) => { if (me.own[i] >= need && !me.ups[i][j]) { const sc = score(uCost(h, j), me.own[i] * h.rate * fMult(me, i)); if (sc < pick.sc) pick = { sc, k: 'u' + i + ':' + j }; } }));
     let shown = 0;
     HELPERS.forEach((h, i) => {
       const b = R.buys[i], c = hCost(h, me.own[i]), seen = me.own[i] > 0 || me.eaten >= h.cost * 0.4 || i === 0, prevSeen = i === 0 || me.own[i - 1] > 0 || me.eaten >= HELPERS[i - 1].cost * 0.4;
       const vis = seen || (prevSeen && shown < i + 1);
       b.hidden = !vis; if (!vis) return; shown = i + 1;
       b.classList.toggle('lock', !seen); b.classList.toggle('no', seen && me.wallet < c);
+      b.classList.toggle('best', pick.k === 'b' + i);
       const nm = seen ? (h.short || h.name) : '???', ct = `${nk(c)} 🥣 · +${nr(h.rate * fMult(me, i))}/s`, ow = me.own[i] ? String(me.own[i]) : '';
       if (b._nm !== nm) { b._nm = nm; b.querySelector('.nm').textContent = nm; b.querySelector('img').style.visibility = seen ? 'visible' : 'hidden'; }
       if (b._ct !== ct) { b._ct = ct; b.querySelector('.ct').textContent = ct; }
@@ -1579,10 +1569,10 @@
     });
     let avail = []; HELPERS.forEach((h, i) => FEAST_UPS.forEach(([need], j) => { if (me.own[i] >= need && !me.ups[i][j]) avail.push([i, j]); }));
     avail = avail.sort((a, b) => uCost(HELPERS[a[0]], a[1]) - uCost(HELPERS[b[0]], b[1])).slice(0, 4);   // the four cheapest, so the list stays short
-    const key = avail.map(a => a.join(':')).join(',');
+    const key = avail.map(a => a.join(':')).join(',') + '|' + pick.k;
     if (key !== R.upKey) {
       R.upKey = key; R.ups.hidden = !avail.length;
-      R.ups.innerHTML = avail.length ? '<h4>Upgrades</h4>' + avail.map(([i, j]) => `<button type="button" class="pa-up" data-up="${i}:${j}" title="${esc(HELPERS[i].name)} eat twice as fast${i === 0 ? ', and so does your own spoon' : ''}"><b>${esc(HELPERS[i].ups[j])}</b><span>${esc(HELPERS[i].short || HELPERS[i].name)} ×2 · ${nk(uCost(HELPERS[i], j))} 🥣</span></button>`).join('') : '';
+      R.ups.innerHTML = avail.length ? '<h4>Upgrades</h4>' + avail.map(([i, j]) => `<button type="button" class="pa-up${pick.k === 'u' + i + ':' + j ? ' best' : ''}" data-up="${i}:${j}" title="${esc(HELPERS[i].name)} eat twice as fast${i === 0 ? ', and so does your own spoon' : ''}"><b>${esc(HELPERS[i].ups[j])}</b><span>${esc(HELPERS[i].short || HELPERS[i].name)} ×2 · ${nk(uCost(HELPERS[i], j))} 🥣</span></button>`).join('') : '';
     }
     R.ups.querySelectorAll('.pa-up').forEach(b => { const [i, j] = b.dataset.up.split(':').map(Number); b.classList.toggle('no', me.wallet < uCost(HELPERS[i], j)); });
     const tr = F.tr, rk = tr.own.join(',') + tr.ups.map(u => u.join('')).join('');
@@ -1647,21 +1637,22 @@
   function startEvent(F, kind) {
     const ev = { kind, t: 0 };
     if (kind === 'butter') { Object.assign(ev, { x: 80 + Math.random() * 480, y: -20 }); toast('Butter! Catch it!', 1600, true); }
-    if (kind === 'sled') { const d = Math.random() < 0.5 ? 1 : -1; Object.assign(ev, { d, x: d > 0 ? -30 : FW + 30, y: 75 + Math.random() * 54 }); toast('Elf sled! Click it!', 1600, true); AU.sfx('elf'); }
+    if (kind === 'sled') { const d = Math.random() < 0.5 ? 1 : -1; Object.assign(ev, { d, x: d > 0 ? -30 : FW + 30, y: 75 + Math.random() * 54 }); toast(`Elf sled! ${tapWord()} it!`, 1600, true); AU.sfx('elf'); }
     if (kind === 'magpie') { Object.assign(ev, { ph: 'in', x: -20, y: 160 }); toast('A magpie thief! Shoo it!', 1800, true); AU.sfx('whiff'); }
     if (kind === 'almond') {   // the Christmas almond: it peeks out of the porridge in three spots, then the troll gets it
       ev.spots = Array.from({ length: 3 }, (_, k) => ({ bowl: (k + (Math.random() < 0.5 ? 1 : 0)) % 2 ? 'me' : 'shared', u: Math.random() * 1.2 - 0.6 })); ev.i = 0; ev.ph = 'peek';
       toast('An almond is hidden in the porridge! Find it to win the marzipan pig!', 2400, true); AU.sfx('secret');
       say('troll', ['The almond! The marzipan pig is MINE this year!', 'Who hid the almond? I want that pig!'][Math.random() * 2 | 0], 560, 122, 2400);
     }
-    if (kind === 'stir') { Object.assign(ev, { hits: 0, need: 10 }); toast('Lumpy porridge! Stir your bowl 10×!', 2000, true); AU.sfx('bite'); }
+    if (kind === 'stir') { Object.assign(ev, { hits: 0, need: 10 }); toast(`Lumpy porridge! ${tapWord()} your bowl 10× to stir!`, 2000, true); AU.sfx('bite'); }
     if (kind === 'fisk') { Object.assign(ev, { ph: 'fly', hits: 0, need: 5 }); say('troll', ['Catch, little fox! LUTEFISK!', 'A gift for your bowl! HOHO!', 'Smell THIS!'][Math.random() * 3 | 0], 560, 122, 2200); AU.sfx('woosh'); }
     if (kind === 'aurora') { F.auroraT = 20; Object.assign(ev, { stars: [], made: 0 }); toast('Northern lights! Catch the stars!', 2000, true); AU.sfx('choir'); }
     if (kind === 'raid') { const n = 3 + (F.ms > 630000) + (F.ms > 1050000); ev.th = Array.from({ length: n }, (_, k) => ({ k, x: FW + 16 + k * 26, ph: 'in', t: 0, fled: false }));
-      say('troll', ['Go, my sneaky elves! Steal the fox’s porridge!', 'Elves! Raid that bowl!', 'Psst, elves… bring me HIS porridge!'][Math.random() * 3 | 0], 560, 122, 2400); toast('Elf raid! Click the thieves!', 1800); AU.sfx('elf'); }
-    if (kind === 'grab') { ev.off = 0; ev.pulls = 0; say('troll', ['MINE! The bowl is MINE!', 'Come to papa, porridge!', 'I think the bowl looks better over HERE!'][Math.random() * 3 | 0], 560, 122, 2400); toast('Bowl grab! Click to pull it back!', 2000); AU.sfx('creak'); }
+      say('troll', ['Go, my sneaky elves! Steal the fox’s porridge!', 'Elves! Raid that bowl!', 'Psst, elves… bring me HIS porridge!'][Math.random() * 3 | 0], 560, 122, 2400); toast(`Elf raid! ${tapWord()} the thieves!`, 1800); AU.sfx('elf'); }
+    if (kind === 'grab') { ev.off = 0; ev.pulls = 0; say('troll', ['MINE! The bowl is MINE!', 'Come to papa, porridge!', 'I think the bowl looks better over HERE!'][Math.random() * 3 | 0], 560, 122, 2400); toast(`Bowl grab! ${tapWord()} the bowl to pull it back!`, 2000); AU.sfx('creak'); }
     F.ev = ev;
   }
+  const tapWord = () => isTouch() ? 'Tap' : 'Click';
   function endEvent(F) { F.ev = null; F.evNext = (20 + Math.random() * 18) * EV_SPEED; }
   function updateEvents(F, dt) {
     ['butter', 'auroraT', 'stinkT', 'trollRush', 'trollStink', 'trollPig'].forEach(k => { if (F[k] > 0) F[k] = Math.max(0, F[k] - dt); });
@@ -1686,7 +1677,7 @@
     if (ev.kind === 'stir' && ev.t > 9) { if (ev.done) endEvent(F); else { toast('The lumps settled…', 1200); endEvent(F); } }
     if (ev.kind === 'stir' && ev.done && ev.t > 1.2) endEvent(F);
     if (ev.kind === 'fisk') {
-      if (ev.ph === 'fly' && ev.t > 1.1) { ev.ph = 'stuck'; ev.t = 0; F.stinkT = 25; AU.sfx('creak'); toast('Lutefisk! Click it 5×!', 2200); }
+      if (ev.ph === 'fly' && ev.t > 1.1) { ev.ph = 'stuck'; ev.t = 0; F.stinkT = 25; AU.sfx('creak'); toast(`Lutefisk! ${tapWord()} it 5×!`, 2200); }
       else if (ev.ph === 'stuck' && (ev.t > 25 || ev.hits >= ev.need)) { if (ev.hits >= ev.need) { ev.ph = 'back'; ev.t = 0; F.stinkT = 0; AU.sfx('woosh'); } else { F.stinkT = 0; endEvent(F); } }
       else if (ev.ph === 'back' && ev.t > 1.1) { F.trollStink = 12; say('troll', ['BLEURGH! My porridge!', 'Not the lutefisk! NOT THE LUTEFISK!', 'Ugh, the smell! Who did this?!'][Math.random() * 3 | 0], 560, 122, 2400); toast('Flung back at the troll!', 1800, true); AU.sfx('fanfare'); endEvent(F); }
     }
@@ -1862,7 +1853,7 @@
     if (won) {
       AU.sfx('win'); toast('A BILLION SPOONFULS!', 2200); burst(AR.pip[0], AR.pip[1] - 40, 40, ['#ffe08a', '#f3c94a', '#3ee0a0']);
       if (F.from === 'adv') { G.splits[0] = F.ms; G.total += F.ms; } else { G.total = F.ms; G.splits = [F.ms, 0, 0]; }
-      setTimeout(() => { hideToast(); talk([{ who: 'Troll', text: 'BUUURP. A whole BILLION? My Devils are stuffed, my bowl is overflowing and my Deniers deny everything.' }, { who: 'Troll', text: 'Fine, fine. You win, little fox. Off you go. Mind the ice!' }], feastResults); }, 2000);
+      setTimeout(() => { hideToast(); talk([{ who: 'Troll', text: 'BUUURP. A whole BILLION? My Devils are stuffed, my bowl is overflowing and my Deniers deny everything.' }, { who: 'Troll', text: F.from === 'adv' ? 'Fine, fine. You win, little fox. Off you go. Mind the ice!' : 'Fine, fine. You win, little fox. Merry Christmas!' }], feastResults); }, 2000);
     } else {
       AU.sfx('lose');
       setTimeout(() => showPanel(`<h3>Oh no!</h3><p>The troll’s bowl is full first!</p><p style="font-size:.9em">You ate <span style="color:#ffe08a">${nf(F.me.eaten)}</span> spoonfuls in ${fmt(F.ms)}.</p>
@@ -1902,9 +1893,9 @@
   function feastContinue() { hidePanel(); const n = 1; transition([`Level ${n + 1}`, SCENES[n].name], () => { setArena(false); beginScene(n); }); }
   function feastExit() { if (G.feast && !G.feast.over && G.mode === 'feast') feastSave(); setFeastLayout(false); setArena(false); }
 
-  // ------------------------------------------------------------------ the feast arena (480x270: half again as roomy as the levels)
+  // ------------------------------------------------------------------ the feast arena (640x360: twice as roomy as the levels)
   // A night clearing strung with lanterns. One giant shared bowl of porridge in the middle: Pip (left) and the troll (right)
-  // race to move it into their own community bowls, and every helper they hire runs, flies or floats back and forth with scoops.
+  // race to carry it to their own community bowls, and every helper they hire runs, flies or floats back and forth with scoops.
   const FW = 640, FH = 360, FZ = 4 / 3;   // the feast arena; the background is painted at 480x270 and scaled by FZ
   const AR = { pip: [206, 342], troll: [584, 266], bowl: [322, 350], home: { me: [86, 346], tr: [552, 348] },
     rimL: 246, rimR: 398 };   // the bowl's outer edges, where ground helpers dip their scoops
@@ -2161,7 +2152,7 @@
     if (G.mode === 'feast' && '1234567890-='.includes(k) && k.length === 1) { feastBuy('1234567890-='.indexOf(k)); return; }
     if (G.mode === 'feast' && lk === 'g') { grabGold(); return; }
     if (lk === 'x') press(G.scene === 1 ? 'reel' : 'eat');
-    if (k === ' ') { G.keys.act = true; press(G.scene === 0 ? 'eat' : 'act'); }
+    if (k === ' ') { G.keys.act = true; press('act'); }
     if (G.scene === 2 && G.mode === 'play') { const m = { q: 0, w: 1, e: 2, r: 3, a: 4, s: 5, d: 6, f: 7, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6, '8': 7 }[k.toLowerCase()]; if (m !== undefined) press('hole' + m); }
   }
   function onKeyUp(e) {
@@ -2327,16 +2318,10 @@
     else {
       const sc = G.scene, v = G.lvl;
       if (sc === 0) {
-        const tx = wx(556), tf = !v ? sp.troll.down : G.mode === 'won' ? sp.troll.sad : G.mode === 'lost' ? sp.troll.happy : (G.mode === 'play' && v.burp <= 0 && v.trollFrame) ? sp.troll.up : sp.troll.down;
-        spr(cx, tf, tx, gy + 2);
-        const bbx = Math.round(tx - 46); stump(bbx, gy, 18, 12); spr(cx, sp.bigBowl, bbx, gy - 11);
-        porridge(bbx, gy - 11 - 11, 22, v ? 1 - v.troll / 100 : 1);
-        const pbx = Math.round(wx(462)); stump(pbx, gy, 12, 9); spr(cx, sp.bowl, pbx, gy - 8);
-        porridge(pbx, gy - 8 - 7, 12, v ? 1 - v.pip / 100 : 1);
-        if (v && (G.mode === 'play' || G.mode === 'count')) {
-          bar(pipSx - 16, gy - 50, 32, v.pip / 100, '#3ee0a0'); bar(tx - 20, gy - 104, 40, Math.min(1, v.troll / 100), '#f0918a');
-          if (v.burp > 0) txt('BURP!', tx - 32, gy - 82, '#f6efe2');
-        }
+        const tx = wx(556);   // the troll waits at the end of the forest path with his bowl; the feast itself has its own arena
+        spr(cx, sp.troll.down, tx, gy + 2);
+        const bbx = Math.round(tx - 46); stump(bbx, gy, 18, 12); spr(cx, sp.bigBowl, bbx, gy - 11); porridge(bbx, gy - 11 - 11, 22, 1);
+        const pbx = Math.round(wx(462)); stump(pbx, gy, 12, 9); spr(cx, sp.bowl, pbx, gy - 8); porridge(pbx, gy - 8 - 7, 12, 1);
       }
       if (sc === 1) {
         const holeX = wx(448), eh = wx(566);
@@ -2375,7 +2360,6 @@
       let ps;
       if (G.mode === 'walk' && !G.onGround) ps = G.face > 0 ? sp.pipJump : sp.pipJumpL;
       else if (G.mode === 'walk' && G.walking) ps = (G.face > 0 ? sp.pipWalk : sp.pipWalkL)[Math.floor(G.t * 9) % 4];
-      else if (sc === 0 && v && (G.mode === 'play' || G.mode === 'count')) ps = v.eatAnim > 0 ? sp.pipEat[1] : sp.pipEat[0];
       else if (sc === 1 && v && (G.mode === 'play' || G.mode === 'count')) ps = v.stun > 0 ? sp.pipSad : v.duck > 0 ? sp.pipDuck : v.st === 'fight' ? sp.pipLean[v.lastDir < 0 ? 0 : v.lastDir > 0 ? 1 : (Math.floor(G.t * 4) % 2)] : v.st === 'finish' ? sp.pipReel : sp.pipFish;
       else if (sc === 2 && v && (G.mode === 'play' || G.mode === 'count')) ps = sp.pipIdle;
       else if (G.mode === 'won' || G.mode === 'done') ps = sp.pipCheer;
@@ -2470,5 +2454,6 @@
     hideTalk(); hidePanel(); if (G.opts.onClose) G.opts.onClose();
   }
   global.PipAdventure = { open, close };
-  const debugHooks = { _G: G, _W: WORLD, _press: press, _trollStep: trollStep, _feastNew: feastNew, _HELPERS: HELPERS, _TROLL: TROLL_HELPERS, _event: k => startEvent(G.feast, k), _fiskPos: () => fiskPos(G.feast), _almondPos: () => almondPos(G.feast), _homeBox: homeBox, _win: () => { if (G.mode === 'play') endLevel(true); } };
+  const debugHooks = { _G: G, _W: WORLD, _press: press, _trollStep: trollStep, _feastNew: feastNew, _HELPERS: HELPERS, _TROLL: TROLL_HELPERS, _event: k => startEvent(G.feast, k), _fiskPos: () => fiskPos(G.feast), _almondPos: () => almondPos(G.feast), _homeBox: homeBox, _raidY: raidY, _AR: AR, _buy: i => feastBuy(i), _buyUp: (i, j) => feastBuyUp(i, j), _talkNext: () => advanceTalk(), _click: (x, y) => { const F = G.feast; return !!(F && !F.cameo && eventClick(F, x, y)); },
+    _tick: (sec, step) => { const st = step || 0.05; for (let k = 0; k < sec / st; k++) { if (!G.paused) update(st); } }, _hCost: hCost, _uCost: uCost, _fRate: fRate, _clickPow: clickPow, _win: () => { if (G.mode === 'play') endLevel(true); } };
 })(window);
