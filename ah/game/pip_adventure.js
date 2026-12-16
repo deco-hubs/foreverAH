@@ -391,8 +391,8 @@
   }
   function miniSanta() { return pixelize(40, 44, c => { c.scale(0.43, 0.43); santaVec(c); }, { post: c => { px(c, 17, 14, '#1a1410'); px(c, 21, 14, '#1a1410'); }, ax: 20, ay: 43 }); }
   function goldBowl() {
-    return pixelize(18, 10, c => { c.fillStyle = '#e2b048'; c.beginPath(); c.ellipse(9, 3, 8.4, 2.2, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(0.6, 3); c.quadraticCurveTo(9, 15, 17.4, 3); c.fill();
-      E(c, 9, 2.8, 7, 1.5, '#ffe08a'); E(c, 9, 1.6, 3.4, 1.6, '#fff3b8'); c.fillStyle = '#9c6d16'; c.fillRect(2, 5, 14, 0.9); }, { post: c => { px(c, 5, 7, '#ffffff'); }, ax: 9, ay: 9 });
+    return pixelize(27, 15, c => { c.scale(1.5, 1.5); c.fillStyle = '#e2b048'; c.beginPath(); c.ellipse(9, 3, 8.4, 2.2, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(0.6, 3); c.quadraticCurveTo(9, 15, 17.4, 3); c.fill();
+      E(c, 9, 2.8, 7, 1.5, '#ffe08a'); E(c, 9, 1.6, 3.4, 1.6, '#fff3b8'); c.fillStyle = '#9c6d16'; c.fillRect(2, 5, 14, 0.9); }, { post: c => { px(c, 8, 10, '#ffffff'); px(c, 9, 10, '#ffffff'); }, ax: 13.5, ay: 14 });
   }
 
   // ------------------------------------------------------------------ backgrounds (320x180, tiling)
@@ -1460,7 +1460,7 @@
     const F = G.feast, now = performance.now();
     F.taps = F.taps.filter(x => now - x < 1000); if (F.taps.length >= CLICKS_PER_S) return; F.taps.push(now);
     const n = clickPow(F.me); F.me.eaten += n; F.me.wallet += n; F.clicks++; F.eatAnim = 0.12; AU.sfx('nom');
-    if (Math.random() < 0.35) G.parts.push({ x: AR.pipBowl[0] - 3 + Math.random() * 6, y: AR.pipBowl[1] - 18, vx: (Math.random() - 0.5) * 30, vy: -40 - Math.random() * 30, life: 0.5, col: '#e6d8b0' });
+    if (Math.random() < 0.35) G.parts.push({ x: AR.pipBowl[0] - 3 + Math.random() * 6, y: AR.pipBowl[1] - 30, vx: (Math.random() - 0.5) * 30, vy: -40 - Math.random() * 30, life: 0.5, col: '#e6d8b0' });
   }
   function grabGold() {
     const F = G.feast, g = F.gold; if (!g) return; F.gold = null; F.goldNext = 85 + Math.random() * 60;
@@ -1567,7 +1567,7 @@
   // A night clearing strung with lanterns. Pip's banquet on the left, the troll's on the right, a race board in the middle.
   // Each side has a back table and a middle table (helpers stand behind them) and a front row on the grass.
   const FW = 480, FH = 270;
-  const AR = { pip: [150, 252], pipBowl: [178, 252], troll: [424, 258], trollBowl: [350, 252],
+  const AR = { pip: [134, 252], pipBowl: [188, 252], troll: [426, 258], trollBowl: [340, 254],
     tables: [[54, 158, 152], [34, 198, 166], [274, 158, 150], [262, 198, 112]] };   // [x, cloth top y, width]
   const LANTERNS = Array.from({ length: 15 }, (_, i) => { const x = 16 + i * 32, u = x / FW; return [x, 30 + Math.sin(u * Math.PI) * 24]; });
   function buildArena() {
@@ -1598,10 +1598,33 @@
   }
   function tableSprite(w) {   // a long banquet table: white cloth, red drape, bowls of porridge on top
     return pixelize(w, 17, c => {
-      for (let x = 10; x < w - 6; x += 24) { E(c, x + 2, 3.2, 4, 1.4, '#e6d8b0'); c.fillStyle = '#8a5c34'; c.beginPath(); c.moveTo(x - 2.4, 3.2); c.quadraticCurveTo(x + 2, 7.4, x + 6.4, 3.2); c.fill(); }
+      for (let x = 10; x < w - 8; x += 24) { E(c, x + 2, 1.6, 5, 1.6, '#e6d8b0'); c.fillStyle = '#8a5c34'; c.beginPath(); c.moveTo(x - 4.4, 1.8); c.quadraticCurveTo(x + 2, 9, x + 8.4, 1.8); c.fill(); }
       c.fillStyle = '#f6efe2'; c.fillRect(0, 4, w, 3); c.fillStyle = '#c8352e'; c.fillRect(0, 7, w, 6); c.fillStyle = '#f6f2ea'; c.fillRect(0, 9, w, 1);
       c.fillStyle = '#5a3b24'; c.fillRect(3, 13, 3, 4); c.fillRect(w - 6, 13, 3, 4); c.fillRect(w / 2 - 1.5, 13, 3, 4);
     }, { ax: 0, ay: 4 });
+  }
+  function deepBowl(w, d) {   // a big wooden bowl in two layers: the dark inside (back) and the body with its rim (front, open in the middle)
+    const ry = Math.round(w * 0.14), cyy = ry + 1, H = cyy + d + 2;
+    const back = pixelize(w, H, c => { E(c, w / 2, cyy, w / 2 - 0.5, ry, '#5a3b24'); E(c, w / 2, cyy + 1, w / 2 - 3, ry - 1.4, '#3a2a1e'); }, { ax: w / 2, ay: H, outline: false });
+    const front = pixelize(w, H, c => {
+      c.fillStyle = '#8a5c34'; c.beginPath(); c.moveTo(0.5, cyy); c.bezierCurveTo(1.5, cyy + d * 1.3, w - 1.5, cyy + d * 1.3, w - 0.5, cyy); c.closePath(); c.fill();
+      c.fillStyle = '#6b4a2a'; c.fillRect(w / 2 - w * 0.2, cyy + d - 0.5, w * 0.4, 2.5); c.fillRect(3, cyy + d * 0.42, w - 6, 1.4);
+      c.fillStyle = '#a0522d'; c.fillRect(w * 0.16, cyy + d * 0.18, 2.4, d * 0.3);
+      E(c, w / 2, cyy, w / 2 - 0.5, ry, '#a0522d');
+      c.globalCompositeOperation = 'destination-out'; E(c, w / 2, cyy, w / 2 - 2.6, ry - 1.6, '#000'); c.globalCompositeOperation = 'source-over';
+    }, { ax: w / 2, ay: H });
+    return { back, front, w, ry, cyy, H };
+  }
+  function bigBowl(b, bx, by, left) {   // bowl b at (bx, by = its foot), porridge filled to `left` (1 = full, 0 = licked clean)
+    spr(cx, b.back, bx, by);
+    left = Math.max(0, Math.min(1, left));
+    if (left > 0) {
+      const oy = by - b.H + b.cyy + 1, rx = b.w / 2 - 3.5, ry = b.ry - 1.8, top = Math.ceil(oy - ry), sy = Math.round(top + (1 - left) * 2 * ry * 0.92);
+      for (let y = sy; y <= oy + ry; y++) { const f = (y - oy) / ry, hw = Math.floor(rx * Math.sqrt(Math.max(0, 1 - f * f))); if (hw > 0) rect(bx - hw, y, hw * 2, 1, y === sy ? '#f6efe2' : y === sy + 1 ? '#e6d8b0' : y > oy + ry * 0.4 ? '#d2c294' : '#e6d8b0'); }
+      if (left > 0.85) { for (let k = 1; k <= 3; k++) { const hw = Math.round(rx * (0.75 - k * 0.17)); rect(bx - hw, sy - k, hw * 2, 1, k === 3 ? '#f6efe2' : '#e6d8b0'); } rect(bx - 3, sy - 5, 6, 2, '#f3c94a'); rect(bx - 3, sy - 5, 6, 1, '#ffe08a'); }
+      if (Math.random() < 0.05) G.parts.push({ x: bx + (Math.random() - 0.5) * rx, y: sy - 3, vx: (Math.random() - 0.5) * 4, vy: -10, g: -3, life: 1.2, col: '#d9e2e8' });
+    }
+    spr(cx, b.front, bx, by);
   }
   function setArena(on) {
     if (!cv || !!G.arena === !!on) return;
@@ -1610,7 +1633,7 @@
   }
   function renderArena() {
     const sp = buildSprites(), A = buildArena();
-    if (!sp.tables) sp.tables = AR.tables.map(([, , w]) => tableSprite(w));
+    if (!sp.tables) { sp.tables = AR.tables.map(([, , w]) => tableSprite(w)); sp.pipBig = deepBowl(44, 14); sp.trollBig = deepBowl(68, 20); }
     cx.save();
     if (G.shake > 0) cx.translate(Math.round((Math.random() - 0.5) * 3), Math.round((Math.random() - 0.5) * 3));
     cx.drawImage(A.img, 0, 0);
@@ -1651,24 +1674,24 @@
     const won = G.mode === 'feastwon', lost = G.mode === 'feastlost';
     spr(cx, won ? sp.troll.sad : lost ? sp.troll.happy : G.mode === 'feast' && F && F.trollFrame ? sp.troll.up : sp.troll.down, AR.troll[0], AR.troll[1]);
     const [tbx, tby] = AR.trollBowl, [pbx, pby] = AR.pipBowl;
-    stump(tbx, tby, 18, 12); spr(cx, sp.bigBowl, tbx, tby - 11); porridge(tbx, tby - 22, 22, 1 - tf);
-    stump(pbx, pby, 12, 9); spr(cx, sp.bowl, pbx, pby - 8); porridge(pbx, pby - 15, 12, 1 - pf);
+    stump(tbx, tby, 44, 12); bigBowl(sp.trollBig, tbx, tby - 11, 1 - tf);
+    stump(pbx, pby, 30, 9); bigBowl(sp.pipBig, pbx, pby - 8, 1 - pf);
     row(fs.me[1], me.own[1], 7, 18, 16, 253);
     let ps = sp.pipEat[0];
     if (G.mode === 'feast' && F) ps = F.eatAnim > 0 ? sp.pipEat[1] : sp.pipEat[0]; else if (lost) ps = sp.pipSad; else if (won) ps = sp.pipCheer;
     spr(cx, ps, AR.pip[0], AR.pip[1] - (won ? Math.abs(Math.round(Math.sin(t * 10) * 3)) : 0));
     // flyers: spoons around Pip's bowl, devils around the troll's, demons and Santa in the sky
     const ns = Math.min(me.own[0], 8);
-    for (let k = 0; k < ns; k++) { const a = t * 2.2 + k * TAU / ns, rr = k % 2 ? 20 : 14; spr(cx, fs.me[0][Math.sin(a * 2) > 0 ? 1 : 0], pbx + Math.cos(a) * rr, pby - 24 + Math.sin(a) * 5 - Math.abs(Math.sin(a * 2)) * 6); }
+    for (let k = 0; k < ns; k++) { const a = t * 2.2 + k * TAU / ns, rr = k % 2 ? 20 : 14; spr(cx, fs.me[0][Math.sin(a * 2) > 0 ? 1 : 0], pbx + Math.cos(a) * (rr + 8), pby - 30 + Math.sin(a) * 5 - Math.abs(Math.sin(a * 2)) * 6); }
     const nd = Math.min(tr.own[0], 8);
-    for (let k = 0; k < nd; k++) { const a = -t * 1.8 + k * TAU / nd, rr = k % 2 ? 30 : 18; spr(cx, fs.tr[0][Math.floor(t * 8 + k) % 2], 300 + Math.cos(a) * rr, 238 + Math.sin(a) * 7 - Math.abs(Math.sin(a * 3)) * 4); }
+    for (let k = 0; k < nd; k++) { const a = -t * 1.8 + k * TAU / nd, rr = k % 2 ? 30 : 18; spr(cx, fs.tr[0][Math.floor(t * 8 + k) % 2], 282 + Math.cos(a) * rr * 0.7, 240 + Math.sin(a) * 7 - Math.abs(Math.sin(a * 3)) * 4); }
     for (let k = 0; k < Math.min(tr.own[4], 3); k++) spr(cx, flipCache(fr(k, fs.tr[4])), 440 - k * 44, 108 + k * 6 + Math.round(Math.sin(t * 1.6 + k) * 3));
     if (me.own[6] && !(F && F.cameo)) spr(cx, fs.me[6][0], 128, 102 + Math.round(Math.sin(t * 1.4) * 2));
     if (F && F.cameo) spr(cx, fs.me[6][0], 128, Math.round(F.cameo.y));
     // golden bowl
     if (F && F.gold && (F.gold.t < 7 || Math.floor(t * 8) % 2)) {
-      const g = F.gold, gl = 0.3 + Math.sin(t * 6) * 0.15, cy = g.y - 5;
-      for (const [rr, a] of [[14, gl * 0.5], [10, gl]]) { cx.globalAlpha = a; for (let dy = -rr; dy <= rr; dy++) { const hw = Math.round(Math.sqrt(rr * rr - dy * dy)); rect(g.x - hw, cy + dy, hw * 2, 1, '#ffe08a'); } }
+      const g = F.gold, gl = 0.3 + Math.sin(t * 6) * 0.15, cy = g.y - 7;
+      for (const [rr, a] of [[20, gl * 0.5], [14, gl]]) { cx.globalAlpha = a; for (let dy = -rr; dy <= rr; dy++) { const hw = Math.round(Math.sqrt(rr * rr - dy * dy)); rect(g.x - hw, cy + dy, hw * 2, 1, '#ffe08a'); } }
       cx.globalAlpha = 1;
       spr(cx, fs.gold, g.x, g.y + Math.round(Math.sin(t * 4) * 2)); if (Math.random() < 0.2) G.parts.push({ x: g.x + (Math.random() - 0.5) * 20, y: g.y - 6, vx: 0, vy: -10, g: 0, life: 0.5, col: '#fff3b8' });
     }
@@ -1718,7 +1741,7 @@
     e.preventDefault(); AU.init();
     if (G.talk) { advanceTalk(); return; }
     const [x, y] = gamePos(e); G.pointer = [x, y];
-    if (G.mode === 'feast' && !G.paused) { const g = G.feast.gold; if (g && Math.abs(x - g.x) < 16 && y > g.y - 18 && y < g.y + 8) grabGold(); else feastEat(); return; }
+    if (G.mode === 'feast' && !G.paused) { const g = G.feast.gold; if (g && Math.abs(x - g.x) < 20 && y > g.y - 26 && y < g.y + 10) grabGold(); else feastEat(); return; }
     if (G.mode !== 'play') return;
     if (G.scene === 1) {
       const m = G.lvl.mis; if (m && m.k === 'thief' && !m.flee && Math.abs(x - m.x) < 16) { shooThief(); return; }
