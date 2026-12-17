@@ -4,8 +4,10 @@
 //   GET  /admin     the list of requests, behind a password (browser login box; any user name)
 //   POST /admin     mark a request done / not done, or delete it (same password)
 //   GET  /admin.json  the same list as JSON
-//   GET  /scores    Pip's Adventure high scores {top: [{name, ms, coins}]}
+//   GET  /scores    Pip's Adventure high scores {top: [{name, ms, coins}]} (v2.3 board; the game no longer posts here)
 //   POST /scores    {name, ms, splits: [3 level times], coins}  → {ok, rank, top}
+//   GET  /feast     Troll's Porridge Feast board (v2.4): fastest to a billion spoonfuls {top: [{name, ms}]}
+//   POST /feast     {name, ms, clicks?}  → {ok, rank, top}
 //
 // Storage: one KV namespace (binding REQUESTS). Keys: r:<ISO time>:<random> = the request,
 // rl:<hashed IP>:<hour> and day:<date> = spam counters that expire on their own.
@@ -19,7 +21,8 @@ export default {
     const url = new URL(req.url);
     try {
       if (url.pathname === '/request') return await handleRequest(req, env);
-      if (url.pathname === '/scores') return await handleScores(req, env);
+      if (url.pathname === '/scores') return await handleScores(req, env, 'board');
+      if (url.pathname === '/feast') return await handleScores(req, env, 'feast');
       if (url.pathname === '/admin' || url.pathname === '/admin.json') return await handleAdmin(req, env, url);
       if (url.pathname === '/') return new Response("Pip's request box is open.\n", { headers: { 'content-type': 'text/plain; charset=utf-8' } });
       return new Response('Not found\n', { status: 404 });
@@ -95,16 +98,18 @@ function clean(v, max, multiline) {
 
 // ---------- high scores (Pip's Adventure) ----------
 // One KV value, "board": the best 100 runs, fastest first. One read per view, one read + write per new score.
+// The feast board is the KV value "feast": a feast takes at least 5 minutes and the clock only runs while playing (saved runs resume).
 const BOARD_MAX = 100, SCORES_PER_IP_PER_HOUR = 12, MIN_SPLIT = [5000, 30000, 10000], MAX_MS = 3600000;
+const FEAST_MIN_MS = 300000, FEAST_MAX_MS = 12 * 3600000, FEAST_MAX_CLICKS_PER_S = 16;
 
-async function loadBoard(env) { try { return JSON.parse((await env.REQUESTS.get('board')) || '[]'); } catch { return []; } }
-const publicRow = r => ({ name: r.name, ms: r.ms, coins: r.coins });
+async function loadBoard(env, key = 'board') { try { return JSON.parse((await env.REQUESTS.get(key)) || '[]'); } catch { return []; } }
+const publicRow = r => (r.splits ? { name: r.name, ms: r.ms, coins: r.coins } : { name: r.name, ms: r.ms });
 
-async function handleScores(req, env) {
+async function handleScores(req, env, key) {
   const h = cors(req, env);
   if (req.method === 'OPTIONS') return h['Access-Control-Allow-Origin'] ? new Response(null, { status: 204, headers: h }) : json({ ok: false, error: 'origin' }, 403);
   if (req.method === 'GET') {
-    const board = await loadBoard(env);
+    const board = await loadBoard(env, key);
     return json({ top: board.slice(0, 10).map(publicRow) }, 200, { ...h, 'Cache-Control': 'no-store' });
   }
   if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405, h);
@@ -115,10 +120,15 @@ async function handleScores(req, env) {
   const name = clean(b && b.name, 16, false).replace(/[^\p{L}\p{N} ._'!-]/gu, '').trim();
   if (name.length < 2) return json({ ok: false, error: 'name' }, 400, h);
   const ms = Math.round(+b.ms), splits = Array.isArray(b.splits) ? b.splits.slice(0, 3).map(x => Math.round(+x)) : [];
-  const coins = Math.max(0, Math.min(5, Math.round(+b.coins) || 0));
-  // plausibility: three level times that add up to the total, each at least what a perfect run needs
-  const sum = splits.reduce((a, x) => a + x, 0);
-  if (!(ms > 0 && ms <= MAX_MS) || splits.length !== 3 || splits.some((x, i) => !(x >= MIN_SPLIT[i])) || Math.abs(sum - ms) > 2000) return json({ ok: false, error: 'odd' }, 400, h);
+  const coins = Math.max(0, Math.min(5, Math.round(+b.coins) || 0)), clicks = Math.max(0, Math.round(+b.clicks) || 0);
+  if (key === 'feast') {
+    // plausibility: at least 5 minutes, under 12 hours of play, and no faster clicking than the game allows
+    if (!(ms >= FEAST_MIN_MS && ms <= FEAST_MAX_MS) || clicks > ms / 1000 * FEAST_MAX_CLICKS_PER_S) return json({ ok: false, error: 'odd' }, 400, h);
+  } else {
+    // plausibility: three level times that add up to the total, each at least what a perfect run needs
+    const sum = splits.reduce((a, x) => a + x, 0);
+    if (!(ms > 0 && ms <= MAX_MS) || splits.length !== 3 || splits.some((x, i) => !(x >= MIN_SPLIT[i])) || Math.abs(sum - ms) > 2000) return json({ ok: false, error: 'odd' }, 400, h);
+  }
 
   const iso = new Date().toISOString(), hour = iso.slice(0, 13);
   const who = (await sha256(`${req.headers.get('CF-Connecting-IP') || 'unknown'}|${iso.slice(0, 10)}|${env.ADMIN_PASSWORD || ''}`)).slice(0, 24);
@@ -126,11 +136,11 @@ async function handleScores(req, env) {
   if (n >= SCORES_PER_IP_PER_HOUR) return json({ ok: false, error: 'slow_down' }, 429, h);
   await env.REQUESTS.put(rlKey, String(n + 1), { expirationTtl: 3700 });
 
-  const board = await loadBoard(env);
-  const row = { id: randomId(), name, ms, coins, splits, t: iso };
+  const board = await loadBoard(env, key);
+  const row = key === 'feast' ? { id: randomId(), name, ms, clicks, t: iso } : { id: randomId(), name, ms, coins, splits, t: iso };
   board.push(row); board.sort((a, c) => a.ms - c.ms || a.t.localeCompare(c.t));
   const rank = board.indexOf(row) + 1;
-  if (rank <= BOARD_MAX) await env.REQUESTS.put('board', JSON.stringify(board.slice(0, BOARD_MAX)));
+  if (rank <= BOARD_MAX) await env.REQUESTS.put(key, JSON.stringify(board.slice(0, BOARD_MAX)));
   return json({ ok: true, rank, top: board.slice(0, 10).map(publicRow) }, 200, h);
 }
 
@@ -148,6 +158,7 @@ async function handleAdmin(req, env, url) {
     const form = await req.formData();
     const key = String(form.get('key') || ''), action = String(form.get('action') || '');
     if (action === 'delscore') { const board = (await loadBoard(env)).filter(r => r.id !== key); await env.REQUESTS.put('board', JSON.stringify(board)); }
+    else if (action === 'delfeast') { const board = (await loadBoard(env, 'feast')).filter(r => r.id !== key); await env.REQUESTS.put('feast', JSON.stringify(board)); }
     else if (key.startsWith('r:')) {
       if (action === 'delete') await env.REQUESTS.delete(key);
       else if (action === 'done' || action === 'undone') {
@@ -161,7 +172,7 @@ async function handleAdmin(req, env, url) {
 
   const items = await loadAll(env);
   if (url.pathname === '/admin.json') return json(items, 200, { 'Cache-Control': 'no-store' });
-  return new Response(adminPage(items, await loadBoard(env)), { headers: { 'content-type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+  return new Response(adminPage(items, await loadBoard(env), await loadBoard(env, 'feast')), { headers: { 'content-type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
     'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'" } });
 }
 
@@ -203,7 +214,7 @@ async function loadAll(env) {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const fmtMs = ms => { const s = ms / 1000, m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
-function adminPage(items, board) {
+function adminPage(items, board, feast) {
   const open = items.filter(r => !r.done).length;
   const rows = items.map(r => `<li class="${r.done ? 'done' : ''}">
   <div class="meta">${esc(r.t.slice(0, 16).replace('T', ' '))} UTC · ${r.name ? esc(r.name) : '<i>no name</i>'}${r.page ? ` · from <code>${esc(r.page)}</code>` : ''}</div>
@@ -223,8 +234,13 @@ button.del { border-color:#7a3a2a; color:#f0a890; background:#24150f; } code { c
 </style></head><body><main><h1>Pip's request box</h1>
 <p class="sub">${open} open, ${items.length - open} done. Newest first. <a href="/admin.json" style="color:#bfe4f7">JSON</a></p>
 ${items.length ? `<ul>${rows}</ul>` : '<p>No requests yet.</p>'}
-<h2 style="font-family:Georgia,serif;color:#e2b048;margin:28px 0 8px">Pip's Adventure high scores</h2>
-<p class="sub">${board.length} runs kept (best ${BOARD_MAX}). Delete one if it looks like cheating.</p>
+<h2 style="font-family:Georgia,serif;color:#e2b048;margin:28px 0 8px">Troll's Porridge Feast board</h2>
+<p class="sub">${feast.length} feasts kept (best ${BOARD_MAX}), fastest to a billion spoonfuls. Delete one if it looks like cheating.</p>
+${feast.length ? `<ul>${feast.map((r, i) => `<li><div class="meta">#${i + 1} · ${esc(r.t.slice(0, 16).replace('T', ' '))} UTC · ${r.clicks || 0} clicks</div>
+  <div class="text"><b>${esc(r.name)}</b> · ${fmtMs(r.ms)}</div>
+  <form method="post"><input type="hidden" name="key" value="${esc(r.id)}"><button name="action" value="delfeast" class="del">Delete</button></form></li>`).join('\n')}</ul>` : '<p>No feasts yet.</p>'}
+<h2 style="font-family:Georgia,serif;color:#e2b048;margin:28px 0 8px">Pip's Adventure high scores (v2.3, closed)</h2>
+<p class="sub">${board.length} runs kept (best ${BOARD_MAX}). The game stopped posting adventure times in v2.4.</p>
 ${board.length ? `<ul>${board.map((r, i) => `<li><div class="meta">#${i + 1} · ${esc(r.t.slice(0, 16).replace('T', ' '))} UTC · splits ${r.splits.map(fmtMs).join(' / ')}${r.coins ? ` · ★ ${r.coins}` : ''}</div>
   <div class="text"><b>${esc(r.name)}</b> · ${fmtMs(r.ms)}</div>
   <form method="post"><input type="hidden" name="key" value="${esc(r.id)}"><button name="action" value="delscore" class="del">Delete</button></form></li>`).join('\n')}</ul>` : '<p>No scores yet.</p>'}
