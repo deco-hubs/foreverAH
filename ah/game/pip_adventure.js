@@ -1494,7 +1494,7 @@
   function feastClear() { try { localStorage.removeItem(FEAST_KEY); } catch (e) { /* private mode */ } }
   function feastNew(from) {
     return { from, me: newSide(HELPERS.length), tr: newSide(TROLL_HELPERS.length), acc: 0, ms: 0, clicks: 0, santaSeen: false, mile: 0, tmile: 0,
-      eatAnim: 0, trollT: 0, trollFrame: 0, goldNext: (50 + Math.random() * 30) * EV_SPEED, gold: null, frenzy: 0, news: [], flings: [], ev: null, evNext: 24 * EV_SPEED, butter: 0, auroraT: 0, stinkT: 0, trollRush: 0, trollStink: 0, trollPig: 0, rushCool: 60, chatT: 14, saveT: 5, shopT: 0, taps: [], cameo: null, over: false };
+      eatAnim: 0, trollT: 0, trollFrame: 0, goldNext: (50 + Math.random() * 30) * EV_SPEED, gold: null, frenzy: 0, news: [], flings: [], ev: null, evNext: 24 * EV_SPEED, butter: 0, auroraT: 0, stinkT: 0, trollRush: 0, trollStink: 0, trollPig: 0, tip: null, tipNext: 20, rushCool: 60, chatT: 14, saveT: 5, shopT: 0, taps: [], cameo: null, over: false };
   }
   function feastFrom(o, from) { const F = feastNew(from); Object.assign(F, { me: o.me, tr: o.tr, acc: o.acc || 0, ms: o.ms || 0, clicks: o.clicks || 0, santaSeen: !!o.santa, mile: o.mile || 0, tmile: o.tmile || 0 }); return F; }
   const pct = x => Math.min(100, Math.floor(x / FEAST_GOAL * 100));
@@ -1514,7 +1514,7 @@
     G.feast = sv ? feastFrom(sv, from) : null;
     const k = t ? 'Tap <b>EAT</b>' : 'Click <b>EAT</b> or press <span class="pa-keys">X</span> / <span class="pa-keys">Space</span>';
     showPanel(`<h3>Troll's Porridge Feast</h3><p>Eat <b style="color:#ffe08a">1,000,000,000</b> spoonfuls of Christmas rice porridge before the troll does.</p>
-      <p style="font-size:.9em">${k} to eat. Spend porridge on helpers who eat for you${t ? '' : ' (keys <span class="pa-keys">1</span>–<span class="pa-keys">=</span>)'}. Each one costs more than the last, and spending never sets you back. <b style="color:#3ee0a0">Pip’s pick</b> marks the buy that pays for itself soonest. ${t ? 'Tap' : 'Click'} the things that happen in the arena, and stop the troll’s tricks!</p>
+      <p style="font-size:.9em">${k} to eat. Spend porridge on helpers who eat for you${t ? '' : ' (keys <span class="pa-keys">1</span>–<span class="pa-keys">=</span>)'}. Each one costs more than the last, and spending never sets you back. Now and then Pip tips the buy that pays for itself soonest: buy <b style="color:#3ee0a0">Pip’s pick</b> while it glows for a bonus. ${t ? 'Tap' : 'Click'} the things that happen in the arena, and stop the troll’s tricks!</p>
       <p style="font-size:.85em;color:#8a7d60">The troll has helpers too. The feast saves itself and pauses when you leave.</p>
       <div class="pa-foot"><div class="pa-row">${sv ? `<button type="button" class="pa-btn big" data-go="feast-resume">Resume · ${pct(sv.me.eaten)}% · ${fmt(sv.ms || 0)}</button><button type="button" class="pa-btn ghost" data-go="feast-new">Start over</button>` : '<button type="button" class="pa-btn big" data-go="feast-new">Start the feast!</button>'}</div>
       <div class="pa-row"><button type="button" class="pa-btn small" data-go="feast-board">Feast board</button>${from === 'menu' ? '<button type="button" class="pa-btn small ghost" data-go="title">Title</button>' : ''}</div></div>`);
@@ -1550,11 +1550,7 @@
     const me = F.me, R = shopRefs, r = fRate(me, HELPERS) * meMult(F);
     R.wallet.textContent = (me.wallet >= 1e7 ? nk(me.wallet) : nf(me.wallet)) + ' 🥣';
     R.rate.textContent = `+${nr(r)}/s · spoon ${nk(clickPow(me, F.butter > 0 ? BUTTER_X : 1))} per bite${F.frenzy > 0 ? ' · FRENZY ×3' : ''}${F.auroraT > 0 ? ' · AURORA ×2' : ''}${F.stinkT > 0 ? ' · STINK ×½' : ''}${F.butter > 0 ? ' · BUTTER' : ''}`;
-    // Pip's pick: whatever pays for itself soonest (cost ÷ extra porridge per second), counting the wait until you can afford it
-    const cur = Math.max(1, r), score = (c, gain) => c / Math.max(1e-9, gain) + Math.max(0, c - me.wallet) / cur;
-    let pick = null;
-    HELPERS.forEach((h, i) => { if (i && me.own[i] === 0 && me.eaten < h.cost * 0.4) return; const sc = score(hCost(h, me.own[i]), h.rate * fMult(me, i)); if (!pick || sc < pick.sc) pick = { sc, k: 'b' + i }; });
-    HELPERS.forEach((h, i) => FEAST_UPS.forEach(([need], j) => { if (me.own[i] >= need && !me.ups[i][j]) { const sc = score(uCost(h, j), me.own[i] * h.rate * fMult(me, i)); if (sc < pick.sc) pick = { sc, k: 'u' + i + ':' + j }; } }));
+    const pick = { k: F.tip ? F.tip.k : '' };   // Pip's pick glows only while Pip's tip is on (see pipTip)
     let shown = 0;
     HELPERS.forEach((h, i) => {
       const b = R.buys[i], c = hCost(h, me.own[i]), seen = me.own[i] > 0 || me.eaten >= h.cost * 0.4 || i === 0, prevSeen = i === 0 || me.own[i - 1] > 0 || me.eaten >= HELPERS[i - 1].cost * 0.4;
@@ -1589,14 +1585,30 @@
     F.news.push({ text: '+1 ' + (h.short || h.name), x: 20 + Math.random() * 90, y: 150, t: 0, col: '#3ee0a0' });
     if (i === H.santa && !F.santaSeen) santaCameo();
     else if (me.own[i] === 1 && i) say('pip', [`A ${h.name}! Welcome to the team!`, 'More helpers, more porridge!', 'Dig in, friend!'][i % 3], 200, 276, 1800);
-    refreshShop(); feastSave();
+    tipBought(F, 'b' + i); refreshShop(); feastSave();
   }
+  // Pip's tip (a timed event, every ~40-60 s): Pip names the buy that pays for itself soonest, counting the wait until you can
+  // afford it. It glows in the shop for TIP_SECS; buy it in time for a small bonus.
+  const TIP_SECS = 15;
+  function bestPick(F) {
+    const me = F.me, cur = Math.max(1, fRate(me, HELPERS) * meMult(F)), score = (c, gain) => c / Math.max(1e-9, gain) + Math.max(0, c - me.wallet) / cur;
+    let pick = null;
+    HELPERS.forEach((h, i) => { if (i && me.own[i] === 0 && me.eaten < h.cost * 0.4) return; const sc = score(hCost(h, me.own[i]), h.rate * fMult(me, i)); if (!pick || sc < pick.sc) pick = { sc, k: 'b' + i, name: h.short || h.name }; });
+    HELPERS.forEach((h, i) => FEAST_UPS.forEach(([need], j) => { if (me.own[i] >= need && !me.ups[i][j]) { const sc = score(uCost(h, j), me.own[i] * h.rate * fMult(me, i)); if (sc < pick.sc) pick = { sc, k: 'u' + i + ':' + j, name: h.ups[j] }; } }));
+    return pick;
+  }
+  function pipTip(F) {
+    const p = bestPick(F); F.tip = { k: p.k, t: TIP_SECS };
+    say('pip', [`Psst! ${p.name} pays for itself soonest. Grab it while it glows!`, `My pick: ${p.name}. Best value right now!`, `Tip: ${p.name}. Buy it while it glows for a bonus!`][Math.random() * 3 | 0], 200, 276, 2600);
+    AU.sfx('elf'); refreshShop();
+  }
+  function tipBought(F, k) { if (F.tip && F.tip.k === k) { F.tip = null; lump(F, 15, 'Smart buy! Pip’s bonus:'); } }
   function feastBuyUp(i, j) {
     const F = G.feast; if (!F || G.mode !== 'feast' || G.paused || G.talk) return;
     const me = F.me, c = uCost(HELPERS[i], j);
     if (me.own[i] < FEAST_UPS[j][0] || me.ups[i][j] || me.wallet < c) { AU.sfx('creak'); return; }
     me.wallet -= c; me.ups[i][j] = true; AU.sfx('secret'); toast(HELPERS[i].ups[j] + '!', 1400, true);
-    refreshShop(); feastSave();
+    tipBought(F, 'u' + i + ':' + j); refreshShop(); feastSave();
   }
   function feastEat() {
     const F = G.feast, now = performance.now();
@@ -1829,6 +1841,9 @@
     }
     // the troll munches faster as his team grows
     F.trollT += dt; if (F.trollT > Math.max(0.12, 0.3 - fRate(F.tr, TROLL_HELPERS) / 4000)) { F.trollT = 0; F.trollFrame ^= 1; if (F.trollFrame && F.flings.length < 12) F.flings.push({ side: 'tr', t: 0, T: 0.5 }); }
+    // Pip's tip
+    if (F.tip) { F.tip.t -= dt; if (F.tip.t <= 0) { F.tip = null; refreshShop(); } }
+    else if ((F.tipNext -= dt) <= 0) { F.tipNext = (55 + Math.random() * 30) * EV_SPEED + TIP_SECS; pipTip(F); }
     // golden bowl
     if (F.gold) { F.gold.t += dt; if (F.gold.t > 10) { F.gold = null; F.goldNext = (85 + Math.random() * 60) * EV_SPEED; } }
     else { F.goldNext -= dt; if (F.goldNext <= 0) { F.gold = { x: [54 + Math.random() * 200, 386 + Math.random() * 200][Math.random() * 2 | 0], y: 96 + Math.random() * 80, t: 0 }; AU.sfx('bite'); } }

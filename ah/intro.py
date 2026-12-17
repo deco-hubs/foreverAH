@@ -96,7 +96,7 @@ RELEASES = [
         (None, "Something happens every 20 seconds or so: catch a butter pat (spoon ×7), click the elf sled for a present, shoo the magpie, stir the lumps out of your bowl for a big helping, catch falling stars under the northern lights, and find the hidden almond to win the marzipan pig (miss it and the troll gets it)."),
         (None, "The troll plays dirty: click his sneaky elves before they steal your porridge, pull the bowl back when he grabs it, and fling his lutefisk back into his bowl. Fall too far behind and he gets a second wind."),
         (None, "A snowy Christmas Eve in the clearing: snow falls and the pines and peaks are dusted white."),
-        (None, "Pip's pick: the shop marks the helper or upgrade that pays for itself soonest."),
+        (None, "Pip's tips: now and then Pip names the helper or upgrade that pays for itself soonest. Buy Pip's pick while it glows for a bonus."),
         (None, "A golden bowl pops up now and then: click it for a lucky lump of porridge or a porridge frenzy."),
         (None, "Buy God Santa and the God Santa Investor joins the feast in person."),
         (None, "The feast saves itself and pauses when you leave the game, so it can be finished over several visits."),
