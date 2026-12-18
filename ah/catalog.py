@@ -96,6 +96,43 @@ BOOK_NAMES = {"Libram of Binding"}   # new in Forever, id not known yet
 
 def is_book(iid, meta):
     return iid in BOOK_IDS or (meta or {}).get("n") in BOOK_NAMES
+
+
+# Grey (poor-quality) items are vendor trash: left out of everything the catalog records or shows
+# (user, 2026-12-18). Items not looked up yet are recorded until their quality is known, then purged.
+def is_grey(meta):
+    return (meta or {}).get("q") == "poor"
+
+
+def drop_grey(ids, keep=()):
+    """`ids` without the grey items (ids in `keep`, e.g. tracked ones, always stay)."""
+    items = load_items()
+    return {i for i in ids if i in keep or not is_grey(items.get(str(i)))}
+
+
+def purge_grey(keep=()):
+    """Delete recorded history of grey items (daily rows and hourly files). Returns a short log line."""
+    items = load_items()
+    grey = {int(k) for k, m in items.items() if is_grey(m)} - set(keep)
+    rows = files = 0
+    for path in sorted(CAT_DIR.glob("????-??.csv")) if CAT_DIR.exists() else []:
+        with open(path, newline="") as f:
+            all_rows = list(csv.DictReader(f))
+        kept = [r for r in all_rows if int(r["id"]) not in grey]
+        if len(kept) != len(all_rows):
+            with open(path, "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=FIELDS)
+                w.writeheader()
+                w.writerows(kept)
+            rows += len(all_rows) - len(kept)
+    if HOURLY_DIR.exists():
+        for month in (p for p in HOURLY_DIR.iterdir() if p.is_dir()):
+            for iid in grey:
+                f = month / f"{iid}.csv"
+                if f.exists():
+                    f.unlink()
+                    files += 1
+    return f"grey items purged: {rows} daily rows, {files} hourly files" if rows or files else ""
 WORKERS = 8          # parallel look-ups (Blizzard allows 100 requests a second)
 
 
@@ -192,6 +229,8 @@ def build_public(cfg, now, extra_info=None):
         name = meta.get("n")
         if not name:
             continue          # can't search for what has no name yet
+        if is_grey(meta) and iid not in tracked:
+            continue          # grey items are left out
         last = rows[-1]
         week = [r for r in rows if r[0] >= (now - timedelta(days=8)).strftime("%Y-%m-%d")]
         c7 = round((last[1] / week[0][1] - 1) * 100, 1) if len(week) >= 4 and week[0][1] else None
@@ -314,7 +353,8 @@ def extra_items(cfg, ids):
     out = []
     for iid in ids:
         meta = items.get(str(iid), {})
-        if iid not in tracked and meta.get("n") and meta.get("c") not in GEAR_CLASSES and not is_book(iid, meta):
+        if iid not in tracked and meta.get("n") and meta.get("c") not in GEAR_CLASSES and not is_book(iid, meta) \
+                and not is_grey(meta):
             out.append({"id": iid, "name": meta["n"], "category": meta.get("sc") or meta.get("c") or "Other", "untracked": True})
     return out
 
