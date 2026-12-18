@@ -10,7 +10,9 @@ What this module works out on every run, from the price history:
   - today's price vs. the 7-day average
   - the 7-day trend and the supply trend (from ah/trends.py)
   - days until the catalyst
-  - a signal: Buy zone / Accumulate / Pricey, wait / Sell window / Hold / Not listed yet
+  - the going rate: the median of the daily averages over the last 14 days (since the hotfix, if newer),
+    so a price level that has moved for good becomes the new normal instead of looking dear forever
+  - a signal: Buy / Buy slowly / Falling, wait / Pricey, wait / Sell window / Fair price / Not listed yet
   - optional `rebase = "2026-12-12T01:07:00Z"` + `hotfix = "what changed"`: after a hotfix changes a recipe,
     the range and the sell comparison only use prices since that date (the median since then is the new normal)
   - your profit or loss, if you filled in bought_qty and bought_at
@@ -25,11 +27,20 @@ from . import trends
 
 AH_CUT = 0.05
 
-# signal rules (see signal() below)
-BUY_POSITION = 33        # price in the cheapest third of its tracked range ...
-BUY_VS_WEEK = -5         # ... or at least 5% under its 7-day average
-PRICEY_POSITION = 80     # in the top fifth of its range ...
-PRICEY_VS_WEEK = 10      # ... or 10% over its 7-day average
+# signal rules (see _signal() below). Chosen 2026-12-18 by a backtest over every tracked item
+# (11 000 points, 123 items, 18 Nov - 18 Dec): buys that met all three buy rules were a median +23%
+# three days later (up 75% of the time); cheap prices on steadily falling items were -2%.
+FAIR_DAYS = 14           # the going rate: median of the daily averages over this many days
+BUY_DISCOUNT = -10       # buy: at least 10% under the going rate ...
+BUY_PERCENTILE = 20      # ... and among the cheapest 20% of the last 14 days' prices ...
+FALL_WEEK = -10          # ... and not falling steadily: 7-day trend <= -10% with steadiness >= 0.5,
+FALL_WEEK_R2 = 0.5
+FALL_MONTH = -15         # or 30-day trend <= -15% with steadiness >= 0.6
+FALL_MONTH_R2 = 0.6
+PRICEY_PREMIUM = 10      # pricey: at least 10% over the going rate and among the dearest 20%
+PRICEY_PERCENTILE = 80
+BACKTEST_BUY = 23        # backtest results shown in the page's explanation (median 3-day change)
+BACKTEST_FALLING = -2
 SELL_DAYS_AFTER = 21     # a sell window lasts this long after the catalyst ...
 SELL_GAIN = 15           # ... if the price is at least 15% over its pre-catalyst average
 
@@ -72,20 +83,27 @@ def _signal(e):
     if e["now"] is None:
         return "unlisted", "Not listed yet"
     cat = e["catalyst"]
-    pos, vs = e["position"], e["vs_week"]
-    if cat and cat["days"] < 0:
-        if -cat["days"] <= SELL_DAYS_AFTER and e["vs_before"] is not None and e["vs_before"] >= SELL_GAIN:
-            return "sell", "Sell window"
-        if -cat["days"] <= SELL_DAYS_AFTER:
-            return "hold", "Hold, no spike yet"
-        return "hold", "Catalyst passed"
-    cheap = (pos is not None and pos <= BUY_POSITION) or (vs is not None and vs <= BUY_VS_WEEK)
-    dear = (pos is not None and pos >= PRICEY_POSITION) or (vs is not None and vs >= PRICEY_VS_WEEK)
-    if cheap and not dear:
+    after = cat is not None and cat["days"] < 0
+    if after and -cat["days"] <= SELL_DAYS_AFTER and e["vs_before"] is not None and e["vs_before"] >= SELL_GAIN:
+        return "sell", "Sell window"
+    disc, pct = e["vs_fair"], e["percentile"]
+    if e["falling"]:
+        return "falling", "Falling, wait for it to settle"
+    if disc is not None and pct is not None and disc <= BUY_DISCOUNT and pct <= BUY_PERCENTILE:
         return "buy", "Buy zone"
-    if dear and not cheap:
+    if disc is not None and pct is not None and disc >= PRICEY_PREMIUM and pct >= PRICEY_PERCENTILE:
         return "pricey", "Pricey, wait for a dip"
-    return "accumulate", "Accumulate slowly"
+    if cat and not after:
+        return "accumulate", "Accumulate slowly"
+    return "hold", "Fair price"
+
+
+def _falling(t):
+    """A steady fall (7 or 30 days): cheap prices on these kept getting cheaper in the backtest."""
+    if not t:
+        return False
+    return ((t.get("week") is not None and t["week"] <= FALL_WEEK and (t.get("week_r2") or 0) >= FALL_WEEK_R2) or
+            (t.get("month") is not None and t["month"] <= FALL_MONTH and (t.get("month_r2") or 0) >= FALL_MONTH_R2))
 
 
 def evaluate(cfg, hist, tr, now):
@@ -101,7 +119,8 @@ def evaluate(cfg, hist, tr, now):
              "vs_week": None, "vs_before": None, "trend": None, "supply": None, "daily": [], "qty_now": None,
              "bought_qty": inv.get("bought_qty"), "bought_at": parse_money(inv.get("bought_at")),
              "value": None, "pnl": None, "pnl_pct": None,
-             "rebase": _when(inv["rebase"]) if inv.get("rebase") else None, "hotfix": inv.get("hotfix", ""), "vs_since": None}
+             "rebase": _when(inv["rebase"]) if inv.get("rebase") else None, "hotfix": inv.get("hotfix", ""), "vs_since": None,
+             "computed_at": now, "fair": None, "vs_fair": None, "percentile": None, "falling": False}
         rows = hist.get(iid, [])
         if rows:
             last = rows[-1]
@@ -133,6 +152,18 @@ def evaluate(cfg, hist, tr, now):
             t = tr.get(iid)
             if t:
                 e["trend"], e["supply"], e["daily"] = t["week"], t["supply_week"], t["daily"]
+            e["falling"] = _falling(t)
+            # going rate and where today's price sits among the last two weeks (since the hotfix, if newer)
+            start = now - timedelta(days=FAIR_DAYS)
+            if e["rebase"] and e["rebase"] > start:
+                start = e["rebase"]
+            fair_days = [m for k, m, _ in trends.daily_means(rows, now, FAIR_DAYS) if now - timedelta(days=k) > start]
+            recent = sorted(r[2] for r in rows if r[0] > start)
+            if e["now"] is not None and len(fair_days) >= 4 and len(recent) >= 30:
+                price = st.median(r[2] for r in rows[-3:])     # last 3 snapshots, so one odd snapshot can't decide
+                e["fair"] = st.median(fair_days)
+                e["vs_fair"] = (price / e["fair"] - 1) * 100
+                e["percentile"] = sum(1 for p in recent if p < price) / len(recent) * 100
         if e["bought_qty"] and e["bought_at"] and e["now"] is not None:
             cost = e["bought_qty"] * e["bought_at"]
             e["value"] = e["bought_qty"] * e["now"] * (1 - AH_CUT)

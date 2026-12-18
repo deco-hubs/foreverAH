@@ -256,7 +256,7 @@ def _trends_window(cfg, hist, now, items_by_id, featured, s, tzname, days):
 
 # ---------- investments tab --------------------------------------------------
 
-_SIGNAL_ORDER = {"sell": 0, "buy": 1, "accumulate": 2, "pricey": 3, "hold": 4, "unlisted": 5}
+_SIGNAL_ORDER = {"sell": 0, "buy": 1, "accumulate": 2, "hold": 3, "pricey": 4, "falling": 5, "unlisted": 6}
 
 
 def _days_text(days):
@@ -278,7 +278,7 @@ def _range_bar(e):
             f'{marker}</div><div class="rlab small muted"><span>{coins(e["low"])}</span><span>{pos}</span><span>{coins(e["high"])}</span></div>')
 
 
-_ACTION = {"sell": "Sell", "buy": "Buy", "accumulate": "Buy slowly", "pricey": "Wait", "hold": "Hold", "unlisted": "–"}
+_ACTION = {"sell": "Sell", "buy": "Buy", "accumulate": "Buy slowly", "pricey": "Wait", "falling": "Wait", "hold": "Fair", "unlisted": "–"}
 
 
 def _move_reason(e):
@@ -290,20 +290,20 @@ def _move_reason(e):
         base = (f'its usual price since {e["rebase"]:%d %b} (post-hotfix)' if e["vs_since"] is not None
                 else f'the week before {html.escape(cat["name"])}')
         return f'{e["vs_before"]:+.0f}% vs. {base}; window closes in about {max(0, left):.0f} days'
-    if sig == "hold" and e["vs_since"] is not None:
-        return f'Hold: {e["vs_since"]:+.0f}% vs. its usual price since the {e["rebase"]:%d %b} hotfix, no spike yet' 
+    since = " since the hotfix" if e["rebase"] and e["rebase"] > e["computed_at"] - timedelta(days=invest.FAIR_DAYS) else ""
+    rate = (f'{e["vs_fair"]:+.0f}% vs. its going rate{since} ({coins(e["fair"])})') if e["vs_fair"] is not None else ""
+    span = "prices since the hotfix" if since else "the last two weeks"
+    if sig == "falling":
+        t = e["trend"]
+        return "still falling steadily" + (f" ({t:+.0f}% over 7 days)" if t is not None else "") + "; cheap prices on falling items kept getting cheaper"
     if sig == "buy":
-        if pos is not None and pos <= invest.BUY_POSITION:
-            return f"in the cheapest third of its range so far ({pos:.0f}%)"
-        return f"{abs(vs):.0f}% under its 7-day average"
+        return f'{rate}, cheaper than {100 - e["percentile"]:.0f}% of {span}, and not falling'
     if sig == "pricey":
-        if pos is not None and pos >= invest.PRICEY_POSITION:
-            return f"near the top of its range so far ({pos:.0f}%)"
-        return f"{vs:.0f}% over its 7-day average"
+        return f'{rate}, dearer than {e["percentile"]:.0f}% of {span}'
     if sig == "accumulate":
-        return "mid-range: buy a little at a time" + (f", {html.escape(cat['name'])} {_days_text(cat['days'])}" if cat else "")
+        return (rate + "; " if rate else "") + "buy a little at a time" + (f", {html.escape(cat['name'])} {_days_text(cat['days'])}" if cat else "")
     if sig == "hold":
-        return html.escape(e["signal_text"]) + (f" since {html.escape(cat['name'])}" if cat else "")
+        return (rate or "not enough history yet") + ": no bargain, no spike"
     return "not on the auction house yet"
 
 
@@ -315,10 +315,10 @@ def _moves_table(evals):
             mine += f' <span class="tag hotfix" title="{html.escape(e["hotfix"])}">hotfix</span>'
         rows.append(f"""<tr class="mv {e['signal']}"><td><span class="pill {e['signal']}">{_ACTION[e['signal']]}</span></td>
 <td><a href="#inv-{e['id']}" data-jump="inv-{e['id']}">{html.escape(e['name'])}</a>{mine}</td>
-<td class="num">{coins(e['now']) if e['now'] is not None else '–'}</td><td class="num">{_pct_html(e['vs_week'], 'a day')}</td>
+<td class="num">{coins(e['now']) if e['now'] is not None else '–'}</td><td class="num">{_pct_html(e['vs_fair'], '4 days')}</td>
 <td class="small">{_move_reason(e)}</td></tr>""")
     return ('<table class="trend moves"><thead><tr><th>Do</th><th>Item</th><th class="num">Price now</th>'
-            '<th class="num">vs 7-day avg</th><th>Why</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table>")
+            '<th class="num" title="vs. the typical daily price over the last two weeks">vs going rate</th><th>Why</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table>")
 
 
 def _invest_tab(cfg, hist, tr, now, items_by_id):
@@ -328,9 +328,13 @@ def _invest_tab(cfg, hist, tr, now, items_by_id):
     out = [heading("Investments", "chest", extra=' <span class="muted small">buy now, sell when demand arrives</span>'),
            f"""<details class="explain"><summary>How the signals work</summary><p class="small muted">A watchlist of items that should be worth more later in WoW: Forever's lifecycle. The reasons and dates are
 written by hand; the numbers and the signal are recalculated from the
-price history on every run. <b>Buy zone</b> = in the cheapest third of the range seen so far, or {abs(invest.BUY_VS_WEEK)}%+ under the 7-day average.
-<b>Pricey</b> = in the top fifth of the range, or {invest.PRICEY_VS_WEEK}%+ over the 7-day average. <b>Sell window</b> = within {invest.SELL_DAYS_AFTER} days
-after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The range only covers the days tracked so far, so early signals are rough.</p></details>"""]
+price history on every run. Each item is judged against its <b>going rate</b>: the typical daily price over the last {invest.FAIR_DAYS} days
+(since the hotfix, for items a hotfix changed). So when prices move to a new level and stay there, that becomes the new normal instead of looking dear for ever.
+<b>Buy zone</b> = at least {abs(invest.BUY_DISCOUNT)}% under the going rate, among the cheapest {invest.BUY_PERCENTILE}% of the last two weeks' prices, and not falling steadily.
+<b>Falling, wait</b> = a steady fall over 7 or 30 days: a low price on a falling item is usually not the bottom.
+<b>Pricey</b> = at least {invest.PRICEY_PREMIUM}% over the going rate and among the dearest {100 - invest.PRICEY_PERCENTILE}%.
+<b>Sell window</b> = within {invest.SELL_DAYS_AFTER} days after the catalyst, at least {invest.SELL_GAIN}% over the week before it.
+<b>Fair price</b> = none of these. Tested on a month of this market's history: Buy zone prices were a median {invest.BACKTEST_BUY:+.0f}% three days later, cheap prices on falling items {invest.BACKTEST_FALLING:+.0f}%.</p></details>"""]
 
     buy = sum(1 for e in evals if e["signal"] == "buy")
     sell = sum(1 for e in evals if e["signal"] == "sell")
@@ -338,7 +342,7 @@ after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The ra
     nxt = upcoming[0] if upcoming else None
     tiles = [
         _tile("Watching", f"{len(evals)}", f"{sum(1 for e in evals if e['now'] is not None)} listed right now"),
-        _tile("Buy zone", f'<span class="up">{buy}</span>', "cheap vs. their own history"),
+        _tile("Buy zone", f'<span class="up">{buy}</span>', "cheap vs. their going rate"),
         _tile("Sell window", f'<span class="down">{sell}</span>' if sell else "0", "spiked after their catalyst"),
         _tile("Next catalyst", html.escape(nxt["name"]) if nxt else "–", _days_text(nxt["days"]) if nxt else ""),
     ]
@@ -384,7 +388,8 @@ after the catalyst, at least {invest.SELL_GAIN}% over the week before it. The ra
         stats = [
             ("Price now", coins(e["now"]) if e["now"] is not None else '<span class="muted">not listed</span>'),
             ("Listed", f'{e["qty_now"]:,}'.replace(",", " ") if e["qty_now"] is not None else "–"),
-            ("vs 7-day avg", _pct_html(e["vs_week"], "a day")),
+            ("Going rate", coins(e["fair"]) if e["fair"] is not None else "–"),
+            ("vs going rate", _pct_html(e["vs_fair"], "4 days")),
             ("7-day trend", _pct_html(e["trend"], "4 days")),
             ("Supply, 7 d", _pct_html(e["supply"], "4 days")),
         ]
@@ -807,14 +812,14 @@ h3 {{ font-family:var(--serif); font-size:16px; margin:8px 0 0; color:#f1dfae; }
 .badge.up {{ color:var(--up); border:1px solid var(--up); }} .badge.down {{ color:var(--down); border:1px solid var(--down); }}
 code {{ font-size:12px; }}
 .inv {{ background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:12px; padding:12px 16px; margin:0 0 12px; }}
-.inv.buy {{ border-left-color:var(--up); }} .inv.sell {{ border-left-color:var(--accent); }} .inv.pricey {{ border-left-color:var(--down); }}
+.inv.buy {{ border-left-color:var(--up); }} .inv.sell {{ border-left-color:var(--accent); }} .inv.pricey, .inv.falling {{ border-left-color:var(--down); }}
 .inv header {{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }}
 .inv p {{ margin:8px 0 0; font-size:14px; }}
 .inv .tags .tag {{ margin:4px 6px 0 0; display:inline-block; }}
 .pill {{ font-size:12px; font-weight:600; border-radius:999px; padding:2px 10px; white-space:nowrap; border:1px solid var(--line); color:var(--muted); }}
 .pill.buy {{ color:var(--bg); background:var(--up); border-color:var(--up); }}
 .pill.sell {{ color:var(--bg); background:var(--accent); border-color:var(--accent); }}
-.pill.pricey {{ color:var(--down); border-color:var(--down); }}
+.pill.pricey, .pill.falling {{ color:var(--down); border-color:var(--down); }}
 .pill.accumulate {{ color:var(--up); border-color:var(--up); }}
 .istats {{ display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:10px; align-items:flex-end; font-variant-numeric:tabular-nums; }}
 .irange {{ min-width:190px; flex:1; }} .ispark {{ margin-left:auto; }}

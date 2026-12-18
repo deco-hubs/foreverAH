@@ -49,11 +49,11 @@ def fetch(cfg):
         comm_ids = {c["item"]["id"] for c in commodities}
         g_all = catalog.gear_ids(auctions)
         gear = catalog.tracked_gear(g_all) - comm_ids
-        recorded = comm_ids | gear
+        recorded = catalog.drop_grey(comm_ids | gear, keep=tracked)
         n_cat = catalog.update_daily(listings, recorded, snap_time)
         n_h = catalog.append_hourly(listings, recorded, snap_time, tracked)
         catalog.write_variants(catalog.gear_variants(auctions, gear))
-        rolled = catalog.rollup(snap_time)
+        rolled = ", ".join(x for x in (catalog.rollup(snap_time), catalog.purge_grey(keep=tracked)) if x)
         print(f"Hourly history: {n_h} untracked items ({len(gear)} rare/epic gear)" + (f"; {rolled}" if rolled else ""))
         order = ([i["id"] for i in cfg["items"]] + sorted(comm_ids - tracked, key=lambda i: -sum(q for _, q in listings.get(i, [])))
                  + [i for i in g_all if i not in comm_ids])
