@@ -51,10 +51,11 @@ def data(cfg, hist, now, tr, whale_events=(), evals=(), deal_list=(), icons=None
     deals = {d["id"]: d for d in deal_list}
     inv = {e["id"]: e for e in evals}
     out = {}
+    hidden = set(cfg.get("dashboard", {}).get("hide_tabs", []))   # categories without a tab
     for item in cfg["items"]:
         iid, rows = item["id"], hist.get(item["id"], [])
         cat = item.get("category", "Other")
-        d = {"n": item["name"], "c": cat, "tab": _slug(cat)}
+        d = {"n": item["name"], "c": cat, "tab": "" if cat in hidden else _slug(cat)}
         if icons.get(iid):
             d["iu"], d["i"] = icons[iid]
         extra = info.get(str(iid)) or {}
@@ -353,7 +354,7 @@ ${sell && mk ? (mk * .95 < sell ? `<p class="ip-note ip-good"><b>Vendor beats th
     const chips = [q ? `<span class="ip-chip q">${q[1]}</span>` : '', `<span class="ip-chip">${esc(d.c)}</span>`,
       d.seen ? `<span class="ip-chip">tracked since ${new Date(d.seen).toLocaleDateString([], { day: 'numeric', month: 'short' })}</span>` : '',
       d.own ? `<span class="ip-chip" style="color:var(--accent);border-color:var(--accent)">you hold ${d.own.toLocaleString('nb-NO')}</span>` : ''].join('');
-    let h = `<div class="ip-crumb">The Night Market › <a data-go-tab="${d.tab}">${esc(d.c)}</a></div>
+    let h = `<div class="ip-crumb">The Night Market › ${d.tab ? `<a data-go-tab="${d.tab}">${esc(d.c)}</a>` : esc(d.c)}</div>
 <div class="ip-head"><div class="ip-icon${iconOf(id) ? ' has-img' : ''}">${iconOf(id) ? imgTag(iconOf(id), 'big') : (icons[d.tab] || '')}</div><div><h2 id="ip-title">${esc(d.n)}</h2><div class="ip-chips">${chips}</div></div></div>
 <div class="ip-actions"><button type="button" data-copy="${esc(d.n)}">Copy name</button><button type="button" data-copy="${id}">Copy ID</button>
 <button type="button" data-copy="${esc(location.href.split('#')[0] + '#item-' + id)}">Copy link</button>

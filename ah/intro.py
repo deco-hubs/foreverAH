@@ -104,6 +104,23 @@ RELEASES = [
         (None, "The feast board ranks the fastest time to a billion. The old adventure high scores are retired."),
         (None, "Keys 1 to 9, 0, - and = buy helpers and G grabs the golden bowl, and on phones the shop sits under the game."),
      ]},
+    {"version": "2.5", "date": "20 Dec",
+     "title": "The Tier 0.5 tab",
+     "subtitle": "The whole dungeon set 2 quest chain, priced live from the auction house.",
+     "features": [
+        {"ico": "✦", "t": "Total from scratch", "d": "See what the full Tier 0.5 chain costs at today's prices: every material plus the raw gold you hand in, stage by stage."},
+        {"ico": "❖", "t": "Every quest listed", "d": "All 29 quests in order, with each material's price now, its usual price, a buy-now or wait hint, and what to farm instead of buy."},
+        {"ico": "✧", "t": "What's left", "d": "Finished quests are ticked off, so you can also see what's still to pay and which quest is next."},
+        {"ico": "◈", "t": "Cost over time", "d": "A 14-day chart shows whether the chain is getting cheaper or dearer."},
+     ],
+     "cta_tab": "tier-0-5", "cta_label": "Open the Tier 0.5 tab",
+     "log": [
+        (None, "New Tier 0.5 tab: the dungeon set 2 quest chain with every material and raw gold hand-in, the total from scratch, what's left to pay, and a 14-day cost chart."),
+        (None, "The Blacksmithing tab is gone to make room. Its items are still searchable and keep their item pages."),
+        (None, "Investment signals reworked: buys are judged against the last two weeks' going rate, and falling items say wait."),
+        (None, "Grey (poor quality) items are left out of search and the price history."),
+        (None, "Fel Hide, the new Forever leather, has a row on the Cloth/Leather tab."),
+     ]},
 ]
 # Earlier releases' changes, for the folded log (the 2.1 cards above stay as they were announced).
 EARLIER_LOG = [

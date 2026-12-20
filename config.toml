@@ -10,7 +10,8 @@ locale   = "en_GB"
 
 [dashboard]
 featured = "Fishing"   # summarised "at a glance" on the Trends tab
-tab_order = ["Investments", "Crafting", "Ores and bars", "Fishing", "Herbs", "Raid prep"]   # first tab opens by default; Trends always sits right after Investments; tabs not listed follow after
+tab_order = ["Investments", "Crafting", "Ores and bars", "Fishing", "Herbs", "Raid prep", "Cloth and leather", "Tier 0.5", "Enchanting"]   # first tab opens by default; Trends always sits right after Investments; tabs not listed follow after
+hide_tabs = ["Blacksmithing"]   # categories without a tab of their own: the items stay tracked (search, item pages, lists, recipes)
 timezone = "Europe/Oslo"   # for the "best time to buy" chart
 
 [trends]
@@ -71,6 +72,209 @@ items = [
   { id = 2772, qty = 40, have = 0, step = "Stage 3: 40 Iron Bars for Galvan" },
   { id = 7911, qty = 26, have = 0, step = "Stage 3 and Ornate pieces: Truesilver" },
 ]
+
+# Tier 0.5 tab: the dungeon set 2 quest chain (Horde, warrior), priced live from the auction house.
+# One [[tier05.quest]] per quest, in order. Set done = true as you finish each quest, or `have` on an item
+# you already own. `gold` = raw gold handed in or paid to a vendor. `farm` = drops and keys (not priced).
+# Items can be untracked: they're priced from the hourly history every commodity gets.
+# Sources (Dec 2026): warcrafttavern.com, mobalytics.gg, conquestcapped.com, expcarry.com Forever guides.
+[tier05]
+title = "Tier 0.5"
+note = "Dungeon Set 2 for your class: Tier 0 pieces upgraded in four stages from Mok'var in Orgrimmar. Needs level 58 and Honored with the Argent Dawn."
+stages = ["Bracers", "Belt and gloves", "Boots, legs and shoulders", "Helm and chest"]
+
+[[tier05.quest]]
+stage = 1
+name = "An Earnest Proposition"
+done = true
+gold = 20
+gold_for = "Mok'var's fee"
+items = [ { id = 16735, name = "Bracers of Valor", qty = 1, have = 0 } ]
+farm = ["15 Silithus Venom Sample (scorpids and spiders in Silithus)"]
+
+[[tier05.quest]]
+stage = 2
+name = "A Supernatural Device"
+done = true
+
+[[tier05.quest]]
+stage = 2
+name = "The Ectoplasmic Distiller"
+done = true
+gold = 40
+gold_for = "Mux Manascrambler builds the distiller"
+items = [
+  { id = 16006, name = "Delicate Arcanite Converter", qty = 1, have = 0 },
+  { id = 16203, name = "Greater Eternal Essence", qty = 4, have = 0 },
+  { id = 13423, name = "Stonescale Oil", qty = 10, have = 0 },
+]
+farm = ["25 Volcanic Ash (Burning Steppes)"]
+
+[[tier05.quest]]
+stage = 2
+name = "Hunting for Ectoplasm"
+done = true
+farm = ["12 each Scorched, Frozen and Stable Ectoplasm (Silithus, Winterspring, Eastern Plaguelands)", "Goblin Rocket Fuel for the distiller (Mux gives 8)"]
+
+[[tier05.quest]]
+stage = 2
+name = "A Portable Power Source"
+done = true
+farm = ["Magma Core (Magma Lord Bokk, Burning Steppes)"]
+
+[[tier05.quest]]
+stage = 2
+name = "A Shifty Merchant"
+done = true
+gold = 40
+gold_for = "Fel Elemental Rod from Vi'el, Darkwhisper Gorge (some report 50g)"
+
+[[tier05.quest]]
+stage = 2
+name = "Return to Mok'var"
+done = true
+farm = ["Keep the Extra-Dimensional Ghost Revealer"]
+
+[[tier05.quest]]
+stage = 2
+name = "Just Compensation"
+done = true
+items = [
+  { id = 16736, name = "Belt of Valor", qty = 1, have = 0 },
+  { id = 16737, name = "Gauntlets of Valor", qty = 1, have = 0 },
+]
+
+[[tier05.quest]]
+stage = 3
+name = "In Search of Anthion"
+done = true
+
+[[tier05.quest]]
+stage = 3
+name = "Dead Man's Plea"
+done = true
+note = "Baron Rivendare within 45 minutes of opening the Gauntlet gate"
+
+[[tier05.quest]]
+stage = 3
+name = "Proof of Life"
+done = true
+farm = ["Ysida's Locket"]
+
+[[tier05.quest]]
+stage = 3
+name = "Anthion's Strange Request"
+done = false
+items = [
+  { id = 11371, name = "Dark Iron Bar", qty = 3, have = 0 },
+  { id = 12810, name = "Enchanted Leather", qty = 20, have = 0 },
+  { id = 14342, name = "Mooncloth", qty = 3, have = 0 },
+  { id = 15407, name = "Cured Rugged Hide", qty = 4, have = 0 },
+]
+
+[[tier05.quest]]
+stage = 3
+name = "Anthion's Old Friend"
+done = false
+farm = ["Crescent Key in the group (Pusillin, Dire Maul East) to reach the library"]
+
+[[tier05.quest]]
+stage = 3
+name = "Falrin's Vendetta"
+done = false
+farm = ["25 Ogre Warbeads (Gordok ogres around Dire Maul, or Spirestone ogres in LBRS)"]
+
+[[tier05.quest]]
+stage = 3
+name = "The Instigator's Enchantment"
+done = false
+items = [
+  { id = 20520, name = "Dark Rune", qty = 4, have = 0 },
+  { id = 14344, name = "Large Brilliant Shard", qty = 8, have = 0 },
+]
+farm = ["Jeering Spectre's Essence (ghosts in Dire Maul West)"]
+
+[[tier05.quest]]
+stage = 3
+name = "The Challenge"
+done = false
+farm = ["Banner of Provocation in the Ring of Law (BRD): Top Piece of Lord Valthalak's Amulet"]
+
+[[tier05.quest]]
+stage = 3
+name = "Anthion's Parting Words"
+done = false
+farm = ["Your Tier 0 boots, legs and shoulders (bind on pickup)"]
+
+[[tier05.quest]]
+stage = 4
+name = "Bodley's Unfortunate Fate"
+done = false
+
+[[tier05.quest]]
+stage = 4
+name = "The Three Kings of Flame"
+done = false
+gold = 120
+gold_for = "Hallowed Brazier, Argent Dawn quartermaster at Honored (one guide says ~127g)"
+farm = ["Incendicite of Incendius (BRD)", "Ember of Emberseer (UBRS)", "Ash of Asharell (Forgotten Brazier, Burning Steppes, full group)"]
+
+[[tier05.quest]]
+stage = 4
+name = "Components of Importance"
+done = false
+farm = ["Druidical Remains (warrior relic)"]
+
+[[tier05.quest]]
+stage = 4
+name = "The Left Piece of Lord Valthalak's Amulet"
+done = false
+farm = ["Summon your boss at a Brazier of Beckoning"]
+
+[[tier05.quest]]
+stage = 4
+name = "I See Alcaz Island In Your Future..."
+done = false
+farm = ["20 Bloodkelp (Alcaz Island)"]
+
+[[tier05.quest]]
+stage = 4
+name = "More Components of Importance"
+done = false
+
+[[tier05.quest]]
+stage = 4
+name = "The Right Piece of Lord Valthalak's Amulet"
+done = false
+
+[[tier05.quest]]
+stage = 4
+name = "Final Preparations"
+done = false
+items = [ { id = 13512, name = "Flask of Supreme Power", qty = 1, have = 0 } ]
+farm = ["40 Blackrock Bracer (Blackrock orcs)"]
+
+[[tier05.quest]]
+stage = 4
+name = "Mea Culpa, Lord Valthalak"
+done = false
+note = "Summon and kill Lord Valthalak in UBRS (full group)"
+
+[[tier05.quest]]
+stage = 4
+name = "Return to Bodley"
+done = false
+
+[[tier05.quest]]
+stage = 4
+name = "Back to the Beginning"
+done = false
+
+[[tier05.quest]]
+stage = 4
+name = "Saving the Best for Last"
+done = false
+farm = ["Your Tier 0 helm and chest (bind on pickup)"]
 
 [materials]
 # ---------------------------------------------------------------------------

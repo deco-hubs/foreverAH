@@ -3,7 +3,7 @@ import html
 import json
 from datetime import timedelta
 
-from . import catalog, intro, invest, itempage, mascot, shopping, trends, whales, adventure
+from . import catalog, intro, invest, itempage, mascot, shopping, tier05, trends, whales, adventure
 from .stats import LEET, coins, gold
 from .theme import BANNER, ICONS, favicon_links, heading
 
@@ -527,6 +527,10 @@ def build(cfg, hist, latest_time, out_path):
     whale_events = whales.detect(cfg_all, {**extra_hist, **hist}, now)
     whale_badges = whales.badges(cfg, whale_events, now)
     deal_list = mascot.deals(cfg, hist, now, tr, whale_events, extra, extra_hist)
+    hidden_tabs = {_slug(c) for c in cfg.get("dashboard", {}).get("hide_tabs", [])}
+    for d in deal_list:   # a deal in a category without a tab opens its item page instead
+        if d.get("tab") in hidden_tabs:
+            d["tab"] = None
     price_map = mascot.prices(cfg, hist, now)
     game_ver = adventure.write_asset(out_path.parent)
 
@@ -661,7 +665,9 @@ def build(cfg, hist, latest_time, out_path):
         if c not in all_cats:
             all_cats.append(c)
     wanted = cfg.get("dashboard", {}).get("tab_order", [])
+    hidden = cfg.get("dashboard", {}).get("hide_tabs", [])
     cat_order = [c for c in wanted if c in all_cats] + [c for c in all_cats if c not in wanted]
+    cat_order = [c for c in cat_order if c not in hidden]
     craft_pos = wanted.index("Crafting") if "Crafting" in wanted else 0
     reagent_ids = []
     for r in [r for r in cfg["recipe"] if not r.get("tab")]:
@@ -691,6 +697,10 @@ def build(cfg, hist, latest_time, out_path):
         before = [t for t in wanted[:inv_pos]]
         at = max([i + 1 for i, t in enumerate(tabs) if t[1] in before or t[0] in [_slug(b) for b in before]], default=0)
         tabs.insert(at, ("investments", "Investments", _invest_tab(cfg, hist, tr, now, items_by_id)))
+    if (cfg.get("tier05") or {}).get("quest"):
+        t05 = tier05.build(cfg, hist, extra_hist, now, {int(k): v.get("n") for k, v in catalog.load_items().items() if v.get("n")})
+        t05_label = cfg["tier05"].get("title", "Tier 0.5")
+        tabs.append((_slug(t05_label), t05_label, tier05.tab_html(cfg, t05, heading, _tile, _line_chart, now)))
     # final order follows [dashboard] tab_order exactly; tabs not listed keep their place after the listed ones
     rank = {_slug(name): i for i, name in enumerate(wanted)}
     tabs = [t for _, t in sorted(enumerate(tabs), key=lambda it: (rank.get(it[1][0], len(wanted)), it[0]))]
@@ -860,6 +870,7 @@ details.explain > summary {{ cursor:pointer; color:var(--muted); font-size:13px;
 {mascot.CSS}
 {adventure.CSS}
 {shopping.CSS}
+{tier05.CSS}
 {itempage.CSS}
 </style></head><body><main>
 <header class="hero">{BANNER}{intro.button_html(cfg)}<div class="hero-text"><h1>The Night Market</h1>
