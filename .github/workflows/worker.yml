@@ -21,6 +21,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       ADMIN_PASSWORD: ${{ secrets.REQUESTS_ADMIN_PASSWORD }}
+      PRICE_JOB_TOKEN: ${{ secrets.PRICE_JOB_TOKEN }}   # optional: the price timer is idle without it
     defaults:
       run:
         working-directory: worker
@@ -75,3 +76,12 @@ jobs:
       - name: Set the admin password
         if: steps.check.outputs.ready == 'true'
         run: printf '%s' "$ADMIN_PASSWORD" | npx wrangler secret put ADMIN_PASSWORD
+
+      - name: Set the price timer's key
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          if [ -n "$PRICE_JOB_TOKEN" ]; then
+            printf '%s' "$PRICE_JOB_TOKEN" | npx wrangler secret put PRICE_JOB_TOKEN
+          else
+            echo "::notice::The price timer is idle until the repository secret PRICE_JOB_TOKEN is added (see worker/README.md)."
+          fi

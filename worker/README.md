@@ -40,3 +40,13 @@ Later changes to `worker/` deploy themselves on push.
 - `src/index.js`: the Worker (no dependencies).
 - `wrangler.toml`: its settings. The KV id placeholder is filled in by the deploy workflow.
 - `../.github/workflows/worker.yml`: the deploy job.
+
+## Price timer
+GitHub often skips scheduled runs, so this Worker starts **Update auction prices** at 5, 25 and 45 minutes past every hour. It does nothing until it has a key:
+
+1. On GitHub: **profile picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+2. Repository access: **Only select repositories → foreverAH**. Permissions → Repositories → **Actions: Read and write**. Nothing else.
+3. In the foreverAH repository: **Settings → Secrets and variables → Actions → New repository secret**, name `PRICE_JOB_TOKEN`, value = the token.
+4. **Actions → Deploy Pip's request box → Run workflow**.
+
+`/admin` shows whether the timer works. When the token expires, make a new one, update the secret and repeat step 4.

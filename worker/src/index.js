@@ -17,6 +17,8 @@ const MAX_TEXT = 1000, MIN_TEXT = 5, MAX_NAME = 40, MAX_PAGE = 60;
 const PER_IP_PER_HOUR = 5, PER_DAY = 50, MAX_STORED = 500, MAX_BODY = 4096;
 
 export default {
+  // Price timer (cron in wrangler.toml): GitHub often skips its own scheduled runs, so this starts the price job instead.
+  async scheduled(event, env) { await startPriceJob(env); },
   async fetch(req, env) {
     const url = new URL(req.url);
     try {
@@ -32,6 +34,33 @@ export default {
     }
   },
 };
+
+// ---------- price timer ----------
+
+const PRICE_JOB = 'https://api.github.com/repos/deco-hubs/foreverAH/actions/workflows/update.yml/dispatches';
+
+async function startPriceJob(env) {
+  const token = String(env.PRICE_JOB_TOKEN || '').trim();
+  if (!token) { console.log('Price timer: no key yet, nothing started.'); return; }
+  let result;
+  try {
+    const r = await fetch(PRICE_JOB, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { command: 'fetch' } }),
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+                 'Content-Type': 'application/json', 'User-Agent': 'night-market-timer' } });
+    result = { ok: r.ok, status: r.status };
+  } catch { result = { ok: false, status: 0 }; }
+  await env.REQUESTS.put('timer', JSON.stringify({ t: new Date().toISOString(), ...result }));   // shown on /admin
+  if (!result.ok) throw new Error(`Price timer: GitHub answered ${result.status}`);   // marks the run as failed in Cloudflare
+}
+
+async function timerLine(env) {
+  if (!String(env.PRICE_JOB_TOKEN || '').trim()) return 'Price timer: off, waiting for its key (see worker/README.md).';
+  const v = JSON.parse((await env.REQUESTS.get('timer')) || 'null');
+  if (!v) return 'Price timer: on, first run within 20 minutes.';
+  const when = `${v.t.slice(0, 16).replace('T', ' ')} UTC`;
+  if (v.ok) return `Price timer: on. Last started the price job ${when}.`;
+  return `Price timer: PROBLEM at ${when}, GitHub answered ${v.status || 'nothing'}.${[401, 403, 404].includes(v.status) ? ' The key has probably expired or lacks access: make a new one.' : ''}`;
+}
 
 // ---------- public endpoint ----------
 
@@ -173,7 +202,7 @@ async function handleAdmin(req, env, url) {
 
   const items = await loadAll(env);
   if (url.pathname === '/admin.json') return json(items, 200, { 'Cache-Control': 'no-store' });
-  return new Response(adminPage(items, await loadBoard(env), await loadBoard(env, 'feast')), { headers: { 'content-type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+  return new Response(adminPage(items, await loadBoard(env), await loadBoard(env, 'feast'), await timerLine(env)), { headers: { 'content-type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
     'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'" } });
 }
 
@@ -215,7 +244,7 @@ async function loadAll(env) {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const fmtMs = ms => { const s = ms / 1000, m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
-function adminPage(items, board, feast) {
+function adminPage(items, board, feast, timer) {
   const open = items.filter(r => !r.done).length;
   const rows = items.map(r => `<li class="${r.done ? 'done' : ''}">
   <div class="meta">${esc(r.t.slice(0, 16).replace('T', ' '))} UTC · ${r.name ? esc(r.name) : '<i>no name</i>'}${r.page ? ` · from <code>${esc(r.page)}</code>` : ''}</div>
@@ -234,6 +263,7 @@ button { font:inherit; font-size:13px; padding:3px 10px; border-radius:6px; bord
 button.del { border-color:#7a3a2a; color:#f0a890; background:#24150f; } code { color:#bfe4f7; }
 </style></head><body><main><h1>Pip's request box</h1>
 <p class="sub">${open} open, ${items.length - open} done. Newest first. <a href="/admin.json" style="color:#bfe4f7">JSON</a></p>
+<p class="sub">${esc(timer)}</p>
 ${items.length ? `<ul>${rows}</ul>` : '<p>No requests yet.</p>'}
 <h2 style="font-family:Georgia,serif;color:#e2b048;margin:28px 0 8px">Troll's Porridge Feast board</h2>
 <p class="sub">${feast.length} feasts kept (best ${BOARD_MAX}), fastest to a billion spoonfuls. Delete one if it looks like cheating.</p>

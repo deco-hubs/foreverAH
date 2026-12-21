@@ -4,6 +4,10 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
+# Price timer: starts the "Update auction prices" workflow three times an hour (needs the secret PRICE_JOB_TOKEN).
+[triggers]
+crons = ["5,25,45 * * * *"]
+
 [vars]
 # Pages that may send requests (comma-separated). Add the Cloudflare address here after the move.
 ALLOWED_ORIGINS = "https://deco-hubs.github.io"
