@@ -47,9 +47,16 @@ jobs:
           else
             git commit -m "Prices $(date -u +'%Y-%m-%d %H:%M') UTC"
             # If someone pushed a change (e.g. to config.toml) while this run was going,
-            # rebase onto it before pushing instead of failing.
+            # rebase onto it before pushing instead of failing. If both sides changed a generated file, keep
+            # this run's copy ("theirs" in a rebase); the next run rebuilds the page anyway.
+            pushed=false
             for attempt in 1 2 3; do
-              git pull --rebase --quiet origin main && git push && break
+              if git pull --rebase -X theirs --quiet origin main && git push; then pushed=true; break; fi
+              git rebase --abort 2>/dev/null || true
               sleep 5
             done
+            if [ "$pushed" != true ]; then
+              echo "::error::Couldn't save the new prices after 3 tries."
+              exit 1
+            fi
           fi

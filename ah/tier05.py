@@ -100,7 +100,7 @@ def build(cfg, hist, extra_hist, now, names_extra=None):
     for k in range(13, -1, -1):
         day_end = now - timedelta(days=k)
         total, ok = out["all_gold"], True
-        for q, rows, done in out["quests"]:
+        for _, rows, _ in out["quests"]:
             for r in rows:
                 v = _day_value(r["rows"], day_end)
                 if v is None:
@@ -136,7 +136,6 @@ def tab_html(cfg, data, heading, tile, line_chart, now):
     stages = t.get("stages", [])
     d = data
     nxt = d["next"]
-    left_items = sum(1 for _, rows, _ in d["quests"] for r in rows if r["left"])
     diff = d["left_mats"] - d["left_med"]
     tiles = [
         tile("Total from scratch", coins(d["all"]), "the whole chain at today's prices"),

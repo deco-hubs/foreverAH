@@ -136,14 +136,22 @@ def purge_grey(keep=()):
 WORKERS = 8          # parallel look-ups (Blizzard allows 100 requests a second)
 
 
+FAILED = object()    # the API didn't answer properly: try this item again next run
+
+
 def _lookup_one(client, iid, region):
-    """Name, quality, vendor price, class and icon for one item, or None if no namespace knows it."""
+    """Name, quality, vendor price, class and icon for one item, None if no namespace knows it, or FAILED
+    if the API had a problem (an outage must not mark items as unknown for RETRY_DAYS)."""
     for ns in NAMESPACES:
         ns = ns.format(r=region)
         try:
             data, _ = client.get_ns(f"/data/wow/item/{iid}", ns)
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404):
+                continue         # this namespace doesn't have it
+            return FAILED
         except Exception:
-            continue
+            return FAILED
         entry = {"n": data.get("name"), "ns": ns,
                  "q": (data.get("quality") or {}).get("type", "").lower() or None,
                  "s": data.get("sell_price"),
@@ -185,11 +193,16 @@ def lookup(client, ids, region="eu"):
     todo = [i for i in dict.fromkeys(ids) if needed(i)]
     found = missed = 0
     with ThreadPoolExecutor(WORKERS) as pool:
-        for k in range(0, len(todo), WORKERS * 8):
+        for k in range(0, len(todo), WORKERS * 4):
             if time.monotonic() - start > LOOKUP_SECONDS:
                 break
-            chunk = todo[k:k + WORKERS * 8]
-            for iid, entry in zip(chunk, pool.map(lambda i: _lookup_one(client, i, region), chunk)):
+            chunk = todo[k:k + WORKERS * 4]
+            results = list(pool.map(lambda i: _lookup_one(client, i, region), chunk))
+            if all(r is FAILED for r in results):
+                break            # the API is down: don't use up the job's time limit waiting for it
+            for iid, entry in zip(chunk, results):
+                if entry is FAILED:
+                    continue
                 if entry:
                     cache[str(iid)] = entry
                     found += 1

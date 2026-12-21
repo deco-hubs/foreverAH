@@ -326,7 +326,8 @@ ${sell && mk ? (mk * .95 < sell ? `<p class="ip-note ip-good"><b>Vendor beats th
 <div class="ip-cbox"><p class="muted">Loading price history…</p></div><div class="ip-note"><span class="key solid"></span> market value &nbsp; <span class="key dashed"></span> lowest buyout · hourly for two weeks, then 4-hourly; Max shows daily averages</div></div></div></section>
 <div class="ip-gear"></div>`;
     body.innerHTML = h;
-    loadGV().then(gv => { const v = gv[id], slot = body.querySelector('.ip-gear'); if (!v || !slot || (v.length === 1 && v[0][0] === 'plain')) return;
+    const slot = body.querySelector('.ip-gear');   // this item's own slot: another item may be open by the time the file arrives
+    loadGV().then(gv => { const v = gv[id]; if (!v || !slot || (v.length === 1 && v[0][0] === 'plain')) return;
       slot.innerHTML = `<section class="ip-card"><h3>Variants <small>random suffixes and other versions, cheapest first; the link shows its name on Wowhead</small></h3><div class="ip-pad">
 <table class="trend"><thead><tr><th>Variant</th><th class="num">Cheapest buyout</th><th class="num">Listings</th></tr></thead><tbody>${v.map(r =>
         `<tr><td>${r[0] === 'plain' ? 'Plain' : `<a class="ip-ext" href="https://www.wowhead.com/forever/item=${id}?bonus=${r[0].replace(/-/g, ':')}" target="_blank" rel="noopener">Variant ${esc(r[0])} ↗</a>`}</td><td class="num">${coin(r[1])}</td><td class="num">${r[2]}</td></tr>`).join('')}</tbody></table></div></section>`; });
@@ -435,8 +436,8 @@ ${d.hrs ? `<li>Cheapest around <b class="ip-good">${hh(d.hrs[0])}–${hh((d.hrs[
   back.addEventListener('click', e => {
     if (e.target === back || e.target.closest('.ip-close')) return closeItem();
     const c = e.target.closest('[data-copy]');
-    if (c) { const t = c.dataset.copy, done = () => { const o = c.textContent; c.textContent = 'Copied ✓'; setTimeout(() => c.textContent = o, 1200); };
-      if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else done(); return; }
+    if (c) { const t = c.dataset.copy, say = m => { const o = c.dataset.label || (c.dataset.label = c.textContent); c.textContent = m; setTimeout(() => c.textContent = o, 1200); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => say('Copied ✓'), () => say('Couldn’t copy')); else say('Couldn’t copy'); return; }
     const it = e.target.closest('[data-item]'); if (it) return openItem(it.dataset.item);
     const g = e.target.closest('[data-go-tab]'); if (g) { back.hidden = true; document.body.style.overflow = ''; pushed = false; location.hash = g.dataset.goTab; }
   });

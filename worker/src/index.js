@@ -102,7 +102,8 @@ function clean(v, max, multiline) {
 const BOARD_MAX = 100, SCORES_PER_IP_PER_HOUR = 12, MIN_SPLIT = [5000, 30000, 10000], MAX_MS = 3600000;
 const FEAST_MIN_MS = 300000, FEAST_MAX_MS = 12 * 3600000, FEAST_MAX_CLICKS_PER_S = 16;
 
-async function loadBoard(env, key = 'board') { try { return JSON.parse((await env.REQUESTS.get(key)) || '[]'); } catch { return []; } }
+// A failed read throws (and answers "server error") on purpose: treating it as an empty board would let the next score overwrite everyone's.
+async function loadBoard(env, key = 'board') { return JSON.parse((await env.REQUESTS.get(key)) || '[]'); }
 const publicRow = r => (r.splits ? { name: r.name, ms: r.ms, coins: r.coins } : { name: r.name, ms: r.ms });
 
 async function handleScores(req, env, key) {

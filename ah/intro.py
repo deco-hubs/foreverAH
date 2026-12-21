@@ -121,6 +121,24 @@ RELEASES = [
         (None, "Grey (poor quality) items are left out of search and the price history."),
         (None, "Fel Hide, the new Forever leather, has a row on the Cloth/Leather tab."),
      ]},
+    {"version": "2.6", "date": "21 Dec",
+     "title": "Pip's Adventure, redrawn",
+     "subtitle": "The same game in a proper Christmas coat: every place Pip visits has new pixel art.",
+     "features": [
+        {"ico": "✦", "t": "A snowy Christmas Eve", "d": "The forest, the frozen lake, the goblin tunnel and the Night Market have new skies, mountains, pines and falling snow."},
+        {"ico": "❖", "t": "Northern lights", "d": "Shimmering curtains of light over the lake, mirrored in the ice, and over the feast when they appear."},
+        {"ico": "✧", "t": "Light in the dark", "d": "Lanterns, crystals, windows and the fireplace glow, and Pip's own lantern lights his way through the tunnel."},
+        {"ico": "◈", "t": "Home for Christmas", "d": "Pip's family has hung up stockings and decorated the tree."},
+     ],
+     "cta_game": True, "cta_label": "Play Pip's Adventure",
+     "log": [
+        (None, "Pip's Adventure: new backgrounds for all three levels, the Night Market street, Pip's home and the feast clearing."),
+        (None, "Logs, boulders, the climbing tree, igloo, snowman, crates, stalagmites and cracks in the ice are redrawn and easier to spot."),
+        (None, "Pip blinks, wags his tail and kicks up snow as he walks, and everyone has a shadow."),
+        (None, "The troll has a full head of hair again, and a furrier arm when he grabs the bowl."),
+        (None, "Speech bubbles no longer slide out of the picture."),
+        (None, "The level layouts, rules and feast board are unchanged, and saved feasts carry on."),
+     ]},
 ]
 # Earlier releases' changes, for the folded log (the 2.1 cards above stay as they were announced).
 EARLIER_LOG = [

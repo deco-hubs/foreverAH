@@ -4,7 +4,7 @@ import json
 from datetime import timedelta
 
 from . import catalog, intro, invest, itempage, mascot, shopping, tier05, trends, whales, adventure
-from .stats import LEET, coins, gold
+from .stats import LEET, coins
 from .theme import BANNER, ICONS, favicon_links, heading
 
 ICON_CLOCK = ICONS["clock"]
@@ -190,7 +190,7 @@ def _trends_window(cfg, hist, now, items_by_id, featured, s, tzname, days):
         body = []
         for n, (iid, v) in enumerate(rows):
             if n == TOP_MOVERS:
-                body.append(f'</tbody><tbody class="more" hidden>')
+                body.append('</tbody><tbody class="more" hidden>')
             it = items_by_id[iid]
             _, chg, _, r2 = v["label"]
             sup = v["supply"]
@@ -283,7 +283,7 @@ _ACTION = {"sell": "Sell", "buy": "Buy", "accumulate": "Buy slowly", "pricey": "
 
 def _move_reason(e):
     """One short line on why the signal is what it is."""
-    cat, pos, vs = e["catalyst"], e["position"], e["vs_week"]
+    cat = e["catalyst"]
     sig = e["signal"]
     if sig == "sell":
         left = invest.SELL_DAYS_AFTER + cat["days"]
@@ -704,13 +704,6 @@ def build(cfg, hist, latest_time, out_path):
     # final order follows [dashboard] tab_order exactly; tabs not listed keep their place after the listed ones
     rank = {_slug(name): i for i, name in enumerate(wanted)}
     tabs = [t for _, t in sorted(enumerate(tabs), key=lambda it: (rank.get(it[1][0], len(wanted)), it[0]))]
-
-    flagged = ""
-    if False and never_seen:
-        flagged = (heading("Never seen on this auction house", "question") + "<p class='muted'>Either nobody has listed these yet, or the "
-                   "item ID is wrong for WoW: Forever.</p><ul>" +
-                   "".join(f"<li>{html.escape(i['name'])} <span class='muted'>(id {i['id']})</span></li>"
-                           for i in never_seen) + "</ul>")
 
     # 13s 37c easter egg: current sightings (toast) and all-time sightings (Hall of L33t)
     leet_now, leet_ever = [], []
