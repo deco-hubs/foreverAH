@@ -164,7 +164,7 @@ farm = ["Ysida's Locket"]
 [[tier05.quest]]
 stage = 3
 name = "Anthion's Strange Request"
-done = false
+done = true
 items = [
   { id = 11371, name = "Dark Iron Bar", qty = 3, have = 0 },
   { id = 12810, name = "Enchanted Leather", qty = 20, have = 0 },
