@@ -335,12 +335,16 @@ ${sell && mk ? (mk * .95 < sell ? `<p class="ip-note ip-good"><b>Vendor beats th
     // hourly (4-hourly once older than two weeks) from docs/h/<month>/<id>.csv, daily from the shard for Max
     const nowD = new Date(CAT.updated || Date.now()), ym = d => d.toISOString().slice(0, 7);
     const months = [ym(new Date(Date.UTC(nowD.getUTCFullYear(), nowD.getUTCMonth() - 1, 1))), ym(nowD)];
-    const hourly = Promise.all(months.map(m => fetch(`h/${m}/${id}.csv`, { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').catch(() => '')))
+    let failed = false;   // a missing monthly file (404) is normal; anything else is a failed download, not "no history"
+    const hourly = Promise.all(months.map(m => fetch(`h/${m}/${id}.csv`, { cache: 'no-cache' })
+      .then(r => { if (r.ok) return r.text(); if (r.status !== 404) failed = true; return ''; }).catch(() => { failed = true; return ''; })))
       .then(txts => txts.join('').split('\n').filter(Boolean).map(l => { const [t, mn, mk] = l.split(',');
         return [Math.floor(Date.parse(t + ':00Z') / 3600e3), +mn, +mk]; }).sort((a, b) => a[0] - b[0]));
-    Promise.all([fetch(`cat/${shard}.json`, { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})), hourly]).then(([j, hp]) => {
+    Promise.all([fetch(`cat/${shard}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('load'); return r.json(); }).catch(() => { failed = true; return {}; }), hourly]).then(([j, hp]) => {
       const rows = j[id] || [], pts = rows.map(r => [Math.floor(Date.parse(r[0] + 'T12:00:00Z') / 3600e3), r[2], r[1]]);
       const H1 = pts.length || hp.length ? { h: hp.length >= 2 ? hp : pts, d: pts.length >= 2 ? pts : hp } : null;
+      if (failed && !H1) { box.innerHTML = '<p class="muted">Couldn\'t load the price history. Reload the page to try again.</p>'; return; }
+      if (failed) box.insertAdjacentHTML('afterend', '<p class="muted small">Some of the price history didn\'t load, so the chart may be incomplete. Reload the page to try again.</p>');
       chart(box, H1, 30);
       body.querySelectorAll('.ip-tabs button').forEach(b => b.addEventListener('click', () => {
         body.querySelectorAll('.ip-tabs button').forEach(x => x.classList.toggle('on', x === b)); chart(box, H1, Number(b.dataset.r)); }));
