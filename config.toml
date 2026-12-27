@@ -542,7 +542,7 @@ reagents = [ { id = 7912, qty = 4 } ]
 
 
 # ---------------------------------------------------------------------------
-# Investments tab (written 2026-11-24). You write the reasons; the dashboard works out
+# Investments tab (written 2026-11-24, reworked 2026-12-27 for winter-spring). You write the reasons; the dashboard works out
 # the numbers and a signal on every run. Each id must also be in [materials].
 #   catalyst  = name of a [[catalyst]] below (the event you're waiting for)
 #   horizon   = "short" (weeks) or "long" (months)
@@ -552,204 +552,253 @@ reagents = [ { id = 7912, qty = 4 } ]
 [[catalyst]]
 date = 2026-12-09
 name = "Raids open"
-note = "Barrow Deeps (10), Hyjal Summit (20), Onyxia's Lair (40). Fixed date on Blizzard's roadmap."
+note = "Barrow Deeps (10), Hyjal Summit (20), Onyxia's Lair (40)."
 
 [[catalyst]]
 date = 2026-12-12
 name = "Dec 11 hotfix: cheaper flasks"
-note = "Posted 01:07 UTC on 12 Dec. Classic flasks need 20 of the main herb (was 30) and 6 of the second (was 10); many elixirs and potions need one fewer herb; stat elixirs last 1 hour (was 30 min); Undermine crates drop far more raid herbs and now Death Lotus. Flask prices fell 22–31% in the next day."
+note = "Classic flasks need 20 of the main herb (was 30) and 6 of the second (was 10); many elixirs and potions need one fewer herb; stat elixirs last 1 hour (was 30 min)."
+
+[[catalyst]]
+date = 2026-12-18T01:04:00Z
+name = "Dec 17 hotfix: double herbs"
+note = "Herb nodes give twice as many herbs on average, and nine high-level herbs have a 1-3% chance of a bonus Black Lotus. Blizzard's stated aim is cheaper raid consumables. Most raid herbs and flasks fell 50-75% within ten days."
 
 [[catalyst]]
 date = 2027-01-15
-name = "Hardcore servers (no date yet)"
-note = "Blizzard says winter. Placeholder date: move it when it's announced. Separate economy, so mostly a population shift."
+name = "January podcast on consumables (no day yet)"
+note = "Blizzard plans to talk about raid consumables and future content, and expects more class changes in January. Mid-month is a guess. More cost cuts are possible, so no herb stockpiles before this."
+
+[[catalyst]]
+date = 2027-02-04T23:00:00Z
+name = "Hardcore opens"
+note = "Confirmed: 4 February, 3 pm PST, which is midnight going into 5 February in Norway. It's a separate ruleset, so its players leave this auction house's buyers and sellers for a while."
+
+[[catalyst]]
+date = 2027-02-23
+name = "Spring update preview (no day yet)"
+note = "Blizzard promised a close look at a major Forever update not long after modern WoW's Eclipse patch, which is likely on 16 February. The date here is a guess. Materials named in the preview can move the same day."
+
+[[catalyst]]
+date = 2027-03-20
+name = "Winter Squid season ends (Classic rule)"
+note = "In Classic, Winter Squid only bites from late September to about 20 March. Forever guides expect the same, but nobody has seen it happen here yet."
 
 [[catalyst]]
 date = 2027-04-01
-name = "Spring update (no date yet)"
-note = "2 new raids (10 and 20), 2 dungeons, new zone, a legendary questline. Placeholder date."
+name = "Spring update (no day yet)"
+note = "2 new raids (10 and 20), 2 dungeons, a new area, a legendary questline and a PvP season. Blizzard only says spring 2027, so the date is a guess."
 
-[[catalyst]]
-date = 2026-12-16
-name = "First weekly raid reset"
-note = "Stonescale Eel and the Hyjal herbs spiked on the morning of 9 December. Check whether reset mornings repeat it."
+# Winter-spring plan on the Investments tab. Phases run from `start` to the next phase's start.
+# [[strategy.limit]]: the most to pay per unit; the page compares it with the live price. Ids must be in [materials].
+[strategy]
+title = "Winter-spring plan"
+updated = 2026-12-27
+points = [
+  "Blizzard is actively making raid consumables cheaper: three rounds of cost cuts in December. Herbs, flasks and lotuses are for using, not for storing.",
+  "Hold materials the herb changes don't touch and every new raid needs: Arcanite and enchanting materials.",
+  "Be out by the end of the first raid week. In December, raid herbs and flasks peaked between the day before raids opened and a week after, and ten days later most of them were 60-80% lower.",
+]
+
+[[strategy.phase]]
+start = 2026-12-27
+name = "Buy quietly"
+do = "Build small holdings of Arcanite and enchanting materials under the price limits. Buy herbs and flasks for this week's raids only."
+
+[[strategy.phase]]
+start = 2027-01-15
+approx = true   # the event has no confirmed date
+name = "After the podcast"
+do = "Read what Blizzard says about consumables. If no more cuts are coming, Black Lotus is worth another look once its price has been flat for a week."
+
+[[strategy.phase]]
+start = 2027-02-04
+name = "Hardcore dip"
+do = "Some raiders and crafters will be away trying Hardcore. Look for softer prices in the first two weeks and finish buying, Winter Squid included."
+
+[[strategy.phase]]
+start = 2027-02-23
+approx = true   # the event has no confirmed date
+name = "Preview"
+do = "Sell about a third into any jump when the update is shown. Drop anything the new raids and recipes don't use."
+
+[[strategy.phase]]
+start = 2027-03-20
+approx = true   # the event has no confirmed date
+name = "Run-up and opening"
+do = "Sell in steps from two weeks before the update opens until the end of its first raid week. Don't hold out for a second peak."
+
+[[strategy.limit]]
+id = 12360
+max = "26g"
+why = "Low and steady since 16 December, while the Arcane Crystal inside it rose by about a third"
+
+[[strategy.limit]]
+id = 14344
+max = "2g"
+why = "Has moved between about 1g 70s and 2g 25s since mid-December"
+
+[[strategy.limit]]
+id = 16203
+max = "3g 10s"
+why = "The fall has slowed to a crawl around 3g 10s"
+
+[[strategy.limit]]
+id = 20725
+max = "40g"
+why = "Test server files double its use in one weapon enchant. Unconfirmed, and one crystal is a lot of gold"
+
+[[strategy.limit]]
+id = 13755
+max = "90c"
+why = "Near its lowest price yet, and nobody may be able to catch more after about 20 March"
 
 [[investment]]
-id = 13464   # Golden Sansam
-rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
-hotfix = "Dec 11: Elixir of Nature Power 4 → 3 Golden Sansam; stat elixirs last 1 h. Natural Accuracy unchanged. Undermine crates drop more raid herbs."
-horizon = "short"
-catalyst = "Raids open"
-thesis = "9 per Flask of Natural Accuracy (the new +hit flask for Hyjal Summit and Barrow Deeps), and every raider who flasks needs one a week. Price has drifted down since launch while supply grows, the opposite of what raid demand should do from 9 December."
-later_use = "Natural flasks only work in Mount Hyjal and its two raids, so demand lasts as long as those raids are current. Also used in Major Rejuvenation Potions."
-risk = "Many level 60s are herbing now; supply could keep outpacing demand. Sell into the first raid weeks rather than hold for months."
-
-[[investment]]
-id = 13465   # Mountain Silversage
-rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
-hotfix = "Dec 11: Supreme Power and Chromatic Resistance 10 → 6 Mountain Silversage. Natural Aggression unchanged. Undermine crates drop more raid herbs."
-horizon = "short"
-catalyst = "Raids open"
-thesis = "6 per Flask of Natural Aggression (+crit in Hyjal), and a reagent in the Classic flasks Supreme Power and Chromatic Resistance (6 each since Dec 11, was 10) and in Greater Arcane Elixir. Cheap and flat today."
-later_use = "Classic-style flasks and caster elixirs stay in use for every raid tier, so it keeps a floor after the first rush."
-risk = "Supply is rising (about +16% units listed over the week)."
-
-[[investment]]
-id = 13463   # Dreamfoil
-rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
-hotfix = "Dec 11: Supreme Power and Distilled Wisdom 30 → 20 Dreamfoil; Major Mana, Greater Arcane, Whale, Sages, Owl, Mender's and Wicked Regeneration need 1 fewer; stat elixirs last 1 h. Undermine crates drop more raid herbs."
-horizon = "short"
-catalyst = "Raids open"
-thesis = "The busiest raid herb: 9 per Flask of Natural Precision, plus Greater Fire Protection Potions (Elemental Fire + Dreamfoil) for Onyxia, Major Mana Potions and Greater Arcane Elixirs. US guides already call it a buy before 9 December."
-later_use = "Used in Flask of Supreme Power and Distilled Wisdom (20 each since the Dec 11 hotfix, was 30), so demand continues after the Hyjal raids are on farm."
-risk = "The most-farmed high-level herb, so the spike may be short."
-
-[[investment]]
-id = 13467   # Icecap
-rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
-hotfix = "Dec 11: Distilled Wisdom 10 → 6 Icecap, Chromatic Resistance 30 → 20, Major Mana Potion 2 → 1. Undermine crates drop more raid herbs."
-horizon = "short"
-catalyst = "Raids open"
-thesis = "6 per Flask of Natural Swiftness (+haste in Hyjal), plus Major Mana Potions and the Classic flasks Distilled Wisdom (6, was 10) and Chromatic Resistance (20, was 30)."
-later_use = "Classic pattern: frost-resistance gear and potions matter for later raids, if Forever brings a frost-themed raid back."
-risk = "Only grows in Winterspring, so supply is thinner and swings harder both ways."
-
-[[investment]]
-id = 248822  # Death Lotus
-rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
-hotfix = "Dec 11: Damaged Undermine Supply Crates can now contain Death Lotus, a new source of supply. Natural flasks unchanged."
+id = 12360   # Arcanite Bar
 horizon = "long"
-catalyst = "Raids open"
-thesis = "The bottleneck of all four Natural flasks (1 each), the Lotus Claw and Natural Power glove enchants, and the Legionite Glaive. The only known source is a small chance from Hyjal herbs with the Lotus Claw enchant, so it should behave like Black Lotus."
-later_use = "Every raider using a Natural flask needs one per raid night, so demand is weekly and recurring."
-risk = "Listed since November; it fell from about 8g to about 3g after a large dump on 11 December and the Dec 11 hotfix, which lets Undermine crates drop it. Early prices on rare new mats tend to start high and fall as more herbalists get the enchant."
+catalyst = "Spring update (no day yet)"
+thesis = "Made on a transmute cooldown, so supply can't jump the way herbs did. It has held around 25-26g since 16 December while Arcane Crystal, its main ingredient, went from about 12g to 15-16g. Crafted raid armour and the Taldramir legendary (12 bars for one of its six vessels) use it."
+later_use = "In Classic, demand grew with every phase as new recipes called for it. The spring raids and legendary questline are the next likely step."
+risk = "It has fallen from 37g since the start of December and is cheaper on some other EU auction houses. Nobody knows yet what the spring recipes need."
 
 [[investment]]
-id = 248821  # Demonsage
-horizon = "short"
-catalyst = "Raids open"
-thesis = "12 per Flask of Natural Accuracy and 18 per Natural Aggression, the two most popular Hyjal flasks for damage dealers."
-later_use = "Only used in those flasks, so its value lives and dies with the Hyjal raids."
-risk = "Node locations weren't public at launch; once herbalists know where it grows, supply may jump."
-
-[[investment]]
-id = 248823  # Marefoil
-horizon = "short"
-catalyst = "Raids open"
-thesis = "12 per Flask of Natural Precision and 18 per Natural Swiftness, plus the Stealthman 52 engineering item."
-later_use = "Same as Demonsage: tied to the Hyjal raids."
-risk = "Same as Demonsage."
-
-[[investment]]
-id = 13468   # Black Lotus
+id = 14344   # Large Brilliant Shard
 horizon = "long"
-catalyst = "Spring update (no date yet)"
-thesis = "One in every Classic-style flask (Titans, Supreme Power, Distilled Wisdom, Chromatic Resistance). Here it is about 8g; on Classic Anniversary realms it later reached about 250g each as raiding got harder and gold inflated."
-later_use = "Demand grows with every raid tier, because harder raids mean more flasking. The classic long-term hold."
-risk = "Forever adds herb seeds and a Greenhouse, which may make it less scarce than in Classic. Buy small amounts in the cheap hours."
+catalyst = "Spring update (no day yet)"
+thesis = "New raids mean new gear to enchant. After losing about 30% when raid loot started being disenchanted, it has settled around 2g."
+later_use = "Enchanting materials are used in every raid tier."
+risk = "Every raid week adds supply, so it may just stay flat."
 
 [[investment]]
-id = 7068    # Elemental Fire
-horizon = "short"
-catalyst = "Raids open"
-thesis = "With Dreamfoil it makes the Greater Fire Protection Potion, the standard answer to Onyxia's Deep Breath, and Blizzard told players to build fire resistance before Onyxia. Also used for the cloak fire-resistance enchant."
-later_use = "In Classic, one of the most farmed items all the way through the fire raids. Depends on whether Forever brings back Molten Core or Blackwing Lair."
-risk = "Onyxia alone is a smaller fire market than Molten Core was. Not tracked before today, so the range starts now."
+id = 16203   # Greater Eternal Essence
+horizon = "long"
+catalyst = "Spring update (no day yet)"
+thesis = "Same idea as Large Brilliant Shard: used in high-level enchants, hit by the first wave of disenchanting, and now barely moving."
+later_use = "New gear in spring needs enchanting again."
+risk = "Still drifting down slightly. Buy in small lots."
+
+[[investment]]
+id = 20725   # Nexus Crystal
+horizon = "long"
+catalyst = "Spring update (no day yet)"
+thesis = "Test server files for patch 1.60.2 raise Enchant 2H Weapon: Mighty Spell Power from 2 to 4 Nexus Crystals. It bounced from 32g and trades around 40g."
+later_use = "The top enchants of each raid tier use it."
+risk = "The recipe change was found by dataminers and may never go live. Only about 100 are listed, so the price swings a lot, and easier raids mean more epics to disenchant."
+
+[[investment]]
+id = 13755   # Winter Squid
+horizon = "long"
+catalyst = "Winter Squid season ends (Classic rule)"
+thesis = "Fishing pick. At under 1s it's near its lowest price yet, down from about 5s at the start of December. If Forever keeps the Classic season, nobody can catch more after about 20 March, just before the spring raids."
+later_use = "Cooks into Grilled Squid, an agility food for hunters, rogues and other melee."
+risk = "The season rule isn't confirmed for Forever. Thousands are listed, the price is still sliding, and players can stockpile too."
 
 [[investment]]
 id = 13422   # Stonescale Eel (your position)
 rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
-hotfix = "Dec 11: Flask of the Titans needs 6 Stonescale Oil (was 10), so −40% eel demand per flask. On the plus side, Undermine crates no longer give Stonescale Eel."
+hotfix = "Dec 11: Flask of the Titans needs 6 Stonescale Oil (was 10), so −40% eel demand per flask. Undermine crates no longer give Stonescale Eel."
 horizon = "short"
 catalyst = "Raids open"
 bought_qty = 1000
 bought_at = "1s"
-thesis = "Your own buy. The eel becomes Stonescale Oil, which goes into Flask of the Titans (the tank flask; 6 oil per flask since the Dec 11 hotfix, was 10), so demand should pick up when raids open on 9 December. Already up from about 1s 40c to 1s 70c–2s since tracking began."
-later_use = "Tanks flask for every raid tier. Right now the eel sells for slightly more than the oil, so sell eels as they are rather than turning them into oil."
-risk = "Everyone fishes it: thousands are listed most of the day. Selling 1 000 at once would push the price down, so sell in small stacks in the expensive hours (around 11:00–14:00)."
+thesis = "Bought at about 1s and steady at 1s 70c to 2s. Quiet hours sometimes empty the cheap listings, and the price then jumps to 3s or more for an hour or two. Small stacks listed at 3s are there when it happens."
+later_use = "Becomes Stonescale Oil for Flask of the Titans."
+risk = "Flask of the Titans has lost more than half its price since mid-December, and thousands of eels are listed most of the day."
 
 [[investment]]
 id = 13423   # Stonescale Oil
 rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
 hotfix = "Dec 11: Flask of the Titans 10 → 6 Stonescale Oil (−40% per flask)."
+horizon = "short"
+thesis = "Watched as the other half of the eel market. It sells for about the same as a raw Stonescale Eel."
+later_use = "Flask of the Titans, the tank flask."
+risk = "Thousands are listed at any time, and tanks need less of it than before."
+
+[[investment]]
+id = 13468   # Black Lotus
+rebase = "2026-12-18T01:04:00Z"   # Dec 17 hotfix: bonus Black Lotus from high-level herbs
+hotfix = "Dec 17: nine high-level herbs have a 1-3% chance of a bonus Black Lotus."
 horizon = "long"
-catalyst = "Raids open"
-thesis = "Fishing pick: the oil goes into Flask of the Titans, the tank flask (6 per flask since the Dec 11 hotfix, was 10). Right now Stonescale Oil sells for less than a raw Stonescale Eel, so buy the oil, not the eel."
-later_use = "Tanks flask for every raid, and the Elixir of Superior Defense uses it if that recipe comes to Forever."
-risk = "Thousands listed at any time, from everyone fishing; it needs real flask demand to move."
+thesis = "No longer a scarce item to hoard. It fell from about 18g to under 8g after the hotfix. Worth another look if it stays flat for a week after the January podcast."
+later_use = "One in every Classic flask, so new raids still need it."
+risk = "Blizzard wants consumables cheaper and can raise the drop chance again."
+
+[[investment]]
+id = 13463   # Dreamfoil
+rebase = "2026-12-18T01:04:00Z"   # Dec 17 hotfix doubled herbs per node
+hotfix = "Dec 17: herb nodes give twice as many herbs on average."
+horizon = "short"
+thesis = "The busiest raid herb, kept here to show when herb prices find a floor. Buy what you need for the week, not a stockpile."
+later_use = "Supreme Power, Distilled Wisdom, Major Mana Potion and the Hyjal flasks."
+risk = "Supply doubled and more changes to consumables may come in January."
 
 [[investment]]
 id = 8846    # Gromsblood
-rebase = "2026-12-12T01:07:00Z"   # Dec 11 hotfix changed its recipes: price it from here
-hotfix = "Dec 11: Flask of the Titans 30 → 20 Gromsblood; Ferocity, Grizzly, Mighty Rage, Distilled Firewater and Cunning need 1 fewer; stat elixirs last 1 h (was 30 min). Undermine crates drop more raid herbs."
+rebase = "2026-12-18T01:04:00Z"   # Dec 17 hotfix doubled herbs per node
+hotfix = "Dec 17: herb nodes give twice as many herbs on average."
 horizon = "short"
-catalyst = "Raids open"
-thesis = "The main herb in Flask of the Titans (20 per flask since the Dec 11 hotfix, was 30), and used in Elixir of the Mongoose (melee agility). Already up about 17% this week, so raid buyers may be early."
-later_use = "Mongoose is used by every melee class in every tier."
-risk = "Has already moved; may be pricey by the time you buy."
+thesis = "Second herb to watch for a floor: the main ingredient of Flask of the Titans, and used in Elixir of the Mongoose."
+later_use = "Mongoose is used by melee in every tier."
+risk = "Same as Dreamfoil."
 
 [[investment]]
-id = 13893   # Large Raw Mightfish
+id = 248821  # Demonsage
 horizon = "short"
-catalyst = "Raids open"
-thesis = "Fishing pick: cooks into Mightfish Steak, a raid food. It has fallen about a third since we started tracking, while other raid fish (Winter Squid, Nightfin Snapper) have already doubled."
-later_use = "Raid food is eaten every raid night by everyone, in every tier."
-risk = "Food buffs are the easiest to swap for something cheaper, so demand is softer than for flasks."
+thesis = "12 per Flask of Natural Accuracy and 18 per Natural Aggression. It held up far better than other herbs after the hotfix, which left zone-specific herbs out of the doubling."
+later_use = "Only used for the Hyjal raids."
+risk = "Easier raids need fewer flasks, and the spring raids will pull players out of Hyjal. Sell into strength and don't carry it into spring."
 
 [[investment]]
-id = 13755   # Winter Squid
+id = 248823  # Marefoil
 horizon = "short"
-catalyst = "Raids open"
-thesis = "Fishing pick: Grilled Squid is a popular agility/crit raid food. Already up about 150% this week, so this is one to sell into rather than buy."
-later_use = "Steady raid food demand; Winter Squid is only caught in winter months in Classic, which can squeeze supply."
-risk = "Bought late = buying the top."
-
-[[investment]]
-id = 12360   # Arcanite Bar
-horizon = "long"
-catalyst = "Spring update (no date yet)"
-thesis = "Made by a daily alchemy transmute from Arcane Crystal + Thorium Bar, so supply can't jump quickly. Used in endgame blacksmithing, engineering and leatherworking items."
-later_use = "In Classic, Arcanite demand grew with every phase as new recipes (rep rewards, raid patterns) called for it."
-risk = "About 47g a bar ties up a lot of gold, and the US price has been flat. Hold only what you can afford to sit on."
-
-[[investment]]
-id = 14344   # Large Brilliant Shard
-horizon = "long"
-catalyst = "Raids open"
-thesis = "Every raider enchants new gear, and new Forever recipes (Arcane Forge, the druid idols) call for Large Brilliant Shards, Greater Eternal Essence, Nexus Crystal and Illusion Dust. Not tracked before 10 December, so the range starts now."
-later_use = "Enchanting mats are used in every raid tier; the spring raids add more gear to enchant."
-risk = "Disenchanted raid items add supply every week. Watch a week of data before buying."
+thesis = "12 per Flask of Natural Precision and 18 per Natural Swiftness. Held up well for the same reason as Demonsage."
+later_use = "Only used for the Hyjal raids."
+risk = "Same as Demonsage."
 
 [[investment]]
 id = 7067    # Elemental Earth
 horizon = "short"
-catalyst = "Raids open"
-thesis = "Up about 29% since raids opened and about 64% in the last 12 hours on 10 December, the strongest late mover on the board. Used in Elemental Sharpening Stones and other raid-tier crafts."
-later_use = "Elemental mats tend to keep a raid floor."
-risk = "Supply doubled too and the cause isn't confirmed. Don't chase it above about 65s."
-
-# Malleable Essence of Nature: uncomment once its ID is in [materials].
-# [[investment]]
-# id = ?????
-# horizon = "long"
-# catalyst = "Raids open"
-# thesis = "Only comes from disenchanting Hyjal Summit and Barrow Deeps items; 3 per crafted tier piece and 1 per new idol. A raid-gated bottleneck like Death Lotus."
-# later_use = "Crafted tier sets reportedly grow with each phase, so demand should rise at the spring update."
-# risk = "Early listings of new rare mats start high and fall as more enchanters raid."
+thesis = "One of the strongest risers of December, up about 50% since mid-month while listings fell by about 40%. Used in Elemental Sharpening Stones and other raid-tier crafts."
+later_use = "Elemental materials tend to keep a raid floor."
+risk = "Already far above where it started. Don't chase it."
 
 # Looked at and passed on, shown in a small table on the Investments tab.
 [[avoid]]
-id = 10620
-reason = "Thorium Ore is falling (about −18% this week) with supply up about 30%: lots of level 60 miners. No raid demand known."
+id = 248822
+reason = "Death Lotus was a buy here in mid-December and that was wrong. Undermine crates now drop it, and it has fallen from about 3g to around 50s with more and more listed."
 
 [[avoid]]
-id = 11371
-reason = "Dark Iron Bar is falling and listings more than doubled this week."
+id = 13464
+reason = "Golden Sansam: nodes give twice as many herbs since 17 December. Its raid-opening gains are gone."
+
+[[avoid]]
+id = 13465
+reason = "Mountain Silversage: hit by both hotfixes, down about three quarters since mid-December."
+
+[[avoid]]
+id = 13467
+reason = "Icecap: same as the other raid herbs, down about two thirds."
+
+[[avoid]]
+id = 7068
+reason = "Elemental Fire: Onyxia lost a third of her health and fire protection potions more than halved in price. Look again if a fire raid is announced."
 
 [[avoid]]
 id = 13893
-reason = "Large Raw Mightfish: down 9% since raids opened while listings more than doubled; Mightfish Steak is flat."
+reason = "Large Raw Mightfish: still sliding, and the steak it cooks into is falling too."
 
 [[avoid]]
-id = 13926
-reason = "Golden Pearl: some new recipes use it, but no confirmed raid demand yet."
+id = 14256
+reason = "Felcloth has more than doubled in two weeks while Mooncloth, which it's made into, has slipped. Too late to buy; a good time to sell what you farm."
+
+[[avoid]]
+id = 12363
+reason = "Arcane Crystal is up about a third in ten days. The finished Arcanite Bar is the cheaper way in."
+
+[[avoid]]
+id = 11371
+reason = "Dark Iron Bar has been moved by big buyouts and relists since November. The price says little about real demand."
+
+[[avoid]]
+id = 10620
+reason = "Thorium Ore is flat with thousands listed. Fine to buy for crafting, not to hold."

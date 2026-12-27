@@ -321,6 +321,30 @@ def _moves_table(evals):
             '<th class="num" title="vs. the typical daily price over the last two weeks">vs going rate</th><th>Why</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table>")
 
 
+def _strategy_html(plan):
+    """The season plan: main points, dated phases (current one marked) and price limits checked live."""
+    if not plan:
+        return ""
+    updated = f' <span class="muted small">written {plan["updated"]:%d %b %Y}, prices are live</span>' if plan["updated"] else ""
+    out = ['<section id="season-plan">', heading(html.escape(plan["title"]), "chest", extra=updated)]
+    if plan["points"]:
+        out.append('<ul class="plan-points">' + "".join(f"<li>{html.escape(p)}</li>" for p in plan["points"]) + "</ul>")
+    if plan["phases"]:
+        out.append('<ol class="phases">' + "".join(
+            f'<li class="{p["state"]}"><div class="small muted">from {"about " if p.get("approx") else ""}{p["start"]:%d %b}'
+            f'{" · <b>you are here</b>" if p["state"] == "now" else ""}</div><b>{html.escape(p["name"])}</b>'
+            f'<p class="small">{html.escape(p["do"])}</p></li>' for p in plan["phases"]) + "</ol>")
+    if plan["limits"]:
+        rows = "".join(
+            f'<tr><td><a href="#inv-{x["id"]}" data-jump="inv-{x["id"]}">{html.escape(x["name"])}</a></td>'
+            f'<td class="num">{coins(x["max"])}</td><td class="num">{coins(x["now"]) if x["now"] is not None else "–"}</td>'
+            f'<td><span class="pill {x["state"]}">{x["text"]}</span></td><td class="small">{html.escape(x["why"])}</td></tr>'
+            for x in plan["limits"])
+        out.append('<div class="plan-wrap"><table class="trend plan"><thead><tr><th>Worth holding for spring</th><th class="num">Pay at most</th>'
+                   f'<th class="num">Price now</th><th>Today</th><th>Why this price</th></tr></thead><tbody>{rows}</tbody></table></div>')
+    return "\n".join(out + ["</section>"])
+
+
 def _invest_tab(cfg, hist, tr, now, items_by_id):
     evals = invest.evaluate(cfg, hist, tr, now)
     cats = invest.catalysts(cfg, now)
@@ -334,7 +358,9 @@ price history on every run. Each item is judged against its <b>going rate</b>: t
 <b>Falling, wait</b> = a steady fall over 7 or 30 days: a low price on a falling item is usually not the bottom.
 <b>Pricey</b> = at least {invest.PRICEY_PREMIUM}% over the going rate and among the dearest {100 - invest.PRICEY_PERCENTILE}%.
 <b>Sell window</b> = within {invest.SELL_DAYS_AFTER} days after the catalyst, at least {invest.SELL_GAIN}% over the week before it.
-<b>Fair price</b> = none of these. Tested on a month of this market's history: Buy zone prices were a median {invest.BACKTEST_BUY:+.0f}% three days later, cheap prices on falling items {invest.BACKTEST_FALLING:+.0f}%.</p></details>"""]
+<b>Fair price</b> = none of these. Tested on this market's own history up to 27 December: Buy zone prices were a median {invest.BACKTEST_BUY:+.0f}% three days later and higher {invest.BACKTEST_BUY_UP}% of the time,
+before the auction house's 5% cut. After herbs were doubled on 17 December the signal did badly on herbs and raid goods ({invest.BACKTEST_HERBS:+.0f}%) and better on everything else ({invest.BACKTEST_OTHER:+.0f}%).
+Treat it as a hint, not a promise.</p></details>"""]
 
     buy = sum(1 for e in evals if e["signal"] == "buy")
     sell = sum(1 for e in evals if e["signal"] == "sell")
@@ -355,6 +381,7 @@ price history on every run. Each item is judged against its <b>going rate</b>: t
         out.append(heading("Today's moves", "up", extra=' <span class="muted small">what to do with each item, sells first. '
                            'Click a name for the full card.</span>'))
         out.append(_moves_table(evals))
+    out.append(_strategy_html(invest.strategy(cfg, evals, hist, tr, now)))
 
     if cats:
         out.append(heading("Roadmap", "clock", extra=' <span class="muted small">dated events that move demand</span>'))
@@ -829,6 +856,12 @@ code {{ font-size:12px; }}
 .rbar {{ position:relative; height:6px; border-radius:3px; margin:6px 0 2px; background:linear-gradient(90deg, var(--up), #6b6450 50%, var(--down)); opacity:.85; }}
 .rmark {{ position:absolute; top:-4px; width:4px; height:14px; margin-left:-2px; border-radius:2px; background:var(--fg); box-shadow:0 0 0 2px var(--panel); }}
 .rlab {{ display:flex; justify-content:space-between; gap:6px; }}
+.plan-points {{ margin:0 0 14px; padding-left:20px; max-width:75ch; }} .plan-points li {{ margin:4px 0; }}
+.phases {{ list-style:none; margin:0 0 16px; padding:0; display:grid; gap:10px; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); }}
+.phases li {{ border:1px solid #4a3f28; border-radius:8px; padding:10px 12px; }} .phases li p {{ margin:4px 0 0; }}
+.phases li.now {{ border-color:var(--accent); }} .phases li.now .muted b {{ color:var(--accent); }} .phases li.past {{ opacity:.55; }}
+.plan-wrap {{ overflow-x:auto; }} .plan td, .plan th {{ display:table-cell !important; }} .plan .pill {{ white-space:nowrap; }}
+@media (max-width:640px) {{ .plan {{ min-width:640px; }} }}
 .roadmap {{ list-style:none; padding:0; margin:0; border-left:2px solid #4a3f28; }}
 .roadmap li {{ padding:4px 0 10px 16px; position:relative; }}
 .roadmap li::before {{ content:""; position:absolute; left:-6px; top:10px; width:10px; height:10px; border-radius:50%; background:var(--accent); }}

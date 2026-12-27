@@ -27,9 +27,9 @@ from . import trends
 
 AH_CUT = 0.05
 
-# signal rules (see _signal() below). Chosen 2026-12-18 by a backtest over every tracked item
-# (11 000 points, 123 items, 18 Nov - 18 Dec): buys that met all three buy rules were a median +23%
-# three days later (up 75% of the time); cheap prices on steadily falling items were -2%.
+# signal rules (see _signal() below). Chosen 2026-12-18 by a backtest over every tracked item. Re-tested
+# 2026-12-27 (18 Nov - 27 Dec, every 6th snapshot, before the 5% cut): buys were a median +4% three days later
+# (up 56% of the time), not the +23% first reported. After the Dec 17 hotfix: herbs and raid prep -12%, the rest +7%.
 FAIR_DAYS = 14           # the going rate: median of the daily averages over this many days
 BUY_DISCOUNT = -10       # buy: at least 10% under the going rate ...
 BUY_PERCENTILE = 20      # ... and among the cheapest 20% of the last 14 days' prices ...
@@ -39,8 +39,10 @@ FALL_MONTH = -15         # or 30-day trend <= -15% with steadiness >= 0.6
 FALL_MONTH_R2 = 0.6
 PRICEY_PREMIUM = 10      # pricey: at least 10% over the going rate and among the dearest 20%
 PRICEY_PERCENTILE = 80
-BACKTEST_BUY = 23        # backtest results shown in the page's explanation (median 3-day change)
-BACKTEST_FALLING = -2
+BACKTEST_BUY = 4         # backtest results shown in the page's explanation (median 3-day change)
+BACKTEST_BUY_UP = 56     # % of buys that were higher three days later
+BACKTEST_HERBS = -12     # buys on herbs and raid prep since the Dec 17 hotfix
+BACKTEST_OTHER = 7       # buys on everything else since then
 SELL_DAYS_AFTER = 21     # a sell window lasts this long after the catalyst ...
 SELL_GAIN = 15           # ... if the price is at least 15% over its pre-catalyst average
 
@@ -77,6 +79,35 @@ def catalysts(cfg, now):
         out.append({"name": c["name"], "date": when, "note": c.get("note", ""),
                     "days": (when - now).total_seconds() / 86400})
     return sorted(out, key=lambda c: c["date"])
+
+
+def strategy(cfg, evals, hist, tr, now):
+    """The [strategy] block, with the current phase marked and each price limit checked. None if there's no plan."""
+    plan = cfg.get("strategy")
+    if not plan:
+        return None
+    phases = sorted(({**p, "start": _when(p["start"])} for p in plan.get("phase", [])), key=lambda p: p["start"])
+    current = max((i for i, p in enumerate(phases) if p["start"] <= now), default=-1)
+    for i, p in enumerate(phases):
+        p["state"] = "now" if i == current else "past" if i < current else "next"
+    names = {i["id"]: i["name"] for i in cfg["items"]}
+    falling = {e["id"]: e["falling"] for e in evals}
+    limits = []
+    for x in plan.get("limit", []):
+        rows, cap = hist.get(x["id"], []), parse_money(x["max"])
+        price = rows[-1][2] if rows and rows[-1][0] == now else None
+        if price is None:
+            state, text = "unlisted", "Not listed"
+        elif price > cap:
+            state, text = "pricey", f"{(price / cap - 1) * 100:.0f}% over" if price >= cap * 1.01 else "Just over"
+        elif falling.get(x["id"], _falling(tr.get(x["id"]))):
+            state, text = "falling", "Under, still falling"
+        else:
+            state, text = "buy", "Under the limit"
+        limits.append({"id": x["id"], "name": names.get(x["id"], f"item {x['id']}"), "max": cap, "now": price,
+                       "state": state, "text": text, "why": x.get("why", "")})
+    return {"title": plan.get("title", "The plan"), "updated": plan.get("updated"), "points": plan.get("points", []),
+            "phases": phases, "limits": limits}
 
 
 def _signal(e):

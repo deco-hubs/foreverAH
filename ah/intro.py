@@ -139,6 +139,23 @@ RELEASES = [
         (None, "Speech bubbles no longer slide out of the picture."),
         (None, "The level layouts, rules and feast board are unchanged, and saved feasts carry on."),
      ]},
+    {"version": "2.7", "date": "27 Dec",
+     "title": "The winter-spring plan",
+     "subtitle": "Herbs crashed, Hardcore has a date, and the Investments tab has a new plan.",
+     "features": [
+        {"ico": "✦", "t": "A plan until spring", "d": "Five phases from now to the spring update, with what to buy, when to wait and when to sell."},
+        {"ico": "❖", "t": "Live price limits", "d": "The most to pay for each item worth holding, checked against the auction house on every update."},
+        {"ico": "✧", "t": "Herbs priced afresh", "d": "Nodes give twice as many herbs since 17 December, so Dreamfoil, Gromsblood and Black Lotus are now judged by prices since then."},
+        {"ico": "◈", "t": "New dates", "d": "Hardcore opens on 4 February. The roadmap also has the January podcast, the update preview and the end of squid season."},
+     ],
+     "cta_tab": "investments", "cta_label": "See the plan",
+     "log": [
+        (None, "Investments tab: a winter-spring plan with five phases and live price limits."),
+        (None, "Watchlist: Greater Eternal Essence and Nexus Crystal are in. Death Lotus, Golden Sansam, Mountain Silversage, Icecap, Elemental Fire and Large Raw Mightfish moved to Not a bet right now, with Felcloth and Arcane Crystal added there and Golden Pearl dropped."),
+        (None, "Winter Squid is now watched for the end of its fishing season instead of as something to sell."),
+        (None, "Roadmap: Hardcore's confirmed date, the 17 December herb change, the January podcast, the spring preview and squid season."),
+        (None, "Correction: the buy signal was re-tested on more data and is much weaker than first stated. How the signals work has the new numbers."),
+     ]},
 ]
 # Earlier releases' changes, for the folded log (the 2.1 cards above stay as they were announced).
 EARLIER_LOG = [
